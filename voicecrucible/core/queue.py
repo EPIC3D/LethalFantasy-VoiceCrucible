@@ -203,7 +203,8 @@ class JobQueue:
         (like the watcher's Reset) – the watcher's progress and workflow show this job, not everything before it."""
         now = time.time()
         self._set_meta_locked("run_start", now)
-        self._set_meta_locked("progress_reset", now - 0.001)  # lines finishing from now on count for this job
+        self._set_meta_locked("progress_reset", now)
+        time.sleep(0.002)  # as in reset_progress: every line finished from now on gets a later time stamp
         self._db.execute("DELETE FROM meta WHERE k = 'last_finish'")
 
     def best_take(self, uid: int) -> str:

@@ -5,7 +5,26 @@ starts every task with a button, and is where you listen to the voices and fix t
 works on the computer where `coordinator.cmd` runs. Every button runs the same `crucible.cmd` command you could type
 yourself.
 
-New here? Read the workflow below once – the page follows the same order from top to bottom.
+New here? Start on the **Workflow** tab: it shows the whole way as a pipeline – click a step to go to its place.
+
+**The page:** a header that is always visible (progress, time left, workers online, problems, ElevenLabs credits,
+Pause/Resume) and tabs in workflow order:
+
+| Tab | What is there |
+|---|---|
+| **Workflow** | the steps from the game's text to voices in the game, each with where it is now; the pipes fill up to where the work is, and the logo's cannon fires when the pack is ready |
+| **Overview** | progress, directing, ElevenLabs credits, an unfinished render; the workers |
+| **Render** | the render form and its buttons (dry run, start, retry, report, re-check, audiobook) |
+| **Review** | Problems and Finished lines side by side, with the take editor |
+| **Voices** | profiles and the characters' reference voices |
+| **System** | pairing, the phone status view link, output and diagnose |
+
+The sections below describe each panel. The previous one-page layout is still at <http://127.0.0.1:5132/classic>.
+
+**Phone status view (read-only):** set `status_view = true` in `[coordinator]` of voicecrucible.toml and restart the
+coordinator; the System tab then shows a link for a phone on the same network. It shows only progress and whether
+something needs attention – no texts and no controls – and works only with the key in that link. Allow Python on
+private networks when Windows Firewall asks.
 
 ## The whole workflow
 

@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.2.0b1 – unreleased
+## 0.2.0b1 – 2026-12-10
+
+Tested on Windows 11 with an NVIDIA RTX 40 series card: the new watcher (all tabs, the Workflow pipeline at several
+window sizes), the phone status view on the local network, ElevenLabs with a free account (key check, credits,
+designed/set voice with its sample, one rendered line). A full ElevenLabs render is untested. Workers on 0.1.0b10
+update themselves; the ElevenLabs engine runs only on workers that have the key.
 
 - **New watcher layout:** a header with the essentials (progress, time left, workers, problems, ElevenLabs credits,
   Pause) and tabs in workflow order – Workflow, Overview, Render, Review (Problems and Finished side by side),
