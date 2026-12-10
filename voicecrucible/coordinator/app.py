@@ -44,6 +44,7 @@ class CoordinatorState:
     log_dir: Path | None = None  # shown in the watcher
     profile: str = ""  # active profile name, shown in the watcher
     leftover: dict | None = None  # an unfinished render found at start: {"lines", "since"}; rendering starts paused
+    status_url: str = ""  # link of the read-only phone status view, when it is on (shown in the watcher only)
     stop_event: threading.Event = field(default_factory=threading.Event)  # set to end the coordinator (watcher: run setup)
     work_dir: Path | None = None  # where `crucible direct` writes its progress (director_status.json)
 

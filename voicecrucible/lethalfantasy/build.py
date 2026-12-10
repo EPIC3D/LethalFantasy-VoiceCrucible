@@ -53,6 +53,10 @@ def build(profile: Profile, source: list[SourceLine], engine: str, directions: d
         if not filters.is_voiced(src):
             result.skip("never voiced (player choice / narration)")
             continue
+        if engine == "elevenlabs" and not ch.elevenlabs_voice_id:  # a cloud voice, set up once per character
+            result.missing_voices.add(src.character)
+            result.skip(f"no ElevenLabs voice for {src.character}")
+            continue
         ref = reference_voice(profile, src.character, engine)
         if ref is None or not ref.exists():
             result.missing_voices.add(src.character)

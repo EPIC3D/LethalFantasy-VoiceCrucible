@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.2.0b1 – unreleased
+
+- **New watcher layout:** a header with the essentials (progress, time left, workers, problems, ElevenLabs credits,
+  Pause) and tabs in workflow order – Workflow, Overview, Render, Review (Problems and Finished side by side),
+  Voices, System. Desktop first, one column on small screens. The old page stays at `/classic` for now.
+- **Workflow tab:** the whole way from the game's text to voices in the game as an alchemist's brewery – gauges,
+  pipes that fill and bubble up to where the work is, steam over the working step, and at the end the logo's
+  cannon that fires when the pack is ready. Click a step to jump to its place.
+- **Phone status view (read-only, off by default):** `[coordinator] status_view = true` serves a small page on port
+  5133 for a phone on the local network – progress and whether something needs attention, no texts, no controls,
+  only with the access key in its link (shown in the watcher, System tab).
+- A new job after a finished one counts from zero (progress, finished/failed lines, the workflow), like Reset.
+- Logo and icons (README, watcher tab icon and header).
+- **ElevenLabs engine (cloud, paid – experimental, untested with a real account):** Eleven v3 with audio tags made
+  from the acting directions. Key only from `ELEVENLABS_API_KEY` on the worker (workers without it never take these
+  lines); checks the characters left before every batch and stops instead of going over (optional
+  `ELEVENLABS_MAX_CHARACTERS` per worker run). `crucible elevenlabs usage | design | create | set` makes and sets the
+  characters' voices (Voice Design from a description, no recording leaves your PC). Guide: docs/ELEVENLABS.md.
+- **Consent before the game's text leaves your network** (cloud voice engines and an online AI director), the same
+  wording on the command line and in the watcher: the text goes to a third party, and sending it needs the
+  permission of the text's owner. Nothing is sent without an explicit yes (`--yes` for scripts).
+
 ## 0.1.0b10 – 2026-11-27
 
 Tested on Windows 11 with an NVIDIA RTX 40 (8 GB) and an RTX 50 (16 GB) series card against LethalFantasy beta 1.0.3:

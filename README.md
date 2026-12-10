@@ -13,7 +13,8 @@ one machine or several on your local network.
   failed lines again.
 - Default packs with Chatterbox; optional **Breeze TTS 2** (best acting, 12 GB+ GPU, non-commercial licence) and
   Qwen3-TTS + Seed-VC, steered by per-line **acting directions** from a local or cloud AI director
-  ([docs/DIRECTOR.md](docs/DIRECTOR.md)).
+  ([docs/DIRECTOR.md](docs/DIRECTOR.md)). Experimental: the paid cloud engine **ElevenLabs**
+  ([docs/ELEVENLABS.md](docs/ELEVENLABS.md)) – only with the permission of the text's owner.
 - Several PCs can render together; progress in a small web page (the watcher).
 - Not included (yet): the Memory Orb audiobook (`voices\<language>\STORY\`) – the plugin plays it, but Voice
   Crucible does not render it.

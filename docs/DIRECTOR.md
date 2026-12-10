@@ -59,8 +59,9 @@ setx VOICECRUCIBLE_API_KEY "your-key"
 | DeepSeek | `https://api.deepseek.com/v1` | `deepseek-chat` |
 | Anthropic | `https://api.anthropic.com/v1` | `claude-sonnet-4-5` |
 
-**Privacy:** with a cloud model the game's text leaves your PC. `crucible direct` says where it is going and asks
-before anything is sent. A local model keeps everything on your network.
+**Privacy and permission:** with a cloud model the game's text leaves your PC. Sending it to a third party needs
+the permission of the text's owner (for LethalFantasy: its author). `crucible direct` says where the text is going
+and asks you to accept this before anything is sent. A local model keeps everything on your network.
 
 **Cost:** the whole game is about 6,300 lines, sent in batches of 8 with the scene as context – a few dollars on most
 models, less on the cheap ones. Watch your provider's usage page during the first run.

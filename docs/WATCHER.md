@@ -70,7 +70,8 @@ A profile holds the characters, their reference voices, the emotion table and ho
 
 1. **Game lines (read from)** – the plugin's export folder, `<game>\BepInEx\LFTTS-export`. Only read.
 2. **Voice pack (written to)** – where the voices go (default: `output\`). Voice Crucible never writes into the game.
-3. **Engine** – Chatterbox (default, 8 GB cards), Breeze TTS 2 (best acting, 12 GB+), Qwen + Seed-VC.
+3. **Engine** – Chatterbox (default, 8 GB cards), Breeze TTS 2 (best acting, 12 GB+), Qwen + Seed-VC, ElevenLabs
+   (cloud, paid, experimental – asks for your consent before anything is sent; see [ELEVENLABS.md](ELEVENLABS.md)).
 4. Optional: **Only keys starting with** (e.g. `AKIPO_DIALOGUE_EVENT_HUG`), **At most** N lines, **Takes per line**
    (tries before a line counts as failed), **Render again** (also lines that already have a file).
 5. **Check (dry run)** shows what would be rendered – nothing is queued. Then **Start rendering**.

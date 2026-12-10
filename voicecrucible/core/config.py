@@ -32,6 +32,8 @@ class CoordinatorConfig:
     port: int = 5130
     discovery_port: int = 5131
     watcher_port: int = 5132
+    status_view: bool = False  # read-only progress page for a phone on the local network (link with a key)
+    status_port: int = 5133
     discovery: bool = True
     max_batch: int = 16
 

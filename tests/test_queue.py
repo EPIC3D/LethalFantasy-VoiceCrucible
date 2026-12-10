@@ -111,3 +111,17 @@ def test_redo_after_a_failed_recheck_gives_a_new_take(tmp_path):
     before = q._db.execute("SELECT takes_before FROM lines WHERE uid = ?", (uid,)).fetchone()[0]
     q.redo(uid)
     assert q._db.execute("SELECT takes_before FROM lines WHERE uid = ?", (uid,)).fetchone()[0] == before + 1
+
+
+def test_a_new_job_after_an_idle_queue_counts_from_zero(tmp_path):
+    from voicecrucible.core.jobs import Line
+    from voicecrucible.core.queue import JobQueue
+    q = JobQueue(tmp_path / "q.sqlite")
+    q.add("test", [Line(key="OLD_1", character="A", text="old line")])
+    import time
+    time.sleep(0.01)
+    q._db.execute("UPDATE lines SET status = 'done', finished_at = ?", (time.time(),))
+    assert q.progress_counts()["done"] == 1
+    q.add("test", [Line(key="NEW_1", character="A", text="new line")])
+    counts = q.progress_counts()
+    assert counts["done"] == 0 and counts["pending"] == 1

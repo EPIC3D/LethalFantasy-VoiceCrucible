@@ -21,6 +21,7 @@ class Character:
     bible: str
     persona: str
     chatterbox_adjust: tuple[float, float]
+    elevenlabs_voice_id: str = ""  # the character's voice in your ElevenLabs account (engine "elevenlabs")
 
 
 @dataclass
@@ -86,7 +87,8 @@ def load(folder: Path) -> Profile:
         chars[name] = Character(name=name, folder=c["folder"], prefix=c["prefix"],
                                 voices={e: folder / p for e, p in c.get("voices", {}).items()},
                                 bible=c.get("bible", ""), persona=c.get("persona", ""),
-                                chatterbox_adjust=tuple(c.get("chatterbox_adjust", (0.0, 0.0))))
+                                chatterbox_adjust=tuple(c.get("chatterbox_adjust", (0.0, 0.0))),
+                                elevenlabs_voice_id=str(c.get("elevenlabs_voice_id", "")))
     expressions = {k: v.get("meaning", "") for k, v in _json(folder / "expressions.json").items() if isinstance(v, dict)}
     ref_text, ref_short = folder / "reference_text.txt", folder / "reference_text_short.txt"
     return Profile(folder, chars, expressions, _json(folder / "emotions.json"),

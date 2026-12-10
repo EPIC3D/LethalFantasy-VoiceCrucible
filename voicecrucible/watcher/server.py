@@ -35,6 +35,44 @@ def _compare(version: str) -> str:
     return "same" if theirs == mine else "older" if theirs < mine else "newer"
 
 
+class _CloudUsage:
+    """Characters used / left of the ElevenLabs plan, for the watcher – looked up in the background at most once a
+    minute and only when this coordinator's environment has the key (the key itself never reaches the page)."""
+
+    EVERY = 60
+
+    def __init__(self) -> None:
+        self.data: dict | None = None
+        self.checked = 0.0
+        self.busy = False
+
+    def get(self) -> dict | None:
+        import os
+        import threading
+        from voicecrucible.engines import elevenlabs
+        if not os.environ.get(elevenlabs.KEY_ENV, "").strip():
+            return None
+        if not self.busy and time.time() - self.checked > self.EVERY:
+            self.busy = True
+            threading.Thread(target=self._fetch, daemon=True).start()
+        return self.data
+
+    def _fetch(self) -> None:
+        import os
+        from voicecrucible.engines import elevenlabs
+        try:
+            engine = elevenlabs.ElevenLabsEngine()
+            engine._key = os.environ.get(elevenlabs.KEY_ENV, "").strip()
+            self.data = {**engine.subscription(), "checked": time.time(), "error": ""}
+        except elevenlabs.ElevenLabsError as e:
+            self.data = {"error": str(e), "checked": time.time()}
+        finally:
+            self.checked, self.busy = time.time(), False
+
+
+_cloud = _CloudUsage()
+
+
 def status(state: CoordinatorState, problems_query: str = "") -> dict:
     """Everything the watcher page shows, as one JSON object (`problems_query`: search in the problems)."""
     counts = state.queue.progress_counts()  # since the last Reset in the watcher
@@ -73,6 +111,8 @@ def status(state: CoordinatorState, problems_query: str = "") -> dict:
         "leftover": state.leftover if state.leftover and remaining else None,
         "workers": workers,
         "director": director,
+        "elevenlabs": _cloud.get(),
+        "status_url": state.status_url,  # the watcher answers this computer only, so the key stays here
         "problems": [{**p, "path": str(f[0]) if (f := _line_files(state, p["uid"])) else ""}
                      for p in state.queue.recent_problems(200, problems_query)],
         "pairing_code": None if code is None else {"code": code[0], "seconds_left": round(code[1] - time.time())},
@@ -455,6 +495,7 @@ def make_server(state: CoordinatorState, port: int, controls: Controls | None = 
     """Create the watcher server on 127.0.0.1 (not started)."""
     # read once: the page always matches the running program, also when an update replaced the file on disk
     page = _PAGE.read_bytes()
+    classic = _PAGE.with_name("classic.html").read_bytes()  # the layout before the tabs (for a while, to compare)
 
     class Handler(BaseHTTPRequestHandler):
         """Serves the page, its status JSON and two actions."""
@@ -474,6 +515,8 @@ def make_server(state: CoordinatorState, port: int, controls: Controls | None = 
                 return
             if self.path in ("/", "/index.html"):
                 self._send(200, page, "text/html; charset=utf-8")
+            elif self.path == "/classic":
+                self._send(200, classic, "text/html; charset=utf-8")
             elif self.path == "/api/status" or self.path.startswith("/api/status?"):
                 query = _parse_qs(_urlsplit(self.path).query).get("q", [""])[0][:200]
                 self._json(200, status(state, query))

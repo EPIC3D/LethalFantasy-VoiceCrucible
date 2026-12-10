@@ -137,6 +137,8 @@ def _build_args(form: dict, engines: list[str]) -> list[str]:
         args += ["--limit", str(limit)]
     if form.get("all") is True:
         args.append("--all")
+    if action == "render" and form.get("cloud_ok") is True:  # the watcher asked the person before (cloud engine)
+        args.append("--yes")
     if action == "dry-run":
         args.append("--dry-run")
     return args

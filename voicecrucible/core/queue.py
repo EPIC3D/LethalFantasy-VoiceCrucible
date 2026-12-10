@@ -199,7 +199,11 @@ class JobQueue:
         self._db.execute("INSERT OR REPLACE INTO meta (k, v) VALUES (?, ?)", (key, value))
 
     def _new_run_locked(self) -> None:
-        self._set_meta_locked("run_start", time.time())
+        """A new piece of work after an idle queue: runtime, speed and the finished/failed counts start from zero
+        (like the watcher's Reset) – the watcher's progress and workflow show this job, not everything before it."""
+        now = time.time()
+        self._set_meta_locked("run_start", now)
+        self._set_meta_locked("progress_reset", now - 0.001)  # lines finishing from now on count for this job
         self._db.execute("DELETE FROM meta WHERE k = 'last_finish'")
 
     def best_take(self, uid: int) -> str:

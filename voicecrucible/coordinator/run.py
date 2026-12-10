@@ -99,7 +99,14 @@ class RunningCoordinator:
         if discovery_port is not None:
             self.discovery = discovery.DiscoveryResponder(discovery_port, state.identity.coordinator_id,
                                                           self.api_port, state.identity.fingerprint)
-        self._threads = [threading.Thread(target=s.serve_forever, daemon=True) for s in (self.api, self.watcher)]
+        self.status = None
+        if cfg is not None and cfg.coordinator.status_view:  # read-only phone view, off by default
+            from voicecrucible.watcher import status_view
+            key = status_view.access_key(cfg.path(cfg.paths.work_dir) / "coordinator")
+            self.status = status_view.make_status_server(state, cfg.coordinator.status_port, key)
+            state.status_url = f"http://{status_view.lan_address()}:{self.status.server_address[1]}/?k={key}"
+        servers = [s for s in (self.api, self.watcher, self.status) if s is not None]
+        self._threads = [threading.Thread(target=s.serve_forever, daemon=True) for s in servers]
 
     def start(self) -> None:
         """Start all servers in background threads."""
@@ -110,7 +117,7 @@ class RunningCoordinator:
 
     def stop(self) -> None:
         """Stop all servers and close the queue."""
-        for s in (self.api, self.watcher):
+        for s in [s for s in (self.api, self.watcher, self.status) if s is not None]:
             s.shutdown()
             s.server_close()
         if self.discovery is not None:
@@ -133,6 +140,8 @@ def run(cfg: Config) -> int:
     _log.info("coordinator %s running, certificate %s", state.identity.coordinator_id,
               protocol.short_fingerprint(state.identity.fingerprint))
     _log.info("watcher: http://127.0.0.1:%d  (only on this computer)", running.watcher_port)
+    if state.status_url:
+        _log.info("phone status view (read-only) is on – its link is in the watcher, System tab")
     _log.info("pairing code for new workers: %s  (valid 10 minutes, new code in the watcher)", code)
     _log.info("press Ctrl+C to stop")
     stop = state.stop_event

@@ -310,6 +310,10 @@ def _engines_this_machine_cannot_run() -> list[str]:
     if reason := breeze.cannot_run():
         _log.info("engine 'breeze' is not used on this worker: %s", reason)
         skip.append("breeze")
+    from voicecrucible.engines import elevenlabs
+    if not os.environ.get(elevenlabs.KEY_ENV, "").strip():  # the cloud engine runs only where its key is set
+        _log.info("engine 'elevenlabs' is not used on this worker: no %s in the environment", elevenlabs.KEY_ENV)
+        skip.append("elevenlabs")
     return skip
 
 

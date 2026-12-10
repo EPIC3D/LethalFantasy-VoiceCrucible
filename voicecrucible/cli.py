@@ -27,6 +27,7 @@ COMMANDS = {
     "recheck": "check existing voice files again with today's checks (no rendering); failures go to Problems",
     "update": "check GitHub for a new version and install it after you confirm (signature verified)",
     "profile": "create a profile from the template (new), list profiles, or install a shared profile pack",
+    "elevenlabs": "ElevenLabs (cloud, experimental): characters left, design a voice, set a character's voice",
 }
 
 
@@ -66,6 +67,7 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--test", type=int, metavar="N", help="queue N test lines (beep engine, no model needed)")
     r.add_argument("--profile", default="", help="profile to use instead of [render] profile")
     r.add_argument("--output", default="", help="voice pack folder to use instead of [paths] output_dir")
+    r.add_argument("--yes", action="store_true", help="do not ask before sending lines to a cloud engine")
     rc = cmds["recheck"]
     rc.add_argument("--from", dest="source", default="", help="a voice pack folder to check (only read; its files are "
                     "copied into the output folder), e.g. the game's voices\\en; default: the finished lines")
@@ -102,6 +104,13 @@ def build_parser() -> argparse.ArgumentParser:
                    help="queue every directed scene for rendering right away (workers start while directing runs)")
     d.add_argument("--notes", type=Path, default=None,
                    help="translators' notes for the director: JSON lines with 'key' and 'note'")
+    el = cmds["elevenlabs"]
+    el.add_argument("action", choices=["usage", "design", "create", "set"])
+    el.add_argument("--character", default="", help="the profile's character name (e.g. as in characters.json)")
+    el.add_argument("--description", default="", help="design/create: what the voice sounds like")
+    el.add_argument("--text", default="", help="design: what the previews say (100-1000 characters; default: generated)")
+    el.add_argument("--generated-id", default="", help="create: the preview to keep (from 'design')")
+    el.add_argument("--voice-id", default="", help="set: an ElevenLabs voice ID you already have")
     ref = cmds["reference"]
     ref.add_argument("--install", action="store_true",
                      help="copy the finished readings into the profile (voices/reference/<name>.wav)")
@@ -262,7 +271,20 @@ def _cmd_update(cfg: config_mod.Config, args: argparse.Namespace) -> int:
 _HANDLERS = {"coordinator": _cmd_coordinator, "worker": _cmd_worker, "pair": _cmd_pair, "render": _cmd_render,
              "direct": _cmd_direct, "report": _cmd_report, "setup": _cmd_setup, "diagnose": _cmd_diagnose,
              "update": _cmd_update, "profile": _cmd_profile, "story": lambda c, a: _cmd_story(c, a),
-             "recheck": lambda c, a: _cmd_recheck(c, a), "reference": lambda c, a: _cmd_reference(c, a)}
+             "recheck": lambda c, a: _cmd_recheck(c, a), "reference": lambda c, a: _cmd_reference(c, a),
+             "elevenlabs": lambda c, a: _cmd_elevenlabs(c, a)}
+
+
+def _cmd_elevenlabs(cfg: config_mod.Config, args: argparse.Namespace) -> int:
+    """ElevenLabs voices and usage."""
+    from voicecrucible.lethalfantasy import cloud_voices
+    if args.action != "usage" and not args.character:
+        log.get("crucible").error("--character is needed for '%s'", args.action)
+        return 2
+    if args.action == "create" and not args.generated_id or args.action == "set" and not args.voice_id:
+        log.get("crucible").error("'create' needs --generated-id, 'set' needs --voice-id")
+        return 2
+    return _with_profile(cloud_voices.run, cfg, args)
 
 
 def _cmd_reference(cfg: config_mod.Config, args: argparse.Namespace) -> int:

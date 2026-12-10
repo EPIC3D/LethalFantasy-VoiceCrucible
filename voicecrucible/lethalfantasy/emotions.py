@@ -117,4 +117,55 @@ def params(engine: str, profile: Profile, character: str, expression: str, direc
         return qwen(profile, character, expression, direction)
     if engine == "breeze":
         return breeze(profile, character, expression, direction)
+    if engine == "elevenlabs":
+        return elevenlabs(profile, character, expression, direction)
     return {}
+
+
+# expression -> ElevenLabs v3 audio tag (a tag is a short delivery cue in square brackets before the line)
+ELEVENLABS_TAGS = {
+    "Angry": "angry", "Frustrated": "frustrated", "Frown": "annoyed", "Hurt": "strained", "Cry": "tearful",
+    "Sad": "sad", "Shocked": "shocked", "Screaming": "shouting", "Happy": "cheerful", "Laugh": "laughing",
+    "Glowing": "warmly", "OpenSmile": "cheerful", "Smug": "smug", "Embarrased": "nervous",
+    "EmbarrasedMax": "flustered", "Neutral": "", "NeutralTilt": "curious",
+}
+# the voice-match check of the other engines compares with the Chatterbox reference – an ElevenLabs voice is another
+# voice, so it would always fail; the words, audio and pitch checks still run
+ELEVENLABS_CHECKS = {"check_min_similarity": 0.0, "check_intense_min_similarity": 0.0}
+# with the character's own ElevenLabs sample (made by 'crucible elevenlabs set/create') the check is on, as for Breeze
+ELEVENLABS_CHECKS_WITH_SAMPLE = {"check_min_similarity": 0.72, "check_intense_min_similarity": 0.65}
+
+
+def elevenlabs_tags(profile: Profile, expression: str, direction: dict | None) -> str:
+    """Audio tags for one line: the expression's tag, the strength from the direction's energy and up to two short
+    cues from its delivery ("urgent, strained voice with a hint of panic" -> "[urgent] [strained voice]")."""
+    table = {**ELEVENLABS_TAGS, **profile.emotions.get("elevenlabs", {}).get("tags", {})}
+    tags = [table.get(expression, "")]
+    d = direction or {}
+    energy = re.search(r"[1-5]", str(d.get("energy", "")))
+    if energy and energy.group(0) == "5":
+        tags.append("loudly")
+    elif energy and energy.group(0) in "12":
+        tags.append("softly")
+    cues = [c.strip(" .").lower() for c in re.split(r"[;,]| and | but ", sanitize(str(d.get("delivery", "")), profile))]
+    loudness = {"loud", "loudly", "soft", "softly", "quiet", "quietly"}
+    tags += [c for c in cues if c and len(c.split()) <= 3 and not (energy and c in loudness)][:2]
+    seen: list[str] = []
+    for t in tags:
+        if t and t not in seen:
+            seen.append(t)
+    return " ".join(f"[{t}]" for t in seen)
+
+
+def elevenlabs(profile: Profile, character: str, expression: str, direction: dict | None) -> dict:
+    """ElevenLabs settings for one line: the character's voice, audio tags from the expression and direction."""
+    own = profile.emotions.get("elevenlabs", {})
+    ch = profile.characters[character]
+    sample = ch.voices.get("elevenlabs")  # the voice's own sample: the voice-match check compares with it
+    checks = ELEVENLABS_CHECKS_WITH_SAMPLE if sample is not None and sample.exists() else ELEVENLABS_CHECKS
+    out = {"voice_id": ch.elevenlabs_voice_id, "tags": elevenlabs_tags(profile, expression, direction), **checks}
+    if own.get("model_id"):
+        out["model_id"] = own["model_id"]
+    if own.get("voice_settings"):
+        out["voice_settings"] = own["voice_settings"]
+    return out

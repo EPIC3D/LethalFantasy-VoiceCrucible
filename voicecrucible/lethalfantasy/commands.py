@@ -14,7 +14,7 @@ from voicecrucible.coordinator import results
 from voicecrucible.coordinator.assets import AssetStore
 from voicecrucible.coordinator.discovery import is_local_address
 from voicecrucible.coordinator.run import profile_dir
-from voicecrucible.core import languages, log
+from voicecrucible.core import consent, languages, log
 from voicecrucible.core.config import Config
 from voicecrucible.core.queue import JobQueue
 from voicecrucible.directors import base as directions
@@ -63,6 +63,9 @@ def _load_profile(cfg: Config, export: Path) -> profile_mod.Profile:
     return profile_mod.load(folder)
 
 
+CLOUD_ENGINES = {"elevenlabs": "ElevenLabs (api.elevenlabs.io)"}  # engines that send the game's text out
+
+
 def render(cfg: Config, args: argparse.Namespace) -> int:
     """Queue the lines of the export for rendering (or only show what would be queued with --dry-run)."""
     engine = args.engine or cfg.render.engine
@@ -83,7 +86,11 @@ def render(cfg: Config, args: argparse.Namespace) -> int:
     store = AssetStore(folder / "assets")
     result = build.build(profile, source, engine, load_directions(cfg), store.add, args.only, cfg.render.characters,
                          lang)
-    if result.missing_voices and engine == "breeze":
+    if result.missing_voices and engine == "elevenlabs":
+        _log.warning("no ElevenLabs voice for %s – their lines are skipped. Set elevenlabs_voice_id per character in "
+                     "%s (make one with 'crucible elevenlabs design', see docs/ELEVENLABS.md).",
+                     ", ".join(sorted(result.missing_voices)), profile.folder / "characters.json")
+    elif result.missing_voices and engine == "breeze":
         _log.warning("no Breeze reference for %s – their lines are skipped. Breeze needs, per character, a recording "
                      "of the profile's reference_text.txt (word for word) in %s – create them with "
                      "'crucible reference' (see docs/PROFILES.md).", ", ".join(sorted(result.missing_voices)),
@@ -111,11 +118,20 @@ def render(cfg: Config, args: argparse.Namespace) -> int:
     queued = lines_to_queue[:args.limit] if args.limit else lines_to_queue
     for reason, n in sorted(result.skipped.items()):
         _log.info("skipped %d line(s): %s", n, reason)
+    if engine in CLOUD_ENGINES:
+        from voicecrucible.engines.elevenlabs import spoken_with_tags
+        chars = sum(len(spoken_with_tags(ln)) for ln in queued)
+        _log.info("engine '%s' is a paid cloud service: about %d characters for these %d line(s) (retakes cost "
+                  "more)", engine, chars, len(queued))
     if args.dry_run:
         for ln in queued[:5]:
             _log.info("example: %s/%s  %r  %s", ln.character, ln.file_stem, ln.text, ln.params)
         _log.info("dry run: %d line(s) would be queued for engine '%s'", len(queued), engine)
         return 0
+    if engine in CLOUD_ENGINES and not getattr(args, "yes", False) and not consent.ask(
+            CLOUD_ENGINES[engine], f"{len(queued)} line(s); it also uses characters of your paid plan."):
+        _log.info("nothing queued (a cloud engine needs your yes – or --yes)")
+        return 1
     queue = JobQueue(folder / "queue.sqlite", max_attempts=cfg.checks.max_attempts)
     added = queue.add(engine, queued, again=args.all)
     queue.close()
@@ -230,9 +246,13 @@ def direct(cfg: Config, args: argparse.Namespace) -> int:
     n_lines = sum(len(sl) for _, sl in todo)
     host = urlparse(d.api_base).hostname or ""
     where = "this computer / local network" if host == "localhost" or is_local_address(host) else f"the internet ({host})"
-    print(f"{len(todo)} scene(s), {n_lines} line(s) of game text will be sent to {d.api_base} "
-          f"– {where} – model '{d.model}'.")
-    if not args.yes and input("Continue? [y/N] ").strip().lower() not in ("y", "yes"):
+    details = f"{len(todo)} scene(s), {n_lines} line(s) – model '{d.model}'."
+    if where.startswith("this computer"):
+        print(f"{details} Directing on {d.api_base} ({where}) – the text stays in your network.")
+        asked = args.yes or input("Continue? [y/N] ").strip().lower() in ("y", "yes")
+    else:
+        asked = args.yes or consent.ask(f"the AI director at {d.api_base}", details)
+    if not asked:
         return 1
     director = ApiDirector(d.api_base, d.model, (profile.folder / "director_brief.md").read_text("utf-8"),
                            d.api_key_env, context_length=d.context_length)

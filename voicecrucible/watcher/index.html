@@ -4,9 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Voice Crucible</title>
+<!-- icons: docs/images/logo (embedded, so the page stays one file) -->
+<link rel="icon" type="image/svg+xml" sizes="16x16" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2Ij4KPHN0eWxlPgouYmd7ZmlsbDojMWExNjIyfS5ib3dse2ZpbGw6IzdlMjJjZX0ud29vZHtmaWxsOiNhODU1Zjd9Lm1vdXRoe2ZpbGw6I2Y1ZThmZn0ub3Jie2ZpbGw6I2Q4YjRmZX0KPC9zdHlsZT4KPHJlY3QgY2xhc3M9ImJnIiB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHJ4PSI0Ii8+CjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDYuNSw4LjMpIHNjYWxlKDAuMDk1KSI+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCwtMTApIHJvdGF0ZSgzNSAwIDQwKSI+CiAgICA8cGF0aCBjbGFzcz0iYm93bCIgZD0iTS0zNCAzNCBMMzQgMzQgQzM4IDUyIDI0IDcwIDAgNzAgQy0yNCA3MCAtMzggNTIgLTM0IDM0IFoiLz4KICAgIDxwYXRoIGNsYXNzPSJ3b29kIiBkPSJNLTI0IDAgQy0yOCAxMiAtMzAgMjYgLTMxIDM2IEwzMSAzNiBDMzAgMjYgMjggMTIgMjQgMCBaIi8+CiAgICA8ZWxsaXBzZSBjbGFzcz0ibW91dGgiIGN4PSIwIiBjeT0iMCIgcng9IjI4IiByeT0iMTIiLz4KICA8L2c+CiAgPGNpcmNsZSBjbGFzcz0ib3JiIiBjeD0iNjAiIGN5PSItNTYiIHI9IjI2Ii8+CjwvZz4KPC9zdmc+Cg==">
+<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIj4KPHN0eWxlPgouYmd7ZmlsbDojMWExNjIyfS53b29ke2ZpbGw6IzdlMjJjZX0uYm93bHtmaWxsOiMzYjA3NjR9LmJhbmR7ZmlsbDojYzA4NGZjfS5tb3V0aHtmaWxsOiNmNWU4ZmZ9LnJvY2t7ZmlsbDojM2IyZjRhfS5vcmJ7ZmlsbDojZDhiNGZlfQoudHJhaWx7ZmlsbDpub25lO3N0cm9rZTojYzA4NGZjO3N0cm9rZS1saW5lY2FwOnJvdW5kfQo8L3N0eWxlPgo8cmVjdCBjbGFzcz0iYmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgcng9IjciLz4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTMsMTYuNikgc2NhbGUoMC4xOSkiPgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAsLTEwKSByb3RhdGUoMzUgMCA0MCkiPgogICAgPHBhdGggY2xhc3M9ImJvd2wiIGQ9Ik0tMzQgMzQgTDM0IDM0IEMzOCA1MiAyNCA3MCAwIDcwIEMtMjQgNzAgLTM4IDUyIC0zNCAzNCBaIi8+CiAgICA8cGF0aCBjbGFzcz0id29vZCIgZD0iTS0yNCAwIEMtMjggMTIgLTMwIDI2IC0zMSAzNiBMMzEgMzYgQzMwIDI2IDI4IDEyIDI0IDAgWiIvPgogICAgPHBhdGggY2xhc3M9ImJhbmQiIGQ9Ik0tMzYgMjkgTDM2IDI5IEwzNiA0MyBMLTM2IDQzIFoiLz4KICAgIDxlbGxpcHNlIGNsYXNzPSJtb3V0aCIgY3g9IjAiIGN5PSIwIiByeD0iMjciIHJ5PSIxMCIvPgogIDwvZz4KICA8cGF0aCBjbGFzcz0icm9jayIgZD0iTS01MCA3NCBMLTQ2IDQyIEwtMTQgMzYgTDI0IDQwIEw1MCA3NCBaIi8+CiAgPHBhdGggY2xhc3M9InRyYWlsIiBzdHJva2Utd2lkdGg9IjE2IiBkPSJNMzcgLTIyLjcgTDUxLjcgLTQzLjgiLz4KICA8Y2lyY2xlIGNsYXNzPSJvcmIiIGN4PSI2My4yIiBjeT0iLTYwLjEiIHI9IjIxIi8+CjwvZz4KPC9zdmc+Cg==">
+<link rel="apple-touch-icon" sizes="192x192" href="data:image/png;base64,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">
 <style>
   :root { --bg:#16131c; --panel:#211c2a; --text:#ece6f5; --muted:#a59cb5; --accent:#c38cff; --ok:#6fd49a; --bad:#ff7a8a; --warn:#ffc65c; }
   * { box-sizing: border-box; }
+  h1.brand { display:flex; align-items:center; gap:12px; }
+  h1.brand img { border-radius:10px; flex:none; }
+  h1.brand span { color:var(--accent); }
   [hidden] { display:none !important; }  /* also for elements with an inline display */
   body { margin:0; padding:16px; background:var(--bg); color:var(--text); font:14px/1.45 system-ui, sans-serif; }
   h1 { font-size:20px; margin:0 0 4px; } h2 { font-size:15px; margin:0 0 8px; color:var(--accent); }
@@ -48,13 +55,160 @@
   .err { color:var(--bad); margin-top:8px; }
   details summary { cursor:pointer; color:var(--muted); margin-top:8px; }
   @media (max-width:600px) { .form { grid-template-columns:1fr; } }
+  /* layout: header with the essentials, tabs in workflow order (desktop first, one column on small screens) */
+  body { padding:0; }
+  header.top { position:sticky; top:0; z-index:5; background:var(--bg); padding:10px 16px 0; border-bottom:1px solid #fff1; }
+  .topline { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .topline h1 { margin:0; font-size:19px; }
+  .pills { display:flex; gap:8px; flex-wrap:wrap; align-items:center; flex:1; }
+  .pill { background:var(--panel); border-radius:999px; padding:3px 10px; font-size:12.5px; white-space:nowrap; color:var(--muted); }
+  .pill b { color:var(--text); font-weight:600; } .pill.bad b { color:var(--bad); } .pill.ok b { color:var(--ok); }
+  .pill .mini { display:inline-block; width:70px; height:6px; background:#0005; border-radius:3px; vertical-align:middle; margin-left:6px; overflow:hidden; }
+  .pill .mini i { display:block; height:100%; background:var(--accent); }
+  .toplinks { float:none; margin-left:auto; } #ident { margin:2px 0 6px; font-size:11.5px; }
+  nav.tabs { display:flex; gap:2px; overflow-x:auto; scrollbar-width:thin; }
+  nav.tabs button { background:transparent; color:var(--muted); border-radius:8px 8px 0 0; padding:8px 14px; font-weight:500; white-space:nowrap; }
+  nav.tabs button.active { background:var(--panel); color:var(--accent); }
+  nav.tabs .badge { background:var(--bad); color:#1a1024; border-radius:999px; padding:0 6px; font-size:11px; margin-left:6px; font-weight:700; }
+  main { padding:14px 16px; }
+  section.tab { display:none; } section.tab.active { display:block; }
+  .cols { display:grid; gap:14px; grid-template-columns:1fr; align-items:start; }
+  .cols > .panel { margin-bottom:0; }
+  @media (min-width:1200px) { .cols.two { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }
+  .panel { padding:12px 14px; } .sub { margin-bottom:10px; }
+  @media (max-width:700px) { main { padding:10px; } header.top { padding:8px 10px 0; } .toplinks { display:none; }
+    .pill .mini { width:44px; } table { font-size:12.5px; } }
+  .flow { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:22px 28px; counter-reset:none; }
+  @media (max-width:1100px) { .flow { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+  @media (max-width:600px) { .flow { grid-template-columns:1fr; gap:16px; } }
+  .step { position:relative; text-align:left; display:flex; flex-direction:column; gap:4px; background:#0003; color:var(--text);
+          border:1px solid #fff2; border-radius:10px; padding:12px 14px 12px 50px; font-weight:400; min-height:112px; }
+  .step:hover { border-color:var(--accent); background:#c38cff14; }
+  .step .num { position:absolute; left:12px; top:12px; width:28px; height:28px; border-radius:50%; background:var(--accent);
+               color:#1a1024; display:flex; align-items:center; justify-content:center; font-weight:700; }
+  .step .st-title { font-weight:600; font-size:15px; } .step .st-what { color:var(--muted); font-size:12.5px; }
+  .step .st-now { margin-top:auto; font-size:12.5px; } .step.attn { border-color:var(--warn); } .step.attn .st-now { color:var(--warn); }
+  .step.done .st-now { color:var(--ok); } .step.bad { border-color:var(--bad); } .step.bad .st-now { color:var(--bad); }
+  /* steampunk pipeline: steps are gauges joined by pipes; magic fills the pipes up to where the work is.
+     layoutFlow() (script) places the steps as a snake for 4, 2 or 1 columns and gives each its pipe direction. */
+  .flow { gap:23px 34px; }
+  .step .num { background:#1a1622; color:var(--accent); border:2px solid #c084fc; box-shadow:0 0 0 3px #1a1622, 0 0 0 4px #c084fc55;
+               width:30px; height:30px; }
+  .step.done .num { background:var(--accent); color:#1a1024; }
+  .step.active { border-color:var(--accent); box-shadow:0 0 14px #c38cff44; }
+  .step.active .num { animation:glow 1.6s ease-in-out infinite; }
+  @keyframes glow { 50% { box-shadow:0 0 0 3px #1a1622, 0 0 12px 4px #c38cffaa; } }
+  .step::before, .step::after { content:""; position:absolute; display:none; z-index:1; }
+  .step::before { background:linear-gradient(#3b2f4a, #2a2236 60%, #3b2f4a); }
+  .step::after { background:#e9d5ff; border-radius:2px; opacity:.55; z-index:2; }  /* the clamp on the pipe */
+  .step.pipe-right::before, .step.pipe-left::before { display:block; top:calc(50% - 6px); width:34px; height:12px;
+    border-top:1px solid #a855f766; border-bottom:1px solid #a855f766; }
+  .step.pipe-right::before { right:-35px; } .step.pipe-left::before { left:-35px; }
+  .step.pipe-right::after, .step.pipe-left::after { display:block; top:calc(50% - 9px); width:6px; height:18px; }
+  .step.pipe-right::after { right:-21px; } .step.pipe-left::after { left:-21px; }
+  .step.pipe-down::before { display:block; left:calc(50% - 6px); bottom:-24px; width:12px; height:24px;
+    border-left:1px solid #a855f766; border-right:1px solid #a855f766; background:linear-gradient(90deg, #3b2f4a, #2a2236 60%, #3b2f4a); }
+  .step.pipe-down::after { display:block; left:calc(50% - 9px); bottom:-15px; width:18px; height:6px; }
+  .step.done.pipe-right::before, .step.done.pipe-left::before { background:linear-gradient(#7e22ce, #c084fc, #7e22ce); }
+  .step.done.pipe-down::before { background:linear-gradient(90deg, #7e22ce, #c084fc, #7e22ce); }
+  .step.active.pipe-right::before, .step.active.pipe-left::before { background:repeating-linear-gradient(90deg, #7e22ce 0 8px, #c084fc 8px 14px);
+    background-size:28px 100%; animation:flowpipe .8s linear infinite; }
+  .step.active.pipe-left::before { animation-direction:reverse; }
+  .step.active.pipe-down::before { background:repeating-linear-gradient(180deg, #7e22ce 0 8px, #c084fc 8px 14px);
+    background-size:100% 28px; animation:flowdown .8s linear infinite; }
+  @keyframes flowpipe { to { background-position:28px 0; } }
+  @keyframes flowdown { to { background-position:0 28px; } }
+  .step.bad::after { background:var(--bad); opacity:1; }  /* a red valve: something to fix here */
+  /* the finale under the last step: the logo's cannon shoots the finished voices out */
+  .finale { display:flex; flex-direction:column; align-items:center; text-align:center; gap:6px; padding:0 8px 6px;
+            opacity:.45; transition:opacity .6s; }
+  .finale .cannon { position:relative; width:96px; height:96px; }
+  .finale .cannon img { width:96px; height:96px; border-radius:22px; display:block; }
+  .finale .st-title { font-weight:600; font-size:16px; } .finale .st-now { color:var(--muted); font-size:13px; }
+  .finale .shot { position:absolute; left:62%; top:30%; width:14px; height:14px; border-radius:50%; background:#d8b4fe;
+                  box-shadow:0 0 12px 4px #c38cffaa; opacity:0; }
+  .finale.fire { opacity:1; } .finale.fire .st-now { color:var(--ok); }
+  .finale.fire .cannon img { animation:recoil 3s ease-out infinite; box-shadow:0 0 18px #c38cff55; }
+  .finale.fire .shot { animation:launch 3s ease-out infinite; }
+  @keyframes launch { 0%,8% { opacity:0; transform:translate(0,0) scale(.4); } 12% { opacity:1; }
+                      45% { opacity:1; transform:translate(140px,-70px) scale(1.2); } 60%,100% { opacity:0; transform:translate(190px,-95px) scale(.6); } }
+  @keyframes recoil { 0%,8% { transform:none; } 11% { transform:translate(-3px,3px) rotate(-2deg); } 20%,100% { transform:none; } }
+  /* alchemist's brewery: gauges with a scale and a needle, bubbles in the filled pipes, steam over the working station */
+  .step .num { background:radial-gradient(circle at 50% 55%, #2a2236 55%, #1a1622 56%),
+                 repeating-conic-gradient(from -120deg, #c084fc 0 3deg, transparent 3deg 30deg);
+               width:34px; height:34px; left:10px; top:10px; overflow:visible; }
+  .step .num::after { content:""; position:absolute; left:50%; top:50%; width:2px; height:12px; background:#f5e8ff; border-radius:1px;
+                      transform-origin:50% 100%; transform:translate(-50%,-100%) rotate(-110deg); transition:transform .8s; }
+  .step.done .num { background:radial-gradient(circle at 50% 55%, #7e22ce 55%, #1a1622 56%),
+                      repeating-conic-gradient(from -120deg, #c084fc 0 3deg, transparent 3deg 30deg); color:#f5e8ff; }
+  .step.done .num::after { transform:translate(-50%,-100%) rotate(110deg); background:#d8b4fe; }
+  .step.active .num::after { animation:needle 1.2s ease-in-out infinite; }
+  .step.bad .num::after { background:var(--bad); transform:translate(-50%,-100%) rotate(120deg); }
+  @keyframes needle { 0%,100% { transform:translate(-50%,-100%) rotate(10deg); } 50% { transform:translate(-50%,-100%) rotate(60deg); } }
+  .step .num { font-size:0; }  /* the number is drawn by the gauge's position; screen readers still read it */
+  .step .num::before { content:attr(data-n); position:absolute; bottom:-3px; left:50%; transform:translateX(-50%); font-size:10px;
+                       font-weight:700; color:#e9d5ff; background:#1a1622; padding:0 4px; border-radius:4px; }
+  /* bubbles riding in the filled pipes */
+  .step.done.pipe-right::before, .step.done.pipe-left::before, .step.active.pipe-right::before, .step.active.pipe-left::before {
+    background:radial-gradient(circle, #f5e8ff 0 2px, transparent 2.5px) 0 50% / 14px 100% repeat-x,
+               linear-gradient(#7e22ce, #c084fc, #7e22ce); animation:bubbles 1.4s linear infinite; }
+  .step.done.pipe-down::before, .step.active.pipe-down::before {
+    background:radial-gradient(circle, #f5e8ff 0 2px, transparent 2.5px) 50% 0 / 100% 12px repeat-y,
+               linear-gradient(90deg, #7e22ce, #c084fc, #7e22ce); animation:bubblesdown 1.4s linear infinite; }
+  .step.active.pipe-right::before, .step.active.pipe-left::before, .step.active.pipe-down::before { animation-duration:.6s; }
+  .step.pipe-left::before { animation-direction:reverse !important; }
+  @keyframes bubbles { to { background-position:14px 50%, 0 0; } }
+  @keyframes bubblesdown { to { background-position:50% 12px, 0 0; } }
+  /* flanges at both ends of a pipe (box-shadow copies of the clamp) */
+  .step.pipe-right::after { box-shadow:-11px 0 0 #e9d5ff55, 11px 0 0 #e9d5ff55; }
+  .step.pipe-left::after { box-shadow:-11px 0 0 #e9d5ff55, 11px 0 0 #e9d5ff55; }
+  .step.pipe-down::after { box-shadow:0 -9px 0 #e9d5ff55; }
+  /* steam over the working station */
+  .steam { position:absolute; left:26px; top:-4px; width:0; height:0; pointer-events:none; display:none; }
+  .step.active .steam { display:block; }
+  .steam i { position:absolute; width:10px; height:10px; border-radius:50%; background:#e9d5ff; opacity:0; filter:blur(2px);
+             animation:steam 2.4s ease-out infinite; }
+  .steam i:nth-child(2) { animation-delay:.8s; left:6px; } .steam i:nth-child(3) { animation-delay:1.6s; left:-5px; }
+  @keyframes steam { 0% { opacity:0; transform:translateY(0) scale(.5); } 15% { opacity:.5; }
+                     100% { opacity:0; transform:translateY(-34px) scale(1.8); } }
+  .finale.fire .cannon::after { content:""; position:absolute; left:58%; top:26%; width:14px; height:14px; border-radius:50%;
+    background:#e9d5ff; filter:blur(3px); opacity:0; animation:puff 3s ease-out infinite; }
+  @keyframes puff { 0%,9% { opacity:0; transform:scale(.4); } 13% { opacity:.7; } 35% { opacity:0; transform:translate(10px,-14px) scale(2.4); } 100% { opacity:0; } }
+  /* the last pipe reaches down into the cannon; drops fall from it while voices are being made or ready */
+  .finale { position:relative; padding-top:14px; }
+  .finale::before { content:""; position:absolute; left:calc(50% - 6px); top:-1px; width:12px; height:16px;
+    background:linear-gradient(90deg, #3b2f4a, #2a2236 60%, #3b2f4a); border-left:1px solid #a855f766; border-right:1px solid #a855f766; }
+  .finale::after { content:""; position:absolute; left:calc(50% - 10px); top:12px; width:20px; height:6px; border-radius:2px; background:#e9d5ff99; }
+  .finale.flowing::before, .finale.fire::before { background:linear-gradient(90deg, #7e22ce, #c084fc, #7e22ce); }
+  .finale .drip { position:absolute; left:50%; top:18px; width:0; height:0; display:none; z-index:3; }
+  .finale.flowing .drip, .finale.fire .drip { display:block; }
+  .finale .drip i { position:absolute; left:-3px; width:7px; height:9px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+    background:#d8b4fe; box-shadow:0 0 6px #c38cffaa; opacity:0; animation:drip 1.8s ease-in infinite; }
+  .finale .drip i:nth-child(2) { animation-delay:.9s; }
+  @keyframes drip { 0% { opacity:0; transform:translateY(0) scale(.6); } 15% { opacity:1; transform:translateY(2px) scale(1); }
+                    70% { opacity:1; transform:translateY(34px) scale(1,1.2); } 80%,100% { opacity:0; transform:translateY(40px) scale(1.4,.3); } }
+  .flash { outline:2px solid var(--accent); outline-offset:3px; transition:outline-color 1.5s; }
 </style>
 </head>
 <body>
+<header class="top">
+<div class="topline">
+<h1 class="brand"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMTYwIiB3aWR0aD0iMTYwIiBoZWlnaHQ9IjE2MCI+CjxzdHlsZT4KLmJne2ZpbGw6IzFhMTYyMn0ud29vZHtmaWxsOiM3ZTIyY2V9LmJvd2x7ZmlsbDojM2IwNzY0fS5iYW5ke2ZpbGw6I2MwODRmY30ucml2ZXR7ZmlsbDojM2IwNzY0fS5udXR7ZmlsbDojZTlkNWZmfQoubW91dGh7ZmlsbDojZjVlOGZmfS5jcnlzdGFse2ZpbGw6I2YwYWJmY30ucm9ja3tmaWxsOiMzYjJmNGF9LnJvY2tke2ZpbGw6IzJlMjQ0MH0KLmdhdWdle2ZpbGw6I2U5ZDVmZjtzdHJva2U6I2MwODRmYztzdHJva2Utd2lkdGg6MS41fS5uZWVkbGV7c3Ryb2tlOiMzYjA3NjQ7c3Ryb2tlLXdpZHRoOjEuNTtzdHJva2UtbGluZWNhcDpyb3VuZH0KLm9yYntmaWxsOiNkOGI0ZmV9LmJhcntmaWxsOiM1ODFjODd9LnNwYXJre2ZpbGw6I2U5ZDVmZn0KLnN0YXZle2ZpbGw6bm9uZTtzdHJva2U6IzU4MWM4N30uYnNoaW5le2ZpbGw6bm9uZTtzdHJva2U6IzZiMjFhODtzdHJva2UtbGluZWNhcDpyb3VuZH0KLnBpcGV7ZmlsbDpub25lO3N0cm9rZTojYTg1NWY3fS5sZXZlcntmaWxsOm5vbmU7c3Ryb2tlOiNjMDg0ZmM7c3Ryb2tlLWxpbmVjYXA6cm91bmR9Ci50cmFpbHtmaWxsOm5vbmU7c3Ryb2tlOiNhODU1Zjc7c3Ryb2tlLWxpbmVjYXA6cm91bmR9LmNvcmV7ZmlsbDpub25lO3N0cm9rZTojZTlkNWZmO3N0cm9rZS1saW5lY2FwOnJvdW5kfS5zcGVlZHtmaWxsOm5vbmU7c3Ryb2tlOiNjMDg0ZmM7c3Ryb2tlLWxpbmVjYXA6cm91bmR9Ci5yaW5ne2ZpbGw6bm9uZTtzdHJva2U6I2MwODRmYztzdHJva2UtZGFzaGFycmF5OjMgNH0KPC9zdHlsZT4KPHJlY3QgY2xhc3M9ImJnIiB3aWR0aD0iMTYwIiBoZWlnaHQ9IjE2MCIgcng9IjMyIi8+CjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDY1LjYsODIuNykgc2NhbGUoMC45KSI+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCwtMTApIHJvdGF0ZSgzNSAwIDQwKSI+CiAgICA8cGF0aCBjbGFzcz0iYm93bCIgZD0iTS0zNCAzNCBMMzQgMzQgQzM4IDUyIDI0IDcwIDAgNzAgQy0yNCA3MCAtMzggNTIgLTM0IDM0IFoiLz4KICAgIDxwYXRoIGNsYXNzPSJic2hpbmUiIHN0cm9rZS13aWR0aD0iMyIgZD0iTS0yOSA0NiBDLTI5IDU1IC0yMyA2MiAtMTMgNjYiLz4KICAgIDxjaXJjbGUgY2xhc3M9ImdhdWdlIiBjeD0iLTE4IiBjeT0iNTUiIHI9IjUuNSIvPgogICAgPGxpbmUgY2xhc3M9Im5lZWRsZSIgeDE9Ii0xOCIgeTE9IjU1IiB4Mj0iLTE1IiB5Mj0iNTIiLz4KICAgIDxwYXRoIGNsYXNzPSJ3b29kIiBkPSJNLTI0IDAgQy0yOCAxMiAtMzAgMjYgLTMxIDM2IEwzMSAzNiBDMzAgMjYgMjggMTIgMjQgMCBaIi8+CiAgICA8cGF0aCBjbGFzcz0ic3RhdmUiIHN0cm9rZS13aWR0aD0iMS41IiBkPSJNLTEyIDAgTC0xNSAzNCBNMCAwIEwwIDM0IE0xMiAwIEwxNSAzNCIvPgogICAgPHBhdGggY2xhc3M9ImNyeXN0YWwiIGQ9Ik0tNiAxNCBMLTMgMTkgTC02IDI0IEwtOSAxOSBaIE02IDE0IEw5IDE5IEw2IDI0IEwzIDE5IFoiLz4KICAgIDxwYXRoIGNsYXNzPSJiYW5kIiBkPSJNLTM1IDMxIFEwIDM3IDM1IDMxIEwzNSA0MCBRMCA0NiAtMzUgNDAgWiIvPgogICAgPGNpcmNsZSBjbGFzcz0icml2ZXQiIGN4PSItMjUiIGN5PSIzOCIgcj0iMS42Ii8+PGNpcmNsZSBjbGFzcz0icml2ZXQiIGN4PSItOCIgY3k9IjQwLjUiIHI9IjEuNiIvPjxjaXJjbGUgY2xhc3M9InJpdmV0IiBjeD0iOCIgY3k9IjQwLjUiIHI9IjEuNiIvPjxjaXJjbGUgY2xhc3M9InJpdmV0IiBjeD0iMjUiIGN5PSIzOCIgcj0iMS42Ii8+CiAgICA8cGF0aCBjbGFzcz0iYmFuZCIgZD0iTS0yNiAxIFEwIDYgMjYgMSBMMjcgMTAgUTAgMTUgLTI3IDEwIFoiLz4KICAgIDxlbGxpcHNlIGNsYXNzPSJiYW5kIiBjeD0iMCIgY3k9IjAiIHJ4PSIyNSIgcnk9IjYuNSIvPgogICAgPGVsbGlwc2UgY2xhc3M9Im1vdXRoIiBjeD0iMCIgY3k9IjAiIHJ4PSIyMCIgcnk9IjQuNSIvPgogICAgPHJlY3QgY2xhc3M9ImJhbmQiIHg9Ii0xOCIgeT0iLTkiIHdpZHRoPSI0IiBoZWlnaHQ9IjgiLz48cmVjdCBjbGFzcz0iYmFuZCIgeD0iMTQiIHk9Ii05IiB3aWR0aD0iNCIgaGVpZ2h0PSI4Ii8+CiAgICA8cG9seWdvbiBjbGFzcz0ibnV0IiBwb2ludHM9Ii0xMi41LC0xMCAtMTQuMjUsLTEzIC0xNy43NSwtMTMgLTE5LjUsLTEwIC0xNy43NSwtNyAtMTQuMjUsLTciLz4KICAgIDxwb2x5Z29uIGNsYXNzPSJudXQiIHBvaW50cz0iMTkuNSwtMTAgMTcuNzUsLTEzIDE0LjI1LC0xMyAxMi41LC0xMCAxNC4yNSwtNyAxNy43NSwtNyIvPgogICAgPHBhdGggY2xhc3M9InBpcGUiIHN0cm9rZS13aWR0aD0iNyIgZD0iTS0zNSA1MCBMLTQ3IDUwIi8+CiAgICA8bGluZSBjbGFzcz0ibGV2ZXIiIHN0cm9rZS13aWR0aD0iMiIgeDE9Ii00MyIgeTE9IjUwIiB4Mj0iLTQzIiB5Mj0iMzkiLz4KICAgIDxjaXJjbGUgY2xhc3M9Im51dCIgY3g9Ii00MyIgY3k9IjM4IiByPSIyIi8+CiAgICA8cG9seWdvbiBjbGFzcz0ibnV0IiBwb2ludHM9Ii0zOC41LDUwIC00MC43NSw0Ni4xIC00NS4yNSw0Ni4xIC00Ny41LDUwIC00NS4yNSw1My45IC00MC43NSw1My45Ii8+CiAgPC9nPgogIDxwYXRoIGNsYXNzPSJyb2NrIiBkPSJNLTUwIDc0IEwtNDggNDQgTC0zNCAzMCBMLTE0IDQwIEw0IDQ0IEwyNCA0MCBMNDQgNTQgTDUwIDc0IFoiLz4KICA8cGF0aCBjbGFzcz0icm9ja2QiIGQ9Ik0tMzQgMzAgTC0yNiA1NiBMLTE0IDQwIFogTTI0IDQwIEwzMCA2MiBMNDQgNTQgWiIvPgogIDxwYXRoIGNsYXNzPSJ0cmFpbCIgc3Ryb2tlLXdpZHRoPSI4IiBkPSJNMzkuMSAtMjUuNyBMNTEuNyAtNDMuOCIvPgogIDxwYXRoIGNsYXNzPSJjb3JlIiBzdHJva2Utd2lkdGg9IjIuNSIgZD0iTTM5LjEgLTI1LjcgTDUxLjcgLTQzLjgiLz4KICA8cGF0aCBjbGFzcz0ic3BlZWQiIHN0cm9rZS13aWR0aD0iMiIgZD0iTTQ4IC0yNC40IEw1NiAtMzUuOSBNMzQuOCAtMzMuNiBMNDIuOCAtNDUuMSIvPgogIDxjaXJjbGUgY2xhc3M9InJpbmciIHN0cm9rZS13aWR0aD0iMS41IiBjeD0iNjMuMiIgY3k9Ii02MC4xIiByPSIxOSIvPgogIDxjaXJjbGUgY2xhc3M9Im9yYiIgY3g9IjYzLjIiIGN5PSItNjAuMSIgcj0iMTUiLz4KICA8cmVjdCBjbGFzcz0iYmFyIiB4PSI1NSIgeT0iLTY0IiB3aWR0aD0iMyIgaGVpZ2h0PSI4IiByeD0iMS41Ii8+PHJlY3QgY2xhc3M9ImJhciIgeD0iNjEuNyIgeT0iLTY5IiB3aWR0aD0iMyIgaGVpZ2h0PSIxOCIgcng9IjEuNSIvPjxyZWN0IGNsYXNzPSJiYXIiIHg9IjY4LjQiIHk9Ii02NCIgd2lkdGg9IjMiIGhlaWdodD0iOCIgcng9IjEuNSIvPgogIDxwYXRoIGNsYXNzPSJzcGFyayIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjIsLTU4KSIgZD0iTTAgLTUgTDEuMiAtMS4yIEw1IDAgTDEuMiAxLjIgTDAgNSBMLTEuMiAxLjIgTC01IDAgTC0xLjIgLTEuMiBaIi8+CjwvZz4KPC9zdmc+Cg==" alt="" width="40" height="40">Voice<span>Crucible</span></h1>
+<div class="pills" id="pills"></div>
+<button id="pause-top" class="ghost" onclick="togglePause()" title="Workers finish their current batch, then wait">Pause</button>
 <div class="toplinks"><a href="https://github.com/EPIC3D/LethalFantasy-VoiceCrucible/blob/main/README.md" target="_blank" rel="noopener">Help</a><a href="https://github.com/EPIC3D/LethalFantasy-VoiceCrucible/blob/main/docs/FAQ.md" target="_blank" rel="noopener">FAQ</a><a href="https://github.com/EPIC3D/LethalFantasy-VoiceCrucible/blob/main/docs/TROUBLESHOOTING.md" target="_blank" rel="noopener">Troubleshooting</a></div>
-<h1>Voice Crucible</h1>
+</div>
 <div class="sub" id="ident">connecting…</div>
-
+<nav class="tabs" id="tabs">
+  <button data-tab="workflow">Workflow</button>
+  <button data-tab="overview">Overview</button>
+  <button data-tab="render">Render</button>
+  <button data-tab="review">Review<span class="badge" id="badge-review" hidden></span></button>
+  <button data-tab="voices">Voices</button>
+  <button data-tab="system">System<span class="badge" id="badge-system" hidden></span></button>
+</nav>
+</header>
+<main>
 <div class="panel" id="setup-banner" hidden style="border:1px solid var(--warn)">
   <h2 style="color:var(--warn)">Setup needed</h2>
   <div id="setup-why"></div>
@@ -63,7 +217,34 @@
     starts again by itself when setup is done. Remote workers: run <code>setup.cmd</code> on those PCs.</div>
   <button onclick="runSetup()">Run setup</button>
 </div>
-
+<section class="tab" data-tab="workflow">
+<div class="panel"><h2 class="plain">Workflow<a class="help" href="https://github.com/EPIC3D/LethalFantasy-VoiceCrucible/blob/main/docs/WATCHER.md" target="_blank" rel="noopener" title="The whole way from the game's lines to voices in the game. Click a step to go there.">?</a></h2>
+<div class="sub">From the game's text to voices in the game. Click a step to go to its place; the line under each step shows where you are now.</div>
+<div class="flow">
+  <button class="step" onclick="jump('system', '#setup-banner, [data-fold=output]')"><span class="num">1</span><span class="st-title">Install</span>
+    <span class="st-what">setup.cmd – downloads what the engines need</span><span class="st-now" id="wf-setup">…</span></button>
+  <button class="step" onclick="jump('render', '#controls', 'f-lines')"><span class="num">2</span><span class="st-title">Export the game's lines</span>
+    <span class="st-what">plugin: ExportLines = true, play until the first dialogue line; choose its folder here</span><span class="st-now" id="wf-export">…</span></button>
+  <button class="step" onclick="jump('voices', '#voices-panel')"><span class="num">3</span><span class="st-title">Voices</span>
+    <span class="st-what">a profile with a reference voice per character (bundled: lethalfantasy)</span><span class="st-now" id="wf-voices">…</span></button>
+  <button class="step" onclick="jump('overview', '#directing', null, 'https://github.com/EPIC3D/LethalFantasy-VoiceCrucible/blob/main/docs/DIRECTOR.md')"><span class="num">4</span><span class="st-title">Acting directions</span>
+    <span class="st-what">optional: an AI writes how each line is played – crucible direct</span><span class="st-now" id="wf-direct">…</span></button>
+  <button class="step" onclick="jump('overview', '[data-fold=workers]')"><span class="num">5</span><span class="st-title">Workers</span>
+    <span class="st-what">this PC: Start worker on this PC · other PCs: pair once, then worker.cmd</span><span class="st-now" id="wf-workers">…</span></button>
+  <button class="step" onclick="jump('render', '#controls')"><span class="num">6</span><span class="st-title">Render</span>
+    <span class="st-what">engine, Check (dry run), Start rendering</span><span class="st-now" id="wf-render">…</span></button>
+  <button class="step" onclick="jump('review', '[data-fold=problems]')"><span class="num">7</span><span class="st-title">Review</span>
+    <span class="st-what">listen to Problems: Accept, Redo, Trim or Skip</span><span class="st-now" id="wf-review">…</span></button>
+  <button class="step" onclick="jump('system', '[data-fold=output]')"><span class="num">8</span><span class="st-title">Into the game</span>
+    <span class="st-what">copy the pack's voices folder to BepInEx\plugins\LethalFantasyTTS\</span><span class="st-now" id="wf-output">…</span></button>
+  <div class="finale" id="wf-finale" title="The voice pack, shot into the game">
+    <span class="drip"><i></i><i></i></span>
+    <div class="cannon"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMTYwIiB3aWR0aD0iMTYwIiBoZWlnaHQ9IjE2MCI+CjxzdHlsZT4KLmJne2ZpbGw6IzFhMTYyMn0ud29vZHtmaWxsOiM3ZTIyY2V9LmJvd2x7ZmlsbDojM2IwNzY0fS5iYW5ke2ZpbGw6I2MwODRmY30ucml2ZXR7ZmlsbDojM2IwNzY0fS5udXR7ZmlsbDojZTlkNWZmfQoubW91dGh7ZmlsbDojZjVlOGZmfS5jcnlzdGFse2ZpbGw6I2YwYWJmY30ucm9ja3tmaWxsOiMzYjJmNGF9LnJvY2tke2ZpbGw6IzJlMjQ0MH0KLmdhdWdle2ZpbGw6I2U5ZDVmZjtzdHJva2U6I2MwODRmYztzdHJva2Utd2lkdGg6MS41fS5uZWVkbGV7c3Ryb2tlOiMzYjA3NjQ7c3Ryb2tlLXdpZHRoOjEuNTtzdHJva2UtbGluZWNhcDpyb3VuZH0KLm9yYntmaWxsOiNkOGI0ZmV9LmJhcntmaWxsOiM1ODFjODd9LnNwYXJre2ZpbGw6I2U5ZDVmZn0KLnN0YXZle2ZpbGw6bm9uZTtzdHJva2U6IzU4MWM4N30uYnNoaW5le2ZpbGw6bm9uZTtzdHJva2U6IzZiMjFhODtzdHJva2UtbGluZWNhcDpyb3VuZH0KLnBpcGV7ZmlsbDpub25lO3N0cm9rZTojYTg1NWY3fS5sZXZlcntmaWxsOm5vbmU7c3Ryb2tlOiNjMDg0ZmM7c3Ryb2tlLWxpbmVjYXA6cm91bmR9Ci50cmFpbHtmaWxsOm5vbmU7c3Ryb2tlOiNhODU1Zjc7c3Ryb2tlLWxpbmVjYXA6cm91bmR9LmNvcmV7ZmlsbDpub25lO3N0cm9rZTojZTlkNWZmO3N0cm9rZS1saW5lY2FwOnJvdW5kfS5zcGVlZHtmaWxsOm5vbmU7c3Ryb2tlOiNjMDg0ZmM7c3Ryb2tlLWxpbmVjYXA6cm91bmR9Ci5yaW5ne2ZpbGw6bm9uZTtzdHJva2U6I2MwODRmYztzdHJva2UtZGFzaGFycmF5OjMgNH0KPC9zdHlsZT4KPHJlY3QgY2xhc3M9ImJnIiB3aWR0aD0iMTYwIiBoZWlnaHQ9IjE2MCIgcng9IjMyIi8+CjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDY1LjYsODIuNykgc2NhbGUoMC45KSI+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCwtMTApIHJvdGF0ZSgzNSAwIDQwKSI+CiAgICA8cGF0aCBjbGFzcz0iYm93bCIgZD0iTS0zNCAzNCBMMzQgMzQgQzM4IDUyIDI0IDcwIDAgNzAgQy0yNCA3MCAtMzggNTIgLTM0IDM0IFoiLz4KICAgIDxwYXRoIGNsYXNzPSJic2hpbmUiIHN0cm9rZS13aWR0aD0iMyIgZD0iTS0yOSA0NiBDLTI5IDU1IC0yMyA2MiAtMTMgNjYiLz4KICAgIDxjaXJjbGUgY2xhc3M9ImdhdWdlIiBjeD0iLTE4IiBjeT0iNTUiIHI9IjUuNSIvPgogICAgPGxpbmUgY2xhc3M9Im5lZWRsZSIgeDE9Ii0xOCIgeTE9IjU1IiB4Mj0iLTE1IiB5Mj0iNTIiLz4KICAgIDxwYXRoIGNsYXNzPSJ3b29kIiBkPSJNLTI0IDAgQy0yOCAxMiAtMzAgMjYgLTMxIDM2IEwzMSAzNiBDMzAgMjYgMjggMTIgMjQgMCBaIi8+CiAgICA8cGF0aCBjbGFzcz0ic3RhdmUiIHN0cm9rZS13aWR0aD0iMS41IiBkPSJNLTEyIDAgTC0xNSAzNCBNMCAwIEwwIDM0IE0xMiAwIEwxNSAzNCIvPgogICAgPHBhdGggY2xhc3M9ImNyeXN0YWwiIGQ9Ik0tNiAxNCBMLTMgMTkgTC02IDI0IEwtOSAxOSBaIE02IDE0IEw5IDE5IEw2IDI0IEwzIDE5IFoiLz4KICAgIDxwYXRoIGNsYXNzPSJiYW5kIiBkPSJNLTM1IDMxIFEwIDM3IDM1IDMxIEwzNSA0MCBRMCA0NiAtMzUgNDAgWiIvPgogICAgPGNpcmNsZSBjbGFzcz0icml2ZXQiIGN4PSItMjUiIGN5PSIzOCIgcj0iMS42Ii8+PGNpcmNsZSBjbGFzcz0icml2ZXQiIGN4PSItOCIgY3k9IjQwLjUiIHI9IjEuNiIvPjxjaXJjbGUgY2xhc3M9InJpdmV0IiBjeD0iOCIgY3k9IjQwLjUiIHI9IjEuNiIvPjxjaXJjbGUgY2xhc3M9InJpdmV0IiBjeD0iMjUiIGN5PSIzOCIgcj0iMS42Ii8+CiAgICA8cGF0aCBjbGFzcz0iYmFuZCIgZD0iTS0yNiAxIFEwIDYgMjYgMSBMMjcgMTAgUTAgMTUgLTI3IDEwIFoiLz4KICAgIDxlbGxpcHNlIGNsYXNzPSJiYW5kIiBjeD0iMCIgY3k9IjAiIHJ4PSIyNSIgcnk9IjYuNSIvPgogICAgPGVsbGlwc2UgY2xhc3M9Im1vdXRoIiBjeD0iMCIgY3k9IjAiIHJ4PSIyMCIgcnk9IjQuNSIvPgogICAgPHJlY3QgY2xhc3M9ImJhbmQiIHg9Ii0xOCIgeT0iLTkiIHdpZHRoPSI0IiBoZWlnaHQ9IjgiLz48cmVjdCBjbGFzcz0iYmFuZCIgeD0iMTQiIHk9Ii05IiB3aWR0aD0iNCIgaGVpZ2h0PSI4Ii8+CiAgICA8cG9seWdvbiBjbGFzcz0ibnV0IiBwb2ludHM9Ii0xMi41LC0xMCAtMTQuMjUsLTEzIC0xNy43NSwtMTMgLTE5LjUsLTEwIC0xNy43NSwtNyAtMTQuMjUsLTciLz4KICAgIDxwb2x5Z29uIGNsYXNzPSJudXQiIHBvaW50cz0iMTkuNSwtMTAgMTcuNzUsLTEzIDE0LjI1LC0xMyAxMi41LC0xMCAxNC4yNSwtNyAxNy43NSwtNyIvPgogICAgPHBhdGggY2xhc3M9InBpcGUiIHN0cm9rZS13aWR0aD0iNyIgZD0iTS0zNSA1MCBMLTQ3IDUwIi8+CiAgICA8bGluZSBjbGFzcz0ibGV2ZXIiIHN0cm9rZS13aWR0aD0iMiIgeDE9Ii00MyIgeTE9IjUwIiB4Mj0iLTQzIiB5Mj0iMzkiLz4KICAgIDxjaXJjbGUgY2xhc3M9Im51dCIgY3g9Ii00MyIgY3k9IjM4IiByPSIyIi8+CiAgICA8cG9seWdvbiBjbGFzcz0ibnV0IiBwb2ludHM9Ii0zOC41LDUwIC00MC43NSw0Ni4xIC00NS4yNSw0Ni4xIC00Ny41LDUwIC00NS4yNSw1My45IC00MC43NSw1My45Ii8+CiAgPC9nPgogIDxwYXRoIGNsYXNzPSJyb2NrIiBkPSJNLTUwIDc0IEwtNDggNDQgTC0zNCAzMCBMLTE0IDQwIEw0IDQ0IEwyNCA0MCBMNDQgNTQgTDUwIDc0IFoiLz4KICA8cGF0aCBjbGFzcz0icm9ja2QiIGQ9Ik0tMzQgMzAgTC0yNiA1NiBMLTE0IDQwIFogTTI0IDQwIEwzMCA2MiBMNDQgNTQgWiIvPgogIDxwYXRoIGNsYXNzPSJ0cmFpbCIgc3Ryb2tlLXdpZHRoPSI4IiBkPSJNMzkuMSAtMjUuNyBMNTEuNyAtNDMuOCIvPgogIDxwYXRoIGNsYXNzPSJjb3JlIiBzdHJva2Utd2lkdGg9IjIuNSIgZD0iTTM5LjEgLTI1LjcgTDUxLjcgLTQzLjgiLz4KICA8cGF0aCBjbGFzcz0ic3BlZWQiIHN0cm9rZS13aWR0aD0iMiIgZD0iTTQ4IC0yNC40IEw1NiAtMzUuOSBNMzQuOCAtMzMuNiBMNDIuOCAtNDUuMSIvPgogIDxjaXJjbGUgY2xhc3M9InJpbmciIHN0cm9rZS13aWR0aD0iMS41IiBjeD0iNjMuMiIgY3k9Ii02MC4xIiByPSIxOSIvPgogIDxjaXJjbGUgY2xhc3M9Im9yYiIgY3g9IjYzLjIiIGN5PSItNjAuMSIgcj0iMTUiLz4KICA8cmVjdCBjbGFzcz0iYmFyIiB4PSI1NSIgeT0iLTY0IiB3aWR0aD0iMyIgaGVpZ2h0PSI4IiByeD0iMS41Ii8+PHJlY3QgY2xhc3M9ImJhciIgeD0iNjEuNyIgeT0iLTY5IiB3aWR0aD0iMyIgaGVpZ2h0PSIxOCIgcng9IjEuNSIvPjxyZWN0IGNsYXNzPSJiYXIiIHg9IjY4LjQiIHk9Ii02NCIgd2lkdGg9IjMiIGhlaWdodD0iOCIgcng9IjEuNSIvPgogIDxwYXRoIGNsYXNzPSJzcGFyayIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjIsLTU4KSIgZD0iTTAgLTUgTDEuMiAtMS4yIEw1IDAgTDEuMiAxLjIgTDAgNSBMLTEuMiAxLjIgTC01IDAgTC0xLjIgLTEuMiBaIi8+CjwvZz4KPC9zdmc+Cg==" alt=""><span class="shot"></span></div>
+    <div><div class="st-title">Voices ready for the game</div><div class="st-now" id="wf-finale-text">…</div></div>
+  </div>
+</div></div>
+</section>
+<section class="tab" data-tab="overview"><div class="cols two">
 <div class="panel">
   <h2 class="plain">Progress<a class="help" href="https://github.com/EPIC3D/LethalFantasy-VoiceCrucible/blob/main/docs/INSTALL.md#3-render-one-machine" target="_blank" rel="noopener" title="How far the render is: finished, rendering, waiting and failed lines, time left, runtime and speed of all workers.">?</a></h2>
   <div class="bar"><div id="bar" style="width:0"></div></div>
@@ -75,6 +256,11 @@
     <div class="stats" id="directing-stats"></div>
     <div class="sub" id="directing-note" style="margin-top:4px"></div>
   </div>
+  <div id="cloud" hidden style="margin-top:10px; padding:10px; border:1px solid var(--line, #444); border-radius:8px">
+    <b>ElevenLabs credits</b> <span class="sub" id="cloud-head"></span>
+    <div class="bar" style="margin:6px 0"><div id="cloud-bar" style="width:0"></div></div>
+    <div class="stats" id="cloud-stats"></div>
+  </div>
   <div id="leftover" hidden style="margin-top:10px; padding:10px; border:1px solid var(--warn); border-radius:8px">
     <b class="retry">Unfinished render</b> <span id="leftover-text"></span>
     <div class="sub" style="margin:4px 0 8px">Rendering is paused until you decide.</div>
@@ -82,8 +268,6 @@
   </div>
   <p id="cancel-row" hidden style="margin:10px 0 0"><button class="small" onclick="cancelRender()">Cancel render</button></p>
 </div>
-
-
 <div class="panel">
   <h2 class="fold" data-fold="workers" title="Click to fold or unfold">Workers <span class="sum" id="sum-workers"></span><a class="help" href="https://github.com/EPIC3D/LethalFantasy-VoiceCrucible/blob/main/docs/WORKERS.md" target="_blank" rel="noopener" title="The computers that render. Pause stops new work, Stop hands back a worker's lines and waits, Shutdown closes the worker program. Update workers asks them to update themselves.">?</a></h2>
   <table><thead><tr><th>Name</th><th>State</th><th>Current batch</th><th>GPU</th><th>VRAM</th><th>Load · temp</th><th>Done</th><th>Failed</th><th>Lines/min</th><th>Version</th><th></th></tr></thead>
@@ -94,35 +278,8 @@
     from GitHub; each worker checks the signature itself. Update the workers first and this coordinator last
     (<code>crucible update</code> on this computer).</div>
 </div>
-
-<div class="panel">
-  <h2 class="fold" data-fold="pairing" title="Click to fold or unfold">Pairing <span class="sum" id="sum-pairing"></span><a class="help" href="https://github.com/EPIC3D/LethalFantasy-VoiceCrucible/blob/main/docs/WORKERS.md#pair-a-new-worker-once-per-machine" target="_blank" rel="noopener" title="A new computer joins with a one-time code: run pair.cmd on it and type the code shown here.">?</a></h2>
-  <div id="pair"></div>
-  <button onclick="newCode()">New pairing code</button>
-  <div class="sub">On the worker machine run <code>pair.cmd</code> and type the code. It works once and expires after 10 minutes.</div>
-  <table><thead><tr><th>Paired workers</th><th></th></tr></thead><tbody id="paired"></tbody></table>
-</div>
-
-<div class="panel" id="profiles-panel" hidden>
-  <h2 class="fold" data-fold="profiles" title="Click to fold or unfold">Profiles <span class="sum" id="sum-profiles"></span><a class="help" href="https://github.com/EPIC3D/LethalFantasy-VoiceCrucible/blob/main/docs/PROFILES.md" target="_blank" rel="noopener" title="A profile holds the characters, their reference voices, the emotion table and how names are pronounced. The bundled one is replaced by updates – make your own copy to change it.">?</a></h2>
-  <div class="sub">A profile holds the characters, their reference voices, the emotion table and the pronunciation
-    of names. The active profile is used by the buttons above.</div>
-  <table><thead><tr><th>Profile</th><th>Version</th><th>Characters</th><th>Voices</th><th></th></tr></thead>
-  <tbody id="profiles"></tbody></table>
-  <div class="actions">
-    <button class="ghost" onclick="importProfile()">Import profile…</button>
-  </div>
-</div>
-
-<div class="panel" id="voices-panel" hidden>
-  <h2 class="fold" data-fold="voices" title="Click to fold or unfold">Voices <span class="sum" id="sum-voices"></span><a class="help" href="https://github.com/EPIC3D/LethalFantasy-VoiceCrucible/blob/main/docs/PROFILES.md#your-own-profile" target="_blank" rel="noopener" title="The reference clip of each character: the voice every line is rendered in. Listen to it or replace it with your own clip (5–30 s of clean speech).">?</a></h2>
-  <div class="sub" id="voices-note"></div>
-  <div style="margin:0 0 8px"><label for="voices-engine" class="sub">Show voices for </label>
-    <select id="voices-engine" onchange="try { localStorage.setItem('vc-voices-engine', this.value) } catch (e) {}; refreshControls()"></select></div>
-  <table><thead><tr><th>Character</th><th>Pack folder</th><th>Engine</th><th>Reference clip</th><th></th></tr></thead>
-  <tbody id="voices"></tbody></table>
-</div>
-
+</div></section>
+<section class="tab" data-tab="render">
 <div class="panel" id="controls" hidden>
   <h2 class="fold" data-fold="render" title="Click to fold or unfold">Render <span class="sum" id="sum-render"></span><a class="help" href="https://github.com/EPIC3D/LethalFantasy-VoiceCrucible/blob/main/docs/INSTALL.md#3-render-one-machine" target="_blank" rel="noopener" title="Choose the game's line export (input) and the voice pack folder (output), check with a dry run, then start rendering. Every button runs a crucible.cmd command.">?</a></h2>
   <div class="form">
@@ -197,7 +354,56 @@
   <pre class="log" id="task-out" hidden></pre>
   <div class="sub">Every button runs the same <code>crucible.cmd</code> command you can also type yourself.</div>
 </div>
-
+</section>
+<section class="tab" data-tab="review"><div class="cols two">
+<div class="panel">
+  <h2 class="fold" data-fold="problems" title="Click to fold or unfold">Problems <span class="sum" id="sum-problems"></span><a class="help" href="https://github.com/EPIC3D/LethalFantasy-VoiceCrucible/blob/main/docs/TROUBLESHOOTING.md" target="_blank" rel="noopener" title="Lines that failed a quality check: they are rendered again; after the last attempt the best take is used and listed in report.tsv.">?</a></h2>
+  <div class="actions" style="margin:0 0 8px">
+    <button class="ghost" id="prob-retry" onclick="retryShown()" title="Render the failed lines shown here again (new takes) – not the hidden ones">Retry these</button>
+    <button class="ghost" onclick="clearView('problems')" title="Hide the problems listed now; a line that fails again comes back. Nothing is deleted.">Clear list</button>
+    <button class="ghost" id="prob-all" hidden onclick="showAll('problems')">Show all</button></div>
+  <div class="row" style="max-width:720px; margin-bottom:8px"><input type="text" id="prob-q" placeholder="search ID, key, text or reason, e.g. #1234, GREETINGS_A_9 or similarity" oninput="refresh()"></div>
+  <div style="max-height:420px; overflow-y:auto"><table><thead><tr><th>ID</th><th>Line</th><th>Character</th><th>State</th><th>Attempts</th><th>Reason</th><th></th></tr></thead>
+  <tbody id="problems"></tbody></table></div>
+</div>
+<div class="panel">
+  <h2 class="fold" data-fold="finished" title="Click to fold or unfold">Finished lines <span class="sum" id="sum-finished"></span><a class="help" href="https://github.com/EPIC3D/LethalFantasy-VoiceCrucible/blob/main/docs/INSTALL.md#3-render-one-machine" target="_blank" rel="noopener" title="Listen to the lines that passed (newest first) and search them by key or text. Redo renders one line again with a new take; the old file is kept as .bak.ogg.">?</a></h2>
+  <div class="row" style="max-width:720px; margin-bottom:8px"><input type="text" id="fin-q" placeholder="search ID, key or text, e.g. #1234, STATUE or Lena" oninput="finishedSoon()">
+    <button class="ghost" onclick="clearView('finished')" title="Hide the lines listed now; new ones still appear. Nothing is deleted.">Clear list</button>
+    <button class="ghost" id="fin-all" hidden onclick="showAll('finished')">Show all</button></div>
+  <table><thead><tr><th>ID</th><th>Finished</th><th>Line</th><th>Character</th><th>Take</th><th></th></tr></thead>
+  <tbody id="finished"></tbody></table>
+</div>
+</div></section>
+<section class="tab" data-tab="voices"><div class="cols two">
+<div class="panel" id="profiles-panel" hidden>
+  <h2 class="fold" data-fold="profiles" title="Click to fold or unfold">Profiles <span class="sum" id="sum-profiles"></span><a class="help" href="https://github.com/EPIC3D/LethalFantasy-VoiceCrucible/blob/main/docs/PROFILES.md" target="_blank" rel="noopener" title="A profile holds the characters, their reference voices, the emotion table and how names are pronounced. The bundled one is replaced by updates – make your own copy to change it.">?</a></h2>
+  <div class="sub">A profile holds the characters, their reference voices, the emotion table and the pronunciation
+    of names. The active profile is used by the buttons above.</div>
+  <table><thead><tr><th>Profile</th><th>Version</th><th>Characters</th><th>Voices</th><th></th></tr></thead>
+  <tbody id="profiles"></tbody></table>
+  <div class="actions">
+    <button class="ghost" onclick="importProfile()">Import profile…</button>
+  </div>
+</div>
+<div class="panel" id="voices-panel" hidden>
+  <h2 class="fold" data-fold="voices" title="Click to fold or unfold">Voices <span class="sum" id="sum-voices"></span><a class="help" href="https://github.com/EPIC3D/LethalFantasy-VoiceCrucible/blob/main/docs/PROFILES.md#your-own-profile" target="_blank" rel="noopener" title="The reference clip of each character: the voice every line is rendered in. Listen to it or replace it with your own clip (5–30 s of clean speech).">?</a></h2>
+  <div class="sub" id="voices-note"></div>
+  <div style="margin:0 0 8px"><label for="voices-engine" class="sub">Show voices for </label>
+    <select id="voices-engine" onchange="try { localStorage.setItem('vc-voices-engine', this.value) } catch (e) {}; refreshControls()"></select></div>
+  <table><thead><tr><th>Character</th><th>Pack folder</th><th>Engine</th><th>Reference clip</th><th></th></tr></thead>
+  <tbody id="voices"></tbody></table>
+</div>
+</div></section>
+<section class="tab" data-tab="system"><div class="cols two">
+<div class="panel">
+  <h2 class="fold" data-fold="pairing" title="Click to fold or unfold">Pairing <span class="sum" id="sum-pairing"></span><a class="help" href="https://github.com/EPIC3D/LethalFantasy-VoiceCrucible/blob/main/docs/WORKERS.md#pair-a-new-worker-once-per-machine" target="_blank" rel="noopener" title="A new computer joins with a one-time code: run pair.cmd on it and type the code shown here.">?</a></h2>
+  <div id="pair"></div>
+  <button onclick="newCode()">New pairing code</button>
+  <div id="phone-view" class="sub" style="margin-top:12px"></div>
+  <div class="sub">On the worker machine run <code>pair.cmd</code> and type the code. It works once and expires after 10 minutes.</div>
+  <table><thead><tr><th>Paired workers</th><th></th></tr></thead><tbody id="paired"></tbody></table>
+</div>
 <div class="panel">
   <h2 class="fold" data-fold="output" title="Click to fold or unfold">Output <span class="sum" id="sum-output"></span><a class="help" href="https://github.com/EPIC3D/LethalFantasy-VoiceCrucible/blob/main/docs/INSTALL.md#3-render-one-machine" target="_blank" rel="noopener" title="Where the finished voice pack is and how many files each character has. Copy the voices folder into the game yourself. Diagnose collects facts for a bug report.">?</a></h2>
   <div id="output" class="sub"></div>
@@ -211,28 +417,8 @@
     issue. For a remote worker run <code>crucible.cmd diagnose</code> on that PC.</div>
   <pre class="log" id="diag-out" hidden></pre>
 </div>
-
-
-
-<div class="panel">
-  <h2 class="fold" data-fold="finished" title="Click to fold or unfold">Finished lines <span class="sum" id="sum-finished"></span><a class="help" href="https://github.com/EPIC3D/LethalFantasy-VoiceCrucible/blob/main/docs/INSTALL.md#3-render-one-machine" target="_blank" rel="noopener" title="Listen to the lines that passed (newest first) and search them by key or text. Redo renders one line again with a new take; the old file is kept as .bak.ogg.">?</a></h2>
-  <div class="row" style="max-width:720px; margin-bottom:8px"><input type="text" id="fin-q" placeholder="search ID, key or text, e.g. #1234, STATUE or Lena" oninput="finishedSoon()">
-    <button class="ghost" onclick="clearView('finished')" title="Hide the lines listed now; new ones still appear. Nothing is deleted.">Clear list</button>
-    <button class="ghost" id="fin-all" hidden onclick="showAll('finished')">Show all</button></div>
-  <table><thead><tr><th>ID</th><th>Finished</th><th>Line</th><th>Character</th><th>Take</th><th></th></tr></thead>
-  <tbody id="finished"></tbody></table>
-</div>
-
-<div class="panel">
-  <h2 class="fold" data-fold="problems" title="Click to fold or unfold">Problems <span class="sum" id="sum-problems"></span><a class="help" href="https://github.com/EPIC3D/LethalFantasy-VoiceCrucible/blob/main/docs/TROUBLESHOOTING.md" target="_blank" rel="noopener" title="Lines that failed a quality check: they are rendered again; after the last attempt the best take is used and listed in report.tsv.">?</a></h2>
-  <div class="actions" style="margin:0 0 8px">
-    <button class="ghost" id="prob-retry" onclick="retryShown()" title="Render the failed lines shown here again (new takes) – not the hidden ones">Retry these</button>
-    <button class="ghost" onclick="clearView('problems')" title="Hide the problems listed now; a line that fails again comes back. Nothing is deleted.">Clear list</button>
-    <button class="ghost" id="prob-all" hidden onclick="showAll('problems')">Show all</button></div>
-  <div class="row" style="max-width:720px; margin-bottom:8px"><input type="text" id="prob-q" placeholder="search ID, key, text or reason, e.g. #1234, GREETINGS_A_9 or similarity" oninput="refresh()"></div>
-  <div style="max-height:420px; overflow-y:auto"><table><thead><tr><th>ID</th><th>Line</th><th>Character</th><th>State</th><th>Attempts</th><th>Reason</th><th></th></tr></thead>
-  <tbody id="problems"></tbody></table></div>
-</div>
+</div></section>
+</main>
 
 <div id="trim-box" hidden style="position:fixed; inset:0; background:#0009; z-index:10; display:flex; align-items:center; justify-content:center; padding:16px">
   <div class="panel" style="max-width:640px; width:100%; margin:0">
@@ -290,6 +476,9 @@ const dur = s => s == null ? "–" : s < 90 ? s + " s" : s < 5400 ? Math.round(s
 async function refresh() {
   try {
     const st = await (await fetch("/api/status?q=" + encodeURIComponent($("prob-q").value.trim()))).json();
+    renderTop(st);
+    renderWorkflow(st);
+    renderPhoneView(st);
     const c = st.counts, total = c.pending + c.leased + c.done + c.failed;
     document.getElementById("ident").textContent =
       `Coordinator ${st.coordinator_id} · version ${st.version} · certificate ${st.fingerprint}`;
@@ -342,6 +531,18 @@ async function refresh() {
     document.getElementById("folders").innerHTML = (o.folders || []).map(f =>
       `<tr><td>${esc(f.folder)}</td><td>${f.files}</td><td><code>${esc(f.path)}</code></td></tr>`).join("")
       || `<tr><td colspan="3" class="off">No files yet.</td></tr>`;
+    const cu = st.elevenlabs;  // characters of the ElevenLabs plan (only when this PC has the key)
+    document.getElementById("cloud").hidden = !cu;
+    if (cu) {
+      const pct = cu.limit ? Math.min(100, 100 * cu.used / cu.limit) : 0;
+      document.getElementById("cloud-head").textContent = cu.error ? "" :
+        `${cu.tier ? cu.tier + " plan · " : ""}checked ${new Date(cu.checked * 1000).toLocaleTimeString()}`;
+      document.getElementById("cloud-bar").style.width = pct + "%";
+      document.getElementById("cloud-stats").innerHTML = cu.error ? `<span class="bad">${esc(cu.error)}</span>` :
+        `<span>Used <b>${cu.used.toLocaleString()} / ${cu.limit.toLocaleString()}</b></span>` +
+        `<span>Left <b class="${cu.left < 0.1 * cu.limit ? "bad" : ""}">${cu.left.toLocaleString()}</b></span>` +
+        (cu.reset ? `<span>Renews <b>${new Date(cu.reset * 1000).toLocaleDateString()}</b></span>` : "");
+    }
     const d = st.director;
     document.getElementById("directing").hidden = !d;
     if (d) {
@@ -371,6 +572,7 @@ async function refresh() {
       `– ${lo.lines} line(s) were still waiting when the coordinator started` + (lo.since ? ` (render started ${lo.since}).` : ".");
     document.getElementById("cancel-row").hidden = !!lo || !waiting;
     document.getElementById("pause").textContent = paused ? "Resume rendering" : "Pause rendering";
+    document.getElementById("pause-top").textContent = paused ? "▶ Resume" : "❚❚ Pause";
     document.getElementById("paired").innerHTML = (st.paired || []).map(w =>
       `<tr><td>${esc(w.name)}</td><td><button class="small" data-id="${esc(w.worker_id)}" data-name="${esc(w.name)}" onclick="unpair(this)">Unpair</button></td></tr>`).join("")
       || `<tr><td colspan="2" class="off">No paired workers.</td></tr>`;
@@ -835,6 +1037,15 @@ async function runTask(action) {
                 source: $("f-source").value.trim(),
                 only: $("f-only").value.trim(), limit: Number($("f-limit").value) || 0, all: $("f-all").checked};
   if (action === "render" && form.all && !confirm("Render again also the lines that already have a voice file?")) return;
+  if (action === "render" && form.engine === "elevenlabs") {  // a cloud engine: the game's text leaves this network
+    if (!confirm("CLOUD / API MODE – please read:\n\n1. The game's text (the lines being rendered) is sent outside your " +
+                 "network to ElevenLabs (api.elevenlabs.io), and it uses characters of your paid plan (experimental).\n\n" +
+                 "2. Sending that text to a third party needs the permission of the text's owner (for LethalFantasy: " +
+                 "its author, LadyAlice). Use this mode only if you have that permission.\n\nYou are responsible " +
+                 "for this choice. Tip: 'Check (dry run)' shows how many characters it needs.\n\nI have read this " +
+                 "and accept it – continue?")) return;
+    form.cloud_ok = true;
+  }
   if (action === "retry-failed" && !confirm(`Render all ${failedTotal} failed line(s) again (new takes)? This includes ` +
       `lines hidden in Problems with "Clear list". For only the ones shown there use "Retry these" in Problems.`)) return;
   try { await post("/api/task", {form}); } catch (e) { $("task-err").textContent = e.message; }
@@ -949,6 +1160,131 @@ document.querySelectorAll("h2.fold").forEach(h => {
 });
 refreshControls(); setInterval(refreshControls, 2000);
 loadFinished(); setInterval(loadFinished, 5000);
+
+// ---- layout: tabs and the header summary ------------------------------------------------------------
+function showTab(name, remember = true) {
+  const tabs = [...document.querySelectorAll("nav.tabs button")].map(b => b.dataset.tab);
+  if (!tabs.includes(name)) name = "workflow";
+  document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll("section.tab").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
+  if (remember) { try { localStorage.setItem("vc-tab", name); } catch (e) { /* private window */ } }
+  if (location.hash !== "#" + name) history.replaceState(null, "", "#" + name);
+  if (name === "review") { lastFinishedSig = ""; loadFinished(); }
+  if (name === "workflow" && typeof layoutFlow === "function") layoutFlow();
+}
+document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+window.addEventListener("hashchange", () => showTab(location.hash.slice(1)));
+showTab(location.hash.slice(1) || (() => { try { return localStorage.getItem("vc-tab"); } catch (e) { return ""; } })() || "workflow", false);
+
+function renderPhoneView(st) {  // the read-only status link for a phone (System tab)
+  document.getElementById("phone-view").innerHTML = st.status_url
+    ? `<b style="color:var(--text)">Phone status view (read-only):</b> <a href="${esc(st.status_url)}" target="_blank" rel="noopener" style="color:var(--accent)">${esc(st.status_url)}</a><br>` +
+      "Open it on a phone in the same network (bookmark it). It shows progress and whether something needs attention – no texts, no controls. Anyone with this link can watch the progress."
+    : "Phone status view: off. To watch the progress from a phone on your network, set <code>status_view = true</code> in <code>[coordinator]</code> of voicecrucible.toml and restart the coordinator.";
+}
+function renderTop(st) {  // the essentials, always visible: progress, time left, workers, problems, credits
+  const c = st.counts, total = c.pending + c.leased + c.done + c.failed;
+  const pct = total ? Math.round(100 * (c.done + c.failed) / total) : 0;
+  const on = st.workers.filter(w => w.online), busy = on.filter(w => w.busy_lines).length;
+  const remaining = c.pending + c.leased;
+  const state = st.paused && remaining ? "paused" : remaining ? (st.eta_seconds ? "left " + dur(st.eta_seconds) : "estimating…")
+    : total ? "done" : "idle";
+  const problems = st.failed_total || 0;
+  const cu = st.elevenlabs;
+  document.getElementById("pills").innerHTML =
+    `<span class="pill" title="Finished and failed / all lines of this run">Progress <b>${pct}%</b>` +
+      `<span class="mini"><i style="width:${pct}%"></i></span> <b>${c.done + c.failed}</b>/${total}</span>` +
+    `<span class="pill ${st.paused && remaining ? "bad" : ""}">${state === "paused" ? "<b>paused</b>" : esc(state)}</span>` +
+    `<span class="pill ${on.length ? "" : "bad"}" title="Workers online / rendering">Workers <b>${on.length}</b>${busy ? " · " + busy + " busy" : ""}</span>` +
+    `<span class="pill ${problems ? "bad" : "ok"}" title="Lines that failed every take (Review tab)">Problems <b>${problems}</b></span>` +
+    (cu && !cu.error ? `<span class="pill ${cu.left < 0.1 * cu.limit ? "bad" : ""}" title="ElevenLabs characters left">ElevenLabs <b>${cu.left.toLocaleString()}</b> left</span>` : "");
+  const rb = document.getElementById("badge-review");
+  rb.hidden = !problems; rb.textContent = problems;
+  const offline = st.workers.length - on.length, sb = document.getElementById("badge-system");
+  sb.hidden = true;  // reserved: e.g. a pairing code waiting
+  document.getElementById("pause-top").hidden = !remaining && !st.paused;
+}
+
+// ---- workflow tab: jump to the place of a step, and show where each step is now ------------------------
+function jump(tab, selector, focusId = null, fallbackUrl = null) {
+  const el = [...document.querySelectorAll(selector)].map(e => e.closest(".panel") || e).find(e => !e.hidden && e.offsetParent !== null
+    || e.closest("section.tab")?.dataset.tab === tab && !e.hidden);
+  if (!el && fallbackUrl) { window.open(fallbackUrl, "_blank", "noopener"); return; }
+  showTab(tab);
+  const target = el || document.querySelector(`section.tab[data-tab="${tab}"]`);
+  if (target.classList.contains("collapsed")) target.classList.remove("collapsed");
+  target.scrollIntoView({behavior: "smooth", block: "start"});
+  target.classList.add("flash"); setTimeout(() => target.classList.remove("flash"), 1600);
+  if (focusId) setTimeout(() => document.getElementById(focusId)?.focus(), 400);
+}
+function setStep(id, text, kind = "") {  // kind: done | attn | bad | ""
+  const el = document.getElementById(id); if (!el) return;
+  el.textContent = text;
+  const step = el.closest(".step");
+  step.classList.remove("done", "attn", "bad", "active");
+  if (kind) step.classList.add(kind);
+}
+function renderWorkflow(st) {
+  const c = st.counts, total = c.pending + c.leased + c.done + c.failed, remaining = c.pending + c.leased;
+  const setupNeeded = !document.getElementById("setup-banner").hidden;
+  setStep("wf-setup", setupNeeded ? "setup needed – see the banner" : "installed", setupNeeded ? "bad" : "done");
+  const lines = document.getElementById("f-lines")?.value.trim();
+  setStep("wf-export", lines ? "export: " + lines : "choose the export folder", lines ? "done" : "attn");
+  const voiceRows = [...document.querySelectorAll("#voices tr")];
+  const missing = voiceRows.filter(r => /missing|no clip|not found/i.test(r.textContent)).length;
+  setStep("wf-voices", !voiceRows.length ? "profile loading…" : missing ? `${missing} voice(s) missing` : `${voiceRows.length} voice(s) ready`,
+          !voiceRows.length ? "" : missing ? "attn" : "done");
+  const d = st.director;
+  setStep("wf-direct", d ? (d.active ? `directing: ${d.lines_done} / ${d.lines_total} lines` : `directed ${d.lines_done} / ${d.lines_total}`)
+          : "optional – not running", d && d.active ? "attn" : d ? "done" : "");
+  const on = st.workers.filter(w => w.online);
+  setStep("wf-workers", on.length ? `${on.length} online` + (on.some(w => w.busy_lines) ? ", rendering" : "") : "no worker online",
+          on.length ? "done" : remaining ? "bad" : "attn");
+  const pct = total ? Math.round(100 * (c.done + c.failed) / total) : 0;
+  setStep("wf-render", !total ? "nothing queued" : remaining ? (st.paused ? `paused at ${pct}%` : `${pct}% – ${st.eta_seconds ? dur(st.eta_seconds) + " left" : "estimating…"}`)
+          : "finished", !total ? "" : remaining ? (st.paused ? "attn" : "attn") : "done");
+  const problems = c.failed || 0;  // this job's problems (a new job starts the workflow from zero)
+  setStep("wf-review", problems ? `${problems} problem(s) to listen to` : total ? "no problems" : "–", problems ? "bad" : total ? "done" : "");
+  const files = (st.output?.folders || []).reduce((n, f) => n + (f.files || 0), 0);
+  setStep("wf-output", files ? `${files.toLocaleString()} file(s) in the pack` : "no files yet", files ? "done" : "");
+  const ready = files > 0 && !remaining;
+  document.getElementById("wf-finale").classList.toggle("fire", ready);
+  document.getElementById("wf-finale").classList.toggle("flowing", !ready && remaining > 0);
+  document.getElementById("wf-finale-text").textContent = ready
+    ? `${files.toLocaleString()} voice file(s) – copy the pack's voices folder into the game`
+    : remaining ? "waiting for the render…" : "no voices yet";
+  const steps = [...document.querySelectorAll(".flow .step")];
+  const now = steps.find(e => !e.classList.contains("done") && !e.querySelector("#wf-direct"));
+  if (now) now.classList.add("active");
+  if (d && d.active) document.getElementById("wf-direct").closest(".step").classList.add("active");
+}
+
+function layoutFlow() {  // a snake: rows alternate direction, a pipe goes down at the end of each row and into the cannon
+  const flow = document.querySelector(".flow"); if (!flow) return;
+  // the same breakpoints as the .flow rules in the style sheet (a hidden tab has no measured grid to read)
+  const cols = matchMedia("(max-width:600px)").matches ? 1 : matchMedia("(max-width:1100px)").matches ? 2 : 4;
+  const steps = [...flow.querySelectorAll(".step")];
+  steps.forEach((el, i) => {
+    const row = Math.floor(i / cols), pos = i % cols, ltr = row % 2 === 0;
+    el.style.gridRow = row + 1;
+    el.style.gridColumn = (ltr ? pos : cols - 1 - pos) + 1;
+    el.classList.remove("pipe-right", "pipe-left", "pipe-down");
+    el.classList.add(i === steps.length - 1 || pos === cols - 1 ? "pipe-down" : ltr ? "pipe-right" : "pipe-left");
+  });
+  const last = steps[steps.length - 1], finale = document.getElementById("wf-finale");
+  finale.style.gridRow = Math.ceil(steps.length / cols) + 1;
+  finale.style.gridColumn = last.style.gridColumn;
+}
+window.addEventListener("resize", layoutFlow);
+layoutFlow();
+
+// gauge numbers and steam puffs for the brewery look (added once)
+document.querySelectorAll(".flow .step").forEach(step => {
+  const num = step.querySelector(".num");
+  num.dataset.n = num.textContent.trim();
+  num.setAttribute("aria-label", "step " + num.dataset.n);
+  if (!step.querySelector(".steam")) step.insertAdjacentHTML("beforeend", '<span class="steam"><i></i><i></i><i></i></span>');
+});
 </script>
 </body>
 </html>
