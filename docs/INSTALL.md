@@ -29,9 +29,10 @@ Uninstall = delete the folder.
 **In the watcher (easiest):**
 
 1. `coordinator.cmd` – keep this window open, then `watcher.cmd` (opens http://127.0.0.1:5132).
-2. Workers panel: **Pair and start worker on this PC** (pairs once, then opens the worker in its own window).
-3. Render panel: *Browse…* to `<game>\BepInEx\LFTTS-export`, **Check (dry run)** (shows what would be
-   rendered), then **Start rendering**.
+   The **Workflow** tab shows all steps and where you are; click a step to go there (guide: [WATCHER.md](WATCHER.md)).
+2. Overview tab → Workers: **Start worker on this PC** (pairs once, then opens the worker in its own window).
+3. Render tab: *Browse…* to `<game>\BepInEx\LFTTS-export`, **Check (dry run)** (shows what would be
+   rendered), then **Start rendering**. Listen to the results on the **Review** tab.
 4. When done: **Report**. The voice pack is in `output\voices\en\AKIPO|RED|BLUE\`, lines with problems are
    listed in `output\report.tsv`.
 
@@ -49,7 +50,7 @@ Uninstall = delete the folder.
 Copy `output\voices\` into the game's `BepInEx\plugins\LethalFantasyTTS\` to use the pack. A line that failed
 every check still gets its best take (marked "failed – best take used" in the report).
 
-**Check voices again** (no rendering): Render panel → "Re-check voice files" → **Re-check voices**, or
+**Check voices again** (no rendering): Render tab → "Re-check voice files" → **Re-check voices**, or
 `crucible.cmd recheck`. With "Check files from" (`--from <folder> --lines <export>`) it checks any voice pack, e.g.
 the one in the game – that folder is only read; its files are copied into your voice pack folder (a different file
 there is kept as `.bak.ogg`) and checked there.

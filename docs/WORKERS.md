@@ -51,3 +51,17 @@ worker is still on an older version).
 update. A worker started with `crucible.cmd worker` closes after updating and has to be started by hand.
 Updating *to* 0.1.0b8 may still need one manual start: the restart fix is in the 0.1.0b8 launchers, and the
 update runs with the old ones.
+
+## Which worker renders which engine
+
+You choose the engine when you start a render (Render tab → Engine); every line keeps it. A worker takes only lines
+of engines it can run, so lines are never sent to a machine that cannot do them:
+
+| Engine | Taken by |
+|---|---|
+| Chatterbox | every worker |
+| Qwen + Seed-VC | every worker with Seed-VC installed |
+| Breeze TTS 2 | workers with a 12 GB+ GPU and the Breeze component |
+| ElevenLabs (cloud) | workers with `ELEVENLABS_API_KEY` set – they send the lines to ElevenLabs instead of using their GPU |
+
+At start, the worker log says which engines it leaves to others and why.

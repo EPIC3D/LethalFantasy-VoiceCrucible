@@ -25,7 +25,7 @@ Don't edit it – make a copy instead. If you did change it anyway, the update f
 
 ## Your own profile
 
-**In the watcher** (easiest):
+**In the watcher** (easiest) – **Voices** tab:
 
 - **Profiles** panel: **Use** switches the active profile (remembered, no config edit), **Make my own copy**,
   **Import profile…** (a shared profile zip), **Open folder** (edit the files by hand).

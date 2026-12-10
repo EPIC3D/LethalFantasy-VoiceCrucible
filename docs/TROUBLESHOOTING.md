@@ -21,6 +21,8 @@ removed) into `logs\diagnose.txt`. Logs of every command are in `logs\`.
 | `qwen_vc`: "Seed-VC … not found" | Install the Seed-VC component (`setup.cmd`, answer yes) or use another engine. |
 | Many lines fail a check | See `output\report.tsv` for the reasons. Strong emotions sometimes fail the voice match – retries usually fix it. |
 | Watcher page shows 404 | The watcher is http://127.0.0.1:5132 on the coordinator computer (`watcher.cmd`), not port 5130 and not on a worker. |
+| Phone status view does not open | It is off by default: `status_view = true` in `[coordinator]`, restart the coordinator, use the link from the System tab (it carries the key). Phone and PC must be on the same network; allow Python on **private** networks in Windows Firewall (port 5133). |
+| A worker never takes Breeze / ElevenLabs lines | On purpose: Breeze needs a 12 GB+ GPU and its component, ElevenLabs needs `ELEVENLABS_API_KEY` on that worker – the worker log says why at start. |
 | Update: "no signed program zip" / HTTP 404 | No signed release available yet; update by hand from GitHub. |
 
 Still stuck? Open an issue on GitHub and paste `logs\diagnose.txt` (see the README, "Reporting bugs").
