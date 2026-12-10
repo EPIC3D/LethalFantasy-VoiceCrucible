@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+<style>
+.bg{fill:#1a1622}.bowl{fill:#7e22ce}.wood{fill:#a855f7}.mouth{fill:#f5e8ff}.orb{fill:#d8b4fe}
+</style>
+<rect class="bg" width="16" height="16" rx="4"/>
+<g transform="translate(6.5,8.3) scale(0.095)">
+  <g transform="translate(0,-10) rotate(35 0 40)">
+    <path class="bowl" d="M-34 34 L34 34 C38 52 24 70 0 70 C-24 70 -38 52 -34 34 Z"/>
+    <path class="wood" d="M-24 0 C-28 12 -30 26 -31 36 L31 36 C30 26 28 12 24 0 Z"/>
+    <ellipse class="mouth" cx="0" cy="0" rx="28" ry="12"/>
+  </g>
+  <circle class="orb" cx="60" cy="-56" r="26"/>
+</g>
+</svg>

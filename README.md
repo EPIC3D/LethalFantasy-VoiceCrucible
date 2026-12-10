@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/images/logo/voice_crucible_banner_purple.png" alt="Voice Crucible – Text in, magical voices out" width="720"></p>
+<p align="center"><img src="docs/images/logo/voice_crucible_banner.svg" alt="Voice Crucible – Text in, magical voices out" width="720"></p>
 
 # LethalFantasy Voice Crucible
 

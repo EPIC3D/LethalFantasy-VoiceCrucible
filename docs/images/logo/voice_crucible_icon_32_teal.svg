@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+<style>
+.bg{fill:#1c1b1a}
+.wood{fill:#9a5a26}
+.bowl{fill:#34323a}
+.band{fill:#8f8c99}
+.mouth{fill:#2ee0c4}
+.rock{fill:#4a4740}
+.orb{fill:#8fded8}
+.trail{fill:none;stroke:#4fb3ad;stroke-linecap:round}
+</style>
+<rect class="bg" width="32" height="32" rx="7"/>
+<g transform="translate(13,16.6) scale(0.19)">
+  <g transform="translate(0,-10) rotate(35 0 40)">
+    <path class="bowl" d="M-34 34 L34 34 C38 52 24 70 0 70 C-24 70 -38 52 -34 34 Z"/>
+    <path class="wood" d="M-24 0 C-28 12 -30 26 -31 36 L31 36 C30 26 28 12 24 0 Z"/>
+    <path class="band" d="M-36 29 L36 29 L36 43 L-36 43 Z"/>
+    <ellipse class="mouth" cx="0" cy="0" rx="27" ry="10"/>
+  </g>
+  <path class="rock" d="M-50 74 L-46 42 L-14 36 L24 40 L50 74 Z"/>
+  <path class="trail" stroke-width="16" d="M37 -22.7 L51.7 -43.8"/>
+  <circle class="orb" cx="63.2" cy="-60.1" r="21"/>
+</g>
+</svg>

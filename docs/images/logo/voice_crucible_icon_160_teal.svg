@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+<style>
+.bg{fill:#1c1b1a}
+.wood{fill:#9a5a26}
+.bowl{fill:#34323a}
+.band{fill:#8f8c99}
+.rivet{fill:#d4602a}
+.nut{fill:#d4602a}
+.mouth{fill:#2ee0c4}
+.crystal{fill:#4fb3ad}
+.rock{fill:#4a4740}
+.rockd{fill:#3a3833}
+.gauge{fill:#f4efe6;stroke:#d4602a;stroke-width:1.5}
+.needle{stroke:#1d1b20;stroke-width:1.5;stroke-linecap:round}
+.orb{fill:#8fded8}
+.bar{fill:#1d4d4b}
+.spark{fill:#c9f2ee}
+.stave{fill:none;stroke:#6b3a17}
+.bshine{fill:none;stroke:#5c5a66;stroke-linecap:round}
+.pipe{fill:none;stroke:#8f8c99}
+.lever{fill:none;stroke:#8f8c99;stroke-linecap:round}
+.trail{fill:none;stroke:#3f9a96;stroke-linecap:round}
+.core{fill:none;stroke:#c9f2ee;stroke-linecap:round}
+.speed{fill:none;stroke:#4fb3ad;stroke-linecap:round}
+.ring{fill:none;stroke:#4fb3ad;stroke-dasharray:3 4}
+</style>
+<rect class="bg" width="160" height="160" rx="32"/>
+<g transform="translate(65.6,82.7) scale(0.9)">
+  <g transform="translate(0,-10) rotate(35 0 40)">
+    <path class="bowl" d="M-34 34 L34 34 C38 52 24 70 0 70 C-24 70 -38 52 -34 34 Z"/>
+    <path class="bshine" stroke-width="3" d="M-29 46 C-29 55 -23 62 -13 66"/>
+    <circle class="gauge" cx="-18" cy="55" r="5.5"/>
+    <line class="needle" x1="-18" y1="55" x2="-15" y2="52"/>
+    <path class="wood" d="M-24 0 C-28 12 -30 26 -31 36 L31 36 C30 26 28 12 24 0 Z"/>
+    <path class="stave" stroke-width="1.5" d="M-12 0 L-15 34 M0 0 L0 34 M12 0 L15 34"/>
+    <path class="crystal" d="M-6 14 L-3 19 L-6 24 L-9 19 Z M6 14 L9 19 L6 24 L3 19 Z"/>
+    <path class="band" d="M-35 31 Q0 37 35 31 L35 40 Q0 46 -35 40 Z"/>
+    <circle class="rivet" cx="-25" cy="38" r="1.6"/><circle class="rivet" cx="-8" cy="40.5" r="1.6"/><circle class="rivet" cx="8" cy="40.5" r="1.6"/><circle class="rivet" cx="25" cy="38" r="1.6"/>
+    <path class="band" d="M-26 1 Q0 6 26 1 L27 10 Q0 15 -27 10 Z"/>
+    <ellipse class="band" cx="0" cy="0" rx="25" ry="6.5"/>
+    <ellipse class="mouth" cx="0" cy="0" rx="20" ry="4.5"/>
+    <rect class="band" x="-18" y="-9" width="4" height="8"/><rect class="band" x="14" y="-9" width="4" height="8"/>
+    <polygon class="nut" points="-12.5,-10 -14.25,-13 -17.75,-13 -19.5,-10 -17.75,-7 -14.25,-7"/>
+    <polygon class="nut" points="19.5,-10 17.75,-13 14.25,-13 12.5,-10 14.25,-7 17.75,-7"/>
+    <path class="pipe" stroke-width="7" d="M-35 50 L-47 50"/>
+    <line class="lever" stroke-width="2" x1="-43" y1="50" x2="-43" y2="39"/>
+    <circle class="nut" cx="-43" cy="38" r="2"/>
+    <polygon class="nut" points="-38.5,50 -40.75,46.1 -45.25,46.1 -47.5,50 -45.25,53.9 -40.75,53.9"/>
+  </g>
+  <path class="rock" d="M-50 74 L-48 44 L-34 30 L-14 40 L4 44 L24 40 L44 54 L50 74 Z"/>
+  <path class="rockd" d="M-34 30 L-26 56 L-14 40 Z M24 40 L30 62 L44 54 Z"/>
+  <path class="trail" stroke-width="8" d="M39.1 -25.7 L51.7 -43.8"/>
+  <path class="core" stroke-width="2.5" d="M39.1 -25.7 L51.7 -43.8"/>
+  <path class="speed" stroke-width="2" d="M48 -24.4 L56 -35.9 M34.8 -33.6 L42.8 -45.1"/>
+  <circle class="ring" stroke-width="1.5" cx="63.2" cy="-60.1" r="19"/>
+  <circle class="orb" cx="63.2" cy="-60.1" r="15"/>
+  <rect class="bar" x="55" y="-64" width="3" height="8" rx="1.5"/><rect class="bar" x="61.7" y="-69" width="3" height="18" rx="1.5"/><rect class="bar" x="68.4" y="-64" width="3" height="8" rx="1.5"/>
+  <path class="spark" transform="translate(22,-58)" d="M0 -5 L1.2 -1.2 L5 0 L1.2 1.2 L0 5 L-1.2 1.2 L-5 0 L-1.2 -1.2 Z"/>
+</g>
+</svg>
