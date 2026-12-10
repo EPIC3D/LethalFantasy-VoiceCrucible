@@ -42,6 +42,11 @@ flowchart TD
 *Two PCs rendering together. Every line is checked automatically – wrong words, another voice, bad audio or
 a wrong name are caught and rendered again.*
 
+<p align="center"><img src="docs/images/watcher_workflow.png" alt="The watcher's Workflow tab" width="420"></p>
+
+*The **Workflow** tab: the whole way from the game's text to voices in the game – click a step to go there; the pipes
+fill up to where the work is.*
+
 ## Quick start
 
 1. Unzip into a folder on an SSD (e.g. `D:\VoiceCrucible`), run **`setup.cmd`** – it shows what it will
