@@ -10,6 +10,7 @@ The key file is encrypted with a passphrase you type (never stored), so a copied
 import base64
 import getpass
 import sys
+import zipfile
 from pathlib import Path
 
 from cryptography.hazmat.primitives import serialization
@@ -31,8 +32,19 @@ def newkey(path: Path) -> None:
     print("PUBLIC_KEY =", repr(base64.b64encode(raw).decode()))
 
 
+AUDIO = (".wav", ".ogg", ".mp3", ".flac", ".m4a", ".opus")
+
+
+def audio_in(zip_path: Path) -> list[str]:
+    """Audio files in a release zip (the short test tones in tests/data do not count)."""
+    with zipfile.ZipFile(zip_path) as z:
+        return [n for n in z.namelist() if n.lower().endswith(AUDIO) and "tests/data/" not in n]
+
+
 def sign(key_path: Path, zip_path: Path) -> None:
-    """Write the base64 signature of the zip next to it."""
+    """Write the base64 signature of the zip next to it. A release never contains voices: such a zip is not signed."""
+    if found := audio_in(zip_path):
+        sys.exit("NOT signed – the zip contains audio files:\n  " + "\n  ".join(found))
     phrase = getpass.getpass("Passphrase of the signing key: ").encode()
     key = serialization.load_pem_private_key(key_path.read_bytes(), password=phrase)
     signature = key.sign(zip_path.read_bytes())

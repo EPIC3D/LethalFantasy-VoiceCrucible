@@ -72,18 +72,21 @@ class JobQueue:
         """Close the database file."""
         self._db.close()
 
-    def add(self, engine: str, lines: list[Line], again: bool = False) -> int:
+    def add(self, engine: str, lines: list[Line], again: bool = False, file_missing: bool = False) -> int:
         """Queue lines for an engine; lines already queued for that engine are skipped. Returns the number added.
 
         `again` (render --all): lines already in the queue are queued once more with their new text and settings
         (e.g. after a pronunciation or profile change); their next takes get new seeds. Lines rendering right now
-        are left alone."""
+        are left alone.
+        `file_missing` (render): none of these lines has a file in the voice pack folder, so finished ones (made for
+        another folder) are queued once more too – but not those skipped by hand, failed or still waiting."""
         rows = [(ln.key, ln.character, ln.variant, ln.text, ln.emotion, ln.direction, ln.voice, json.dumps(ln.params),
                  engine) for ln in lines]
         with self._lock:
             before, idle = self._count_locked(), self._remaining_locked() == 0
             changes_before = self._db.total_changes
-            if again:
+            if again or file_missing:
+                which = "status != 'leased'" if again else "status = 'done' AND skipped = 0"
                 self._db.executemany(
                     "INSERT INTO lines (key, character, variant, text, emotion, direction, voice, params, engine)"
                     " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (key, character, variant, engine) DO UPDATE SET"
@@ -92,7 +95,7 @@ class JobQueue:
                     # a passed line used one more take than its failed attempts: skip that one too
                     " takes_before = takes_before + attempts + (CASE WHEN status = 'done' THEN 1 ELSE 0 END),"
                     " attempts = 0, reason = '', output = '',"
-                    " best_take = '', best_score = -1, skipped = 0 WHERE status != 'leased'", rows)
+                    f" best_take = '', best_score = -1, skipped = 0 WHERE {which}", rows)
                 added = self._db.total_changes - changes_before
             else:
                 self._db.executemany("INSERT OR IGNORE INTO lines (key, character, variant, text, emotion, direction,"
@@ -192,6 +195,30 @@ class JobQueue:
             last = meta.get("last_finish")
             return start, last if last is not None and last >= start else start
 
+    def engine(self, uid: int) -> str:
+        """The engine a line is queued for ('' for an unknown line)."""
+        with self._lock:
+            r = self._db.execute("SELECT engine FROM lines WHERE uid = ?", (uid,)).fetchone()
+        return r[0] if r else ""
+
+    def note_run(self, output: str, profile: str, engine: str) -> None:
+        """Remember where the current render goes (noted when its jobs are handed out), so the watcher can say when its
+        progress belongs to another voice pack folder or profile than the ones chosen now."""
+        with self._lock:
+            old = self._run_info_locked() or {}
+            new = {"output": output, "profile": profile, "engines": sorted({*old.get("engines", []), engine})}
+            if new != old:
+                self._db.execute("INSERT OR REPLACE INTO meta (k, v) VALUES ('run_info', ?)", (json.dumps(new),))
+
+    def run_info(self) -> dict | None:
+        """{"output", "profile", "engines"} of the render the progress counts belong to; None when not known."""
+        with self._lock:
+            return self._run_info_locked()
+
+    def _run_info_locked(self) -> dict | None:
+        r = self._db.execute("SELECT v FROM meta WHERE k = 'run_info'").fetchone()
+        return json.loads(r[0]) if r else None
+
     def _remaining_locked(self) -> int:
         return self._db.execute("SELECT COUNT(*) FROM lines WHERE status IN ('pending', 'leased')").fetchone()[0]
 
@@ -205,7 +232,7 @@ class JobQueue:
         self._set_meta_locked("run_start", now)
         self._set_meta_locked("progress_reset", now)
         time.sleep(0.002)  # as in reset_progress: every line finished from now on gets a later time stamp
-        self._db.execute("DELETE FROM meta WHERE k = 'last_finish'")
+        self._db.execute("DELETE FROM meta WHERE k IN ('last_finish', 'run_info')")
 
     def best_take(self, uid: int) -> str:
         """Stored file of the best failed take of a line ('' if none)."""
@@ -308,7 +335,7 @@ class JobQueue:
             if self._remaining_locked():
                 self._set_meta_locked("run_start", now)
             else:
-                self._db.execute("DELETE FROM meta WHERE k IN ('run_start', 'last_finish')")
+                self._db.execute("DELETE FROM meta WHERE k IN ('run_start', 'last_finish', 'run_info')")
 
     def recent_problems(self, limit: int = 20, query: str = "") -> list[dict[str, str]]:
         """Lines with a failure reason (failed for good, or waiting for a retry), newest first. `query`: every word
@@ -321,10 +348,10 @@ class JobQueue:
             args.append(f"%{word}%")
         with self._lock:
             rows = self._db.execute("SELECT key, character, variant, status, attempts, reason, output, uid, best_take,"
-                                    f" text FROM lines WHERE {where} ORDER BY uid DESC LIMIT ?",
+                                    f" text, engine FROM lines WHERE {where} ORDER BY uid DESC LIMIT ?",
                                     (*args, limit)).fetchall()
             return [{"key": r[0], "character": r[1], "variant": r[2], "status": r[3], "attempts": r[4], "reason": r[5],
-                     "best_take_used": bool(r[6]), "uid": r[7], "has_audio": bool(r[6] or r[8]), "text": r[9],
+                     "best_take_used": bool(r[6]), "uid": r[7], "has_audio": bool(r[6] or r[8]), "text": r[9], "engine": r[10],
                      "context": self._context_locked(r[7])} for r in rows]
 
     def _context_locked(self, uid: int) -> dict:

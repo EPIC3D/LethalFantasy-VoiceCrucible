@@ -130,9 +130,13 @@ def latest() -> dict:
             "sig": assets[zips[0] + ".sig"]["browser_download_url"], "size": z["size"]}
 
 
-def _program_items(root: Path) -> list[Path]:
-    """Top-level items that belong to the program (everything except user data and installed parts)."""
-    return [p for p in root.iterdir() if p.name not in KEEP]
+_REPLACED = "_replaced.json"  # in the folder previous: the top-level names the update installed
+
+
+def _program_items(root: Path, names: set[str]) -> list[Path]:
+    """The top-level items among `names` that exist and belong to the program. Anything else in the folder – a file
+    the user put there – is never moved or deleted."""
+    return [p for p in root.iterdir() if p.name in names and p.name not in KEEP]
 
 
 def backup_changed_bundled_profiles(z: zipfile.ZipFile, prefix: str, root: Path) -> list[Path]:
@@ -147,6 +151,8 @@ def backup_changed_bundled_profiles(z: zipfile.ZipFile, prefix: str, root: Path)
         new = {n[len(prefix + shipped):]: n for n in z.namelist()
                if n.startswith(prefix + shipped) and not n.endswith("/")}
         have = {p.relative_to(current).as_posix(): p for p in current.rglob("*") if p.is_file()}
+        # voices you added are no part of the release, and the update leaves them where they are: nothing to save
+        have = {f: p for f, p in have.items() if f in new or not f.startswith("voices/")}
         changed = set(have) != set(new) or any(have[f].read_bytes() != z.read(new[f]) for f in have)
         if changed:
             target = current.with_name(f"{current.name}.backup-{datetime.now():%Y%m%d-%H%M%S}")
@@ -161,12 +167,12 @@ def install(data: bytes, root: Path = layout.ROOT) -> None:
     if previous.exists():
         shutil.rmtree(previous)
     previous.mkdir()
-    for item in _program_items(root):
-        shutil.move(str(item), previous / item.name)
-    staging = root / "previous" / "_new.zip"
-    staging.write_bytes(data)
-    with zipfile.ZipFile(staging) as z:
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
         prefix = zip_prefix(z)
+        names = {n[len(prefix):].split("/")[0] for n in z.namelist() if n.startswith(prefix)} - {"", ".", ".."}
+        (previous / _REPLACED).write_text(json.dumps(sorted(names)), encoding="utf-8")
+        for item in _program_items(root, names):
+            shutil.move(str(item), previous / item.name)
         for folder in backup_changed_bundled_profiles(z, prefix, root):
             _log.info("your changes to a bundled profile were saved to %s", folder)
         for member in z.infolist():
@@ -182,7 +188,6 @@ def install(data: bytes, root: Path = layout.ROOT) -> None:
             else:
                 out.parent.mkdir(parents=True, exist_ok=True)
                 out.write_bytes(z.read(member))
-    staging.unlink()
 
 
 def rollback(root: Path = layout.ROOT) -> None:
@@ -190,7 +195,10 @@ def rollback(root: Path = layout.ROOT) -> None:
     previous = root / "previous"
     if not previous.exists():
         raise UpdateError("there is no previous version to go back to")
-    for item in _program_items(root):
+    names = {p.name for p in previous.iterdir()}
+    if (previous / _REPLACED).exists():  # also what the update added (updates by older versions did not note it)
+        names |= set(json.loads((previous / _REPLACED).read_text(encoding="utf-8")))
+    for item in _program_items(root, names):
         if item.is_dir():
             shutil.rmtree(item)
         else:

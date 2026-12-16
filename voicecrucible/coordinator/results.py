@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from voicecrucible.core import packinfo
 from voicecrucible.core.jobs import Line
 
 _SAFE = re.compile(r"^[A-Za-z0-9_\-]{1,200}$")
@@ -42,16 +43,19 @@ def save_candidate(folder: Path, line: Line, ext: str, data: bytes) -> Path:
     return target
 
 
-def save(root: Path, language: str, line: Line, ext: str, data: bytes) -> Path:
+def save(root: Path, language: str, line: Line, ext: str, data: bytes, engine: str = "") -> Path:
     """Write one audio file atomically (a half-written file is never left behind). A file that is already there
-    (rendered again with --all, perhaps edited by hand) is kept as <name>.bak.<ext>."""
+    (rendered again with --all, perhaps edited by hand) is kept as <name>.bak.<ext>.
+    `engine`: listed for the file in the pack's pack.json."""
     if len(data) > MAX_AUDIO_BYTES:
         raise ValueError("audio file too large")
     target = output_path(root, language, line, ext)
     target.parent.mkdir(parents=True, exist_ok=True)
     tmp = target.with_name(target.name + ".part")
     tmp.write_bytes(data)
-    if target.exists():
-        target.replace(target.with_name(f"{target.stem}.bak.{ext}"))
+    backup = target.with_name(f"{target.stem}.bak.{ext}") if target.exists() else None
+    if backup is not None:
+        target.replace(backup)
     tmp.replace(target)
+    packinfo.saved(target, engine, backup)
     return target

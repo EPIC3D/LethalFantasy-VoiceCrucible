@@ -66,10 +66,12 @@ def build_state(cfg: Config) -> app.CoordinatorState:
 
 def hold_leftover(state: app.CoordinatorState) -> None:
     """Lines left from an earlier render do not start rendering on their own: pause, and let the watcher ask
-    (Resume or Cancel render)."""
+    (Resume or Cancel render). With nothing left, the progress starts from zero, like Reset: the numbers of a finished
+    render say nothing about this session (nothing is deleted)."""
     counts = state.queue.counts()
     waiting = counts["pending"] + counts["leased"]
     if not waiting:
+        state.queue.reset_progress()
         return
     start, _ = state.queue.run_times()
     since = time.strftime("%Y-%m-%d %H:%M", time.localtime(start)) if start else ""
@@ -134,19 +136,26 @@ def run(cfg: Config) -> int:
     except OSError as e:
         _log.error("cannot open the coordinator ports (%s) – is another coordinator already running?", e)
         return 1
+    state.need_terms = True
     hold_leftover(state)
     running.start()
     code = state.pairing.new_code()
     _log.info("coordinator %s running, certificate %s", state.identity.coordinator_id,
               protocol.short_fingerprint(state.identity.fingerprint))
     _log.info("watcher: http://127.0.0.1:%d  (only on this computer)", running.watcher_port)
+    if not state.terms_ok():
+        _log.warning("first start: open the watcher and accept the licence terms – nothing is rendered before that")
     if state.status_url:
         _log.info("phone status view (read-only) is on – its link is in the watcher, System tab")
     _log.info("pairing code for new workers: %s  (valid 10 minutes, new code in the watcher)", code)
     _log.info("press Ctrl+C to stop")
     stop = state.stop_event
     try:
-        while not stop.wait(30):
+        next_check = time.monotonic() + 30
+        while not stop.wait(0.5):  # short: on Windows Ctrl+C is only noticed when a wait ends
+            if time.monotonic() < next_check:
+                continue
+            next_check = time.monotonic() + 30
             if n := state.queue.expire():
                 _log.warning("%d line(s) of a lost worker went back to the queue", n)
         _log.info("stopping (requested in the watcher)…")

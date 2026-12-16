@@ -12,7 +12,7 @@ One machine runs the **coordinator** (queue, results, watcher). Any number of ma
    `crucible.cmd pair <code> --coordinator <coordinator's IP or name>`.
 3. Start **`worker.cmd`**. From now on just start `worker.cmd`; the pairing stays, also when IP addresses change.
 
-To remove a worker: watcher → **Remove**. It has to pair again to work for this coordinator.
+To remove a worker: watcher → System tab → **Unpair**. It has to pair again to work for this coordinator.
 
 ## How it stays safe
 
@@ -49,8 +49,6 @@ worker is still on an older version).
 
 **Start the worker with `worker.cmd`** (not `crucible.cmd worker`): only `worker.cmd` starts it again after an
 update. A worker started with `crucible.cmd worker` closes after updating and has to be started by hand.
-Updating *to* 0.1.0b8 may still need one manual start: the restart fix is in the 0.1.0b8 launchers, and the
-update runs with the old ones.
 
 ## Which worker renders which engine
 

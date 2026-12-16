@@ -3,7 +3,10 @@
 `setup.cmd` never downloads anything before showing you this list (for the parts you chose) and asking.
 Everything is stored **inside the Voice Crucible folder** (`runtime\...`); nothing is installed into Windows,
 nothing is added to PATH, nothing runs in the background. The exact files, versions, sizes and folders of
-your installation are listed in `INSTALLED.txt`. Uninstall = delete the folder.
+your installation are listed in `INSTALLED.txt`.
+
+Uninstall = delete the folder (plus any API keys you set with `setx` – see [ELEVENLABS.md](ELEVENLABS.md) and
+[DIRECTOR.md](DIRECTOR.md) – and, if you want, the firewall rule Windows created for the coordinator).
 
 The machine-readable version of this page is [`downloads.toml`](../downloads.toml) – the setup reads it.
 
@@ -31,7 +34,7 @@ This is enough for the **coordinator** and the **watcher** (and a machine withou
 |---|---|---|---|---|
 | **Qwen3-TTS 1.7B VoiceDesign** | Acts each line from a written direction (scene, intent, delivery) – much more expressive than Chatterbox, but its voice changes from line to line, so it is combined with Seed-VC. | pypi.org (qwen-tts 0.1.1); model: [Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign) (+ the *Base* model, 4.3 GB, only if you use clone mode) | Apache-2.0 | ~4.4 GB / ~4.6 GB |
 | **Seed-VC** | Voice conversion: turns Qwen's acted line into the character's fixed reference voice, so every line sounds like the same person. Installed into its own folder with its own Python packages and run as a separate program (it is GPL-licensed; Voice Crucible's own code is MIT). Downloaded at a fixed version and checked with a SHA-256 checksum. | [Plachtaa/seed-vc](https://github.com/Plachtaa/seed-vc) (pinned commit); models from Hugging Face (Plachta/Seed-VC and the models it uses) | GPL-3.0 | ~4 GB / ~6 GB |
-| **Breeze TTS 2** (optional) | Clean voice cloned from a reference clip that reads a fixed text, acted from the director's written instruction – the best acting of the engines. Needs a 12 GB+ NVIDIA card. Own folder and Python packages, its own local server while a worker uses it. | [breezeblue-ai/breeze-tts](https://github.com/breezeblue-ai/breeze-tts) (pinned commit, SHA-256 checked); model [BreezeBlue/Breeze-TTS-2](https://huggingface.co/BreezeBlue/Breeze-TTS-2) (pinned revision, 7.7 GB on first use) | Code Apache-2.0; weights and generated audio non-commercial | ~3 GB / ~8 GB |
+| **Breeze TTS 2** (optional) | Clean voice cloned from a reference clip that reads a fixed text, acted from the director's written instruction – the best acting of the engines. Needs a 12 GB+ NVIDIA card. Own folder and Python packages, its own local server while a worker uses it. | [breezeblue-ai/breeze-tts](https://github.com/breezeblue-ai/breeze-tts) (pinned commit, SHA-256 checked); model [BreezeBlue/Breeze-TTS-2](https://huggingface.co/BreezeBlue/Breeze-TTS-2) (pinned revision, 7.7 GB on first use) | Code Apache-2.0; weights and generated audio non-commercial | ~11 GB / ~13 GB (with the model) |
 
 ## When the downloads happen
 
@@ -48,6 +51,8 @@ This is enough for the **coordinator** and the **watcher** (and a machine withou
 ## What is never downloaded or sent
 
 - No game files and no game text: the lines come from your own game (the plugin's export).
-- Nothing is sent anywhere, except: if you choose an **online AI director** (`crucible direct` with a cloud
-  API), the game lines of the scenes you direct are sent to that service – the command shows where and asks
-  first. With a local AI (Ollama, LM Studio) nothing leaves your network.
+- Nothing is sent anywhere, with two exceptions – Voice Crucible says where the text goes and asks first:
+  - an **online AI director** (`crucible direct` with a cloud API) gets the game lines of the scenes you direct. With
+    a local AI (Ollama, LM Studio) nothing leaves your network;
+  - the cloud engine **ElevenLabs** gets every line rendered with it; voices you design or create are kept in your
+    ElevenLabs account ([ELEVENLABS.md](ELEVENLABS.md)).

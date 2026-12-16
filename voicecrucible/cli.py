@@ -14,7 +14,7 @@ from voicecrucible.core import log
 # command -> one-line help; commands without a handler yet report that they are planned
 COMMANDS = {
     "setup": "check the GPU and install the components listed in downloads.toml",
-    "pair": "pair this worker with a coordinator using its 6-digit code",
+    "pair": "pair this worker with a coordinator using its one-time code",
     "coordinator": "run the job queue and the watcher on this machine",
     "worker": "render jobs on this machine's GPU",
     "direct": "create directions.json (acting directions) before rendering",
@@ -131,6 +131,11 @@ def _find_config(arg: Path | None) -> Path | None:
     return None
 
 
+# Commands that need the accepted licence terms. Not the worker itself: it accepted them when it was paired, and it must
+# restart alone after an update. Not the coordinator: its watcher asks, and no line is rendered before the yes.
+NEED_TERMS = {"pair", "render", "direct", "story", "reference", "elevenlabs", "recheck"}
+
+
 def main(argv: list[str] | None = None) -> int:
     """Parse the arguments, load the config and run the chosen command."""
     for stream in (sys.stdout, sys.stderr):  # Windows consoles default to a legacy code page
@@ -159,6 +164,10 @@ def main(argv: list[str] | None = None) -> int:
     if handler is None:
         log.get("crucible").warning("'%s' is planned but not implemented yet", args.command)
         return 1
+    if args.command in NEED_TERMS:
+        from voicecrucible.core import terms
+        if not terms.ask(cfg.path(cfg.paths.work_dir)):
+            return 3
     return handler(cfg, args)
 
 
@@ -226,10 +235,10 @@ def _cmd_direct(cfg: config_mod.Config, args: argparse.Namespace) -> int:
 
 def _with_profile(command, cfg: config_mod.Config, args: argparse.Namespace) -> int:
     """Run a command that needs the profile; a missing profile is a clear message, not a traceback."""
-    from voicecrucible.lethalfantasy.profile import ProfileMissing
+    from voicecrucible.lethalfantasy.profile import ProfileMissing, UnsafeProfile
     try:
         return command(cfg, args)
-    except ProfileMissing as e:
+    except (ProfileMissing, UnsafeProfile) as e:
         log.get("crucible").error("%s", e)
         return 1
 

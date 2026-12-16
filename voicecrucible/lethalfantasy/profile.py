@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 from voicecrucible.textprep.fallback import SoundFallbacks
 from voicecrucible.textprep.pronounce import Lexicon
@@ -72,6 +72,21 @@ def _json(path: Path) -> dict:
     return {k: v for k, v in json.loads(path.read_text(encoding="utf-8")).items() if not k.startswith("_")}
 
 
+class UnsafeProfile(ValueError):
+    """A profile that points to files outside its own folder."""
+
+
+def inside(folder: Path, value: str) -> Path:
+    """A file named in a profile, e.g. 'voices/chatterbox/Mira.wav' – always inside the profile's own folder. A profile
+    can come from someone else: an absolute path, '..' or a network path in it could make Voice Crucible read other
+    files or log in to a foreign computer. Decided from the text alone, without touching the path."""
+    p = PureWindowsPath(str(value))  # understands both slashes, drives and network paths on every system
+    if p.drive or p.root or ".." in p.parts or not p.parts or ":" in str(value):
+        raise UnsafeProfile(f"profile '{folder.name}': {value!r} is not a path inside the profile folder – copy the file "
+                            "into the profile (e.g. voices/chatterbox/) and write the path from there")
+    return folder.joinpath(*p.parts)
+
+
 class ProfileMissing(FileNotFoundError):
     """The configured profile is not installed."""
 
@@ -85,7 +100,7 @@ def load(folder: Path) -> Profile:
     chars = {}
     for name, c in _json(folder / "characters.json").items():
         chars[name] = Character(name=name, folder=c["folder"], prefix=c["prefix"],
-                                voices={e: folder / p for e, p in c.get("voices", {}).items()},
+                                voices={e: inside(folder, p) for e, p in c.get("voices", {}).items()},
                                 bible=c.get("bible", ""), persona=c.get("persona", ""),
                                 chatterbox_adjust=tuple(c.get("chatterbox_adjust", (0.0, 0.0))),
                                 elevenlabs_voice_id=str(c.get("elevenlabs_voice_id", "")))

@@ -19,7 +19,9 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from voicecrucible.coordinator.app import CoordinatorState
+from voicecrucible.coordinator.discovery import is_local_address
 from voicecrucible.core import log
+from voicecrucible.watcher.server import SECURITY_HEADERS
 
 _log = log.get(__name__)
 _PAGE = Path(__file__).with_name("status.html")
@@ -72,6 +74,8 @@ def make_status_server(state: CoordinatorState, port: int, key: str) -> Threadin
     class Handler(BaseHTTPRequestHandler):
         """GET / (the page) and GET /api/public (the numbers) – both only with the key; nothing else."""
 
+        timeout = 15  # drop connections that send nothing
+
         def log_message(self, *args) -> None:  # no access log (it would show the key)
             pass
 
@@ -80,8 +84,8 @@ def make_status_server(state: CoordinatorState, port: int, key: str) -> Threadin
             self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
-            self.send_header("Referrer-Policy", "no-referrer")
-            self.send_header("X-Content-Type-Options", "nosniff")
+            for name, value in SECURITY_HEADERS.items():
+                self.send_header(name, value)
             self.end_headers()
             self.wfile.write(body)
 
@@ -102,4 +106,12 @@ def make_status_server(state: CoordinatorState, port: int, key: str) -> Threadin
         def do_POST(self) -> None:  # noqa: N802 - this server never changes anything
             self._send(405, b"read-only", "text/plain")
 
-    return ThreadingHTTPServer(("0.0.0.0", port), Handler)
+    class Server(ThreadingHTTPServer):
+        """Answers devices of the local network only, like the worker API."""
+
+        daemon_threads = True
+
+        def verify_request(self, request, client_address) -> bool:
+            return is_local_address(client_address[0])
+
+    return Server(("0.0.0.0", port), Handler)

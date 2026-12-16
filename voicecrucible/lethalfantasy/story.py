@@ -17,7 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
-from voicecrucible.core import audio
+from voicecrucible.core import audio, packinfo
 from voicecrucible.core.jobs import Line
 from voicecrucible.textprep import has_words, prepare
 from voicecrucible.textprep.pronounce import Lexicon
@@ -46,10 +46,11 @@ def load_config(profile_folder: Path) -> StoryConfig | None:
     path = profile_folder / "story.json"
     if not path.exists():
         return None
+    from voicecrucible.lethalfantasy.profile import inside
     d = json.loads(path.read_text(encoding="utf-8"))
     return StoryConfig(prefix=d["prefix"], folder=d.get("folder", "STORY"), narrator=d["narrator"],
                        colors={k.lower(): v for k, v in d["colors"].items()},
-                       voices={k: profile_folder / v for k, v in d["voices"].items()},
+                       voices={k: inside(profile_folder, v) for k, v in d["voices"].items()},
                        params=d.get("params", {}))
 
 
@@ -86,7 +87,8 @@ def build_lines(pages: dict[str, str], cfg: StoryConfig, lexicon: Lexicon,
     ids = {spk: add_asset(path) for spk, path in cfg.voices.items() if path.exists()}
     missing = sorted(set(cfg.voices) - set(ids))
     if missing:
-        raise FileNotFoundError(f"story reference voice(s) missing: {', '.join(missing)}")
+        raise FileNotFoundError(f"the audiobook needs a voice for: {', '.join(missing)} – add a clip in the watcher "
+                                "(Voices tab, Add…) or see docs/VOICES.md")
     lines = []
     for page, text in sorted(pages.items(), key=lambda kv: _page_number(kv[0])):
         n = 0
@@ -127,6 +129,7 @@ def join_pages(output_root: Path, language: str, cfg: StoryConfig, lines: list[L
             continue
         by_page.setdefault(ln.key.rsplit("__p", 1)[0], []).append(ln)
     joined, missing = [], {}
+    engines = packinfo.read(parts_dir.parent)  # a page is made by the engines of its parts
     for page, page_lines in by_page.items():
         target = output_root / "voices" / language / cfg.folder / f"{page}.ogg"
         if target.exists() and not replace:
@@ -148,8 +151,11 @@ def join_pages(output_root: Path, language: str, cfg: StoryConfig, lines: list[L
             pieces.append(y)
             previous = ln.emotion
         target.parent.mkdir(parents=True, exist_ok=True)
-        if target.exists():
-            target.replace(target.with_name(f"{page}.bak.ogg"))
+        backup = target.with_name(f"{page}.bak.ogg") if target.exists() else None
+        if backup is not None:
+            target.replace(backup)
         target.write_bytes(audio.encode(np.concatenate(pieces), rate, "ogg"))
+        made = {engines.get(f"{PARTS_FOLDER}/{f.name}", packinfo.UNKNOWN) for f in files}
+        packinfo.saved(target, "+".join(sorted(made)), backup)
         joined.append(page)
     return joined, missing

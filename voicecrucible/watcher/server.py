@@ -15,12 +15,22 @@ from urllib.parse import parse_qs as _parse_qs, urlsplit as _urlsplit
 
 from voicecrucible import __version__
 from voicecrucible.coordinator.app import CoordinatorState
-from voicecrucible.core import log, protocol
+from voicecrucible.core import log, packinfo, protocol, terms
 from voicecrucible.directors import status as director_status
 
 _log = log.get(__name__)
 _PAGE = Path(__file__).with_name("index.html")
 ACTION_HEADER = "X-Voice-Crucible"
+SECURITY_HEADERS = {
+    # nothing from other sites, nothing sent elsewhere, and no other page may show this one in a frame (clickjacking)
+    "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
+                               "img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; "
+                               "base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    "X-Frame-Options": "DENY",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "Cross-Origin-Resource-Policy": "same-origin",
+}
 
 
 def _compare(version: str) -> str:
@@ -97,6 +107,7 @@ def status(state: CoordinatorState, problems_query: str = "") -> dict:
     remaining = counts["pending"] + counts["leased"]
     elapsed = _run_clock(state, remaining)
     code = state.pairing.current_code()
+    output = _output(state)
     return {
         "coordinator_id": state.identity.coordinator_id,
         "version": __version__,
@@ -116,8 +127,26 @@ def status(state: CoordinatorState, problems_query: str = "") -> dict:
         "problems": [{**p, "path": str(f[0]) if (f := _line_files(state, p["uid"])) else ""}
                      for p in state.queue.recent_problems(200, problems_query)],
         "pairing_code": None if code is None else {"code": code[0], "seconds_left": round(code[1] - time.time())},
-        "output": _output(state),
+        "output": output,
+        "earlier_run": None if remaining else _earlier_run(state, counts, output),
     }
+
+
+def _earlier_run(state: CoordinatorState, counts: dict, output: dict) -> dict | None:
+    """The finished render the counts belong to, when it was made for another voice pack folder or profile than the
+    ones chosen now (else the page says "100 % done" over an empty folder). {} = another one, details not known."""
+    import os
+    if not counts["done"] + counts["failed"]:
+        return None
+    info = state.queue.run_info()
+    if info is None:  # rendered by a version that did not note it: an empty folder is proof enough
+        return None if any(f["files"] for f in output["folders"]) else {}
+
+    def same(a: str, b: str) -> bool:
+        return os.path.normcase(os.path.abspath(a)) == os.path.normcase(os.path.abspath(b))
+    if same(info["output"], str(state.output_root)) and info["profile"] == state.profile:
+        return None
+    return info
 
 
 def _run_clock(state: CoordinatorState, remaining: int) -> int | None:
@@ -126,23 +155,26 @@ def _run_clock(state: CoordinatorState, remaining: int) -> int | None:
     return None if start is None else round((end or time.time()) - start)
 
 
-_output_cache: dict = {"at": 0.0, "value": None}
+_output_cache: dict = {"at": 0.0, "value": None, "pack": ""}
 
 
 def _output(state: CoordinatorState) -> dict:
     """Where the finished files go: pack folder, files per character folder, report and logs (cached 10 s)."""
-    if _output_cache["value"] is not None and time.time() - _output_cache["at"] < 10:
-        return _output_cache["value"]
     pack = state.output_root / "voices" / state.language
+    if _output_cache["pack"] == str(pack) and time.time() - _output_cache["at"] < 10:
+        return {**_output_cache["value"], "profile": state.profile}
     folders = []
     if pack.exists():
         for sub in sorted(p for p in pack.iterdir() if p.is_dir()):
             folders.append({"folder": sub.name, "path": str(sub),
                             "files": sum(1 for f in sub.iterdir() if f.suffix in (".ogg", ".wav") and ".bak." not in f.name
                                             and ".skipped." not in f.name)})
-    value = {"pack": str(pack), "language": state.language, "profile": state.profile, "folders": folders,
+    made = packinfo.counts(pack)
+    notes = packinfo.notes(made)
+    value = {"engines": made, "engine_notes": {e: notes[e] for e in packinfo.limited(made)}, "pack": str(pack),
+             "language": state.language, "profile": state.profile, "folders": folders,
              "report": str(state.output_root / "report.tsv"), "logs": str(state.log_dir) if state.log_dir else ""}
-    _output_cache.update(at=time.time(), value=value)
+    _output_cache.update(at=time.time(), value=value, pack=str(pack))
     return value
 
 
@@ -183,6 +215,7 @@ def _insert_pause(state: CoordinatorState, uid, ms, length_ms) -> tuple[int, dic
     out = audio.insert_pause(y, sr, ms / 1000, length_ms / 1000)
     current.replace(old)
     current.write_bytes(audio.encode(out, sr, current.suffix.lstrip(".")))
+    packinfo.saved(current, packinfo.engine_of(current), old)
     state.queue.mark_edited(uid)  # made here now: a re-check from a folder keeps it
     _log.info("%s: %d ms pause inserted at %d ms in the watcher (the version before is kept as .bak)",
               f"#{uid} {current.stem}", length_ms, ms)
@@ -211,6 +244,7 @@ def _trim(state: CoordinatorState, uid, ms, end: bool = False) -> tuple[int, dic
     cut = audio.cut_end(y, sr, ms / 1000) if end else audio.trim_start(y, sr, ms / 1000)
     current.replace(old)  # the version before the cut: Restore old brings it back
     current.write_bytes(audio.encode(cut, sr, current.suffix.lstrip(".")))
+    packinfo.saved(current, packinfo.engine_of(current), old)
     state.queue.mark_edited(uid)  # made here now: a re-check from a folder keeps it
     _log.info("%s: %s %d ms cut in the watcher (the version before is kept as .bak)", f"#{uid} {current.stem}",
               "everything after" if end else "first", ms)
@@ -229,10 +263,12 @@ def _choose_version(state: CoordinatorState, uid, restore_old: bool) -> tuple[in
         current.replace(swap)
         old.replace(current)
         swap.replace(old)
+        packinfo.swapped(current, old)
         state.queue.mark_edited(uid)  # made here now: a re-check from a folder keeps it
         _log.info("%s: the earlier version is back (the newer one is kept as .bak)", f"#{uid} {current.stem}")
         return 200, {"restored": current.stem}
     old.unlink()
+    packinfo.removed(old)
     state.queue.mark_edited(uid)  # made here now: a re-check from a folder keeps it
     _log.info("%s: new take kept, the earlier version was deleted", f"#{uid} {current.stem}")
     return 200, {"kept": current.stem}
@@ -250,13 +286,16 @@ def _skip(state: CoordinatorState, uid) -> tuple[int, dict]:
     if output:
         path = (state.output_root / output).resolve()
         if path.is_relative_to(state.output_root.resolve()) and path.is_file():
-            path.replace(path.with_name(f"{path.stem}.skipped{path.suffix}"))
+            skipped = path.with_name(f"{path.stem}.skipped{path.suffix}")
+            path.replace(skipped)
+            packinfo.moved(path, skipped)
     sound = skip_sound(getattr(state, "profile", ""))
     if sound is not None:  # the user's own "nothing here" sound (e.g. crickets) instead of silence
         from voicecrucible.coordinator import results
         from voicecrucible.core import audio
         y, sr = audio.decode(sound.read_bytes())
-        path = results.save(state.output_root, state.language, line, "ogg", audio.encode(y, sr, "ogg"))
+        path = results.save(state.output_root, state.language, line, "ogg", audio.encode(y, sr, "ogg"),
+                            "skip sound")
         state.queue.mark_spoken(uid, path.relative_to(state.output_root).as_posix())
         _log.info("%s skipped in the watcher – %s plays instead", line.label, sound.name)
         return 200, {"skipped": line.file_stem, "sound": sound.name}
@@ -374,8 +413,9 @@ class Controls:
         from voicecrucible.watcher import tasks
         try:
             voices, voices_error = tasks.voices(self.profile_folder), ""
+            engine_voices = tasks.engine_voices(self.profile_folder, engines.available(), self.cfg.render.characters)
         except Exception as e:  # noqa: BLE001 - a broken profile is shown on the page, not a crash
-            voices, voices_error = [], str(e)
+            voices, voices_error, engine_voices = [], str(e), {}
         task = self.tasks.status()
         local_gpu = []
         if task["running"]:  # this computer's GPU while a task (e.g. a re-check) uses it
@@ -386,7 +426,8 @@ class Controls:
                 "profile": self.profile_folder.name, "bundled": self.profile_folder.name in tasks.BUNDLED_PROFILES,
                 "default_profile": self.default_folder.name, "output_dir": str(self.output_dir),
                 "default_output": str(self.default_output), "profiles": tasks.profiles_overview(self.root),
-                "voices": voices, "voices_error": voices_error, "setup_needed": self._setup_needed(),
+                "voices": voices, "voices_error": voices_error, "engine_voices": engine_voices,
+                "setup_needed": self._setup_needed(),
                 "skip_sound": (s.name if (s := skip_sound(str(self.profile_folder))) else ""),
                 "names": self._respellings()}
 
@@ -502,6 +543,7 @@ def make_server(state: CoordinatorState, port: int, controls: Controls | None = 
 
         server_version = "VoiceCrucible"
         sys_version = ""
+        timeout = 60  # drop connections that send nothing
 
         def _local_host(self) -> bool:
             """Refuse requests whose Host is not this machine (DNS rebinding: a foreign domain pointed at 127.0.0.1)."""
@@ -516,10 +558,12 @@ def make_server(state: CoordinatorState, port: int, controls: Controls | None = 
             if self.path in ("/", "/index.html"):
                 self._send(200, page, "text/html; charset=utf-8")
             elif self.path == "/classic":
-                self._send(200, classic, "text/html; charset=utf-8")
+                self._send(200, classic if state.terms_ok() else page, "text/html; charset=utf-8")
             elif self.path == "/api/status" or self.path.startswith("/api/status?"):
                 query = _parse_qs(_urlsplit(self.path).query).get("q", [""])[0][:200]
                 self._json(200, status(state, query))
+            elif self.path == "/api/terms":
+                self._json(200, {"accepted": state.terms_ok(), "points": terms.POINTS, "documents": terms.documents()})
             elif self.path == "/api/control" and controls is not None:
                 self._json(200, controls.status())
             elif self.path.startswith("/api/old-audio?"):
@@ -544,6 +588,17 @@ def make_server(state: CoordinatorState, port: int, controls: Controls | None = 
                 return
             if self.headers.get(ACTION_HEADER) != "1":
                 self._json(403, {"error": "missing action header"})
+                return
+            if self.path == "/api/accept-terms":
+                if self._body().get("accepted") is not True or state.work_dir is None:
+                    self._json(400, {"error": "tick the box to accept the licence terms"})
+                    return
+                terms.accept(state.work_dir)
+                _log.info("licence terms accepted in the watcher")
+                self._json(200, {"ok": True})
+                return
+            if not state.terms_ok():
+                self._json(403, {"error": "accept the licence terms first (reload the page)"})
                 return
             if self.path == "/api/pairing-code":
                 code = state.pairing.new_code()
@@ -584,7 +639,16 @@ def make_server(state: CoordinatorState, port: int, controls: Controls | None = 
                 ms = body.get("ms")
                 self._json(*_trim(state, body.get("uid"), ms if type(ms) in (int, float) else -1, body.get("end") is True))
             elif self.path == "/api/reveal":
-                files = _line_files(state, self._body().get("uid"))
+                body = self._body()
+                if body.get("pack") is True:  # the voices folder itself, to copy it into the game
+                    voices = state.output_root / "voices"
+                    if not voices.is_dir():
+                        self._json(404, {"error": "there are no voice files yet"})
+                        return
+                    _reveal(voices)
+                    self._json(200, {"path": str(voices)})
+                    return
+                files = _line_files(state, body.get("uid"))
                 if files is None or not files[0].is_file():
                     self._json(404, {"error": "this line has no voice file"})
                 else:
@@ -703,6 +767,8 @@ def make_server(state: CoordinatorState, port: int, controls: Controls | None = 
             self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(data)))
             self.send_header("Cache-Control", "no-store")
+            for name, value in SECURITY_HEADERS.items():
+                self.send_header(name, value)
             self.end_headers()
             self.wfile.write(data)
 

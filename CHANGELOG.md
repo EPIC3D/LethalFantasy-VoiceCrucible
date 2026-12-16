@@ -1,5 +1,56 @@
 # Changelog
 
+## 0.2.0b2 – unreleased
+
+- **Voices per engine:** the Workflow step "Voices" and the Voices list follow the engine chosen in the Render tab
+  ("N / M characters have a voice for …"), and starting a render warns when a character has none.
+- Watcher texts: correct singular and plural, the AI director step is "recommended", clips show their length at once.
+- **Licence terms at the first start:** the watcher shows them with a check box; nothing is rendered before you accept.
+  The command line asks the same once. Workers that are already paired keep working.
+- **No voices included any more:** you add one short clip per character (Voices tab, **Add…**; guide: docs/VOICES.md).
+  Without voices everything else works; the watcher and the commands say what is missing. Clips you already have stay
+  where they are when you update. The audiobook's narrator is now in the Voices list too.
+- ElevenLabs no longer needs a local clip for a character that has an ElevenLabs voice.
+- **Which engine made which file:** every voice file is listed with its engine in `voices\<language>\pack.json`, with the
+  licence note of each engine. The Output panel and the report say when a pack has Breeze (non-commercial), ElevenLabs
+  or unknown files. `report.tsv` has an `engine` column.
+- **Numbers of an earlier render** are marked as such when you change the voice pack folder or the profile.
+- The progress starts from zero when the coordinator starts and no lines are waiting. Nothing is deleted; open problems
+  stay in the Review tab.
+- Fixed: rendering into a new, empty voice pack folder queued nothing when the lines were already rendered for another
+  folder.
+- **Sounds (off by default):** the loudspeaker in the header – render finished, finished with problems, no worker left.
+  Made by the browser, no sound files.
+- Workflow tab: a click on the cannon opens the folder with the finished voices, or goes to the step that is next.
+- Workflow tab: little pixel heroes show the workers (at work or asleep), and a giantess walks up and down
+  (hard times for the houses) while lines are rendered, then catches the finished pack, eats it, grows, gets a voice, and sits down to chat with the heroes and look around.
+- Render tab: a frame around **Start rendering** glows when everything is ready, and stays lit while lines are rendered.
+- **Overview, Review, Voices, System:** one sentence says what is going on and which button comes next; wide tables no longer
+  hide their buttons; short explanations in Review; pairing in three steps; a button opens the voices folder.
+- A clearer page while setup runs.
+- Workflow tab: a big number and an arrow under every gauge show the order; "Review" is no longer shown as done while lines
+  are still rendering.
+- **Clearer Render tab:** numbered steps with explanations, **Try 10** for a first test, required and optional fields, green ticks
+  for what is ready, rare options folded away, and one
+  sentence that says what "Start rendering" will do.
+- Fixed: Ctrl+C in the coordinator or worker window took up to a minute.
+- Fixed: **Pause** and **Stop** of a running re-check could not be clicked.
+- The Workflow step "Acting directions" is no longer shown as done when nothing was directed: it shows an open bypass.
+- The Voices list reminds you to use only voices you have the right or permission to use.
+- **Security:**
+  - Pairing works both ways: the coordinator proves that it knows the code. **Update the coordinator before you pair a
+    new worker**; existing pairings keep working.
+  - A silent or noisy device on the network cannot block the coordinator or fill its memory.
+  - The watcher shows only checked values from workers and cannot be embedded in another web page.
+  - Profiles can only use files inside their own folder. If yours has absolute paths, copy the clips into the profile.
+  - Updates and `--rollback` leave files you put into the Voice Crucible folder alone.
+  - `crucible diagnose` also hides IPv6 and MAC addresses and the names of your other computers.
+  - filelock 4.3.0.
+  - The Qwen models are loaded at a pinned version, like Breeze, so a changed model repository cannot reach your PC.
+- Licences: the GPL-3.0 text for the Seed-VC bridge is included, and the licence list is complete.
+- Docs: Ollama on another PC (firewall limited to your PCs), removing API keys, what the update check proves,
+  ElevenLabs data and licence, and corrections in many guides.
+
 ## 0.2.0b1 – 2026-12-10
 
 Tested on Windows 11 with an NVIDIA RTX 40 series card: the new watcher (all tabs, the Workflow pipeline at several

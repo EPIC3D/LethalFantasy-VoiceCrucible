@@ -9,7 +9,9 @@ from __future__ import annotations
 import base64
 import binascii
 import json
+import ssl
 import threading
+from collections import Counter
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -20,12 +22,16 @@ from voicecrucible.coordinator.discovery import is_local_address
 from voicecrucible.coordinator.pairing import Pairing
 from voicecrucible.coordinator.scheduler import WorkerRegistry
 from voicecrucible.coordinator.tls import CoordinatorIdentity
-from voicecrucible.core import log, protocol
+from voicecrucible.core import log, protocol, terms
 from voicecrucible.core.queue import JobQueue
 from voicecrucible.directors import status as director_status
 
 _log = log.get(__name__)
-MAX_BODY_BYTES = 256 * 1024 * 1024
+MAX_BODY_BYTES = 256 * 1024 * 1024  # a batch of finished takes (/api/result)
+MAX_SMALL_BODY_BYTES = 1024 * 1024  # every other request of a paired worker
+MAX_PAIR_BODY_BYTES = 4096  # the only request without a token
+HANDSHAKE_SECONDS = 10
+MAX_CONNECTIONS, MAX_CONNECTIONS_PER_ADDRESS = 128, 16
 
 
 @dataclass
@@ -48,6 +54,12 @@ class CoordinatorState:
     stop_event: threading.Event = field(default_factory=threading.Event)  # set to end the coordinator (watcher: run setup)
     work_dir: Path | None = None  # where `crucible direct` writes its progress (director_status.json)
 
+    need_terms: bool = False  # the started program: nothing is rendered before the licence terms are accepted
+
+    def terms_ok(self) -> bool:
+        """False until the licence terms were accepted on this computer."""
+        return not self.need_terms or self.work_dir is None or terms.accepted(self.work_dir)
+
     def directing_on(self, address: str) -> bool:
         """True while `crucible direct` runs a language model on this worker's PC: it gets no new work then."""
         if self.work_dir is None:
@@ -64,12 +76,50 @@ class ApiError(Exception):
         self.status = status
 
 
+class _TlsServer(ThreadingHTTPServer):
+    """HTTPS server that makes the TLS handshake in the connection's own thread, with a time limit: a client that
+    connects and says nothing cannot keep the workers out. The number of open connections is limited too."""
+
+    daemon_threads = True
+
+    def __init__(self, address: tuple[str, int], handler: type[BaseHTTPRequestHandler], context: ssl.SSLContext):
+        self._context = context
+        self._open: Counter = Counter()
+        self._open_lock = threading.Lock()
+        super().__init__(address, handler)
+
+    def verify_request(self, request, client_address) -> bool:
+        """Only local addresses, and not too many connections at once (checked before anything is read)."""
+        host = client_address[0]
+        if not is_local_address(host):
+            return False
+        with self._open_lock:
+            if self._open[host] >= MAX_CONNECTIONS_PER_ADDRESS or self._open.total() >= MAX_CONNECTIONS:
+                return False
+            self._open[host] += 1
+        return True
+
+    def process_request_thread(self, request, client_address) -> None:
+        """Handshake, then the request; the connection is always closed and counted out."""
+        try:
+            request.settimeout(HANDSHAKE_SECONDS)
+            try:
+                tls = self._context.wrap_socket(request, server_side=True)
+            except OSError as e:  # includes ssl.SSLError and timeouts: not a worker, or it gave up
+                _log.debug("no TLS connection with %s: %s", client_address[0], e)
+                self.shutdown_request(request)
+                return
+            super().process_request_thread(tls, client_address)  # closes it
+        finally:
+            with self._open_lock:
+                self._open[client_address[0]] -= 1
+                if self._open[client_address[0]] <= 0:
+                    del self._open[client_address[0]]
+
+
 def make_server(state: CoordinatorState, host: str, port: int) -> ThreadingHTTPServer:
     """Create the TLS API server (not started)."""
-    server = ThreadingHTTPServer((host, port), _make_handler(state))
-    server.daemon_threads = True
-    server.socket = state.identity.server_context().wrap_socket(server.socket, server_side=True)
-    return server
+    return _TlsServer((host, port), _make_handler(state), state.identity.server_context())
 
 
 def _make_handler(state: CoordinatorState) -> type[BaseHTTPRequestHandler]:
@@ -86,17 +136,21 @@ def _make_handler(state: CoordinatorState) -> type[BaseHTTPRequestHandler]:
         timeout = 60  # drop idle keep-alive connections
 
         def do_POST(self) -> None:  # noqa: N802 (http.server naming)
+            self._body_read = False
             route = _ROUTES.get(self.path)
             try:
                 if not is_local_address(self.client_address[0]):
                     raise ApiError(403, "only local network clients are allowed")
                 if route is None:
                     raise ApiError(404, "unknown endpoint")
-                body = self._read_json()
+                # who is asking comes first: a large body is only read from a paired worker
                 worker_id = None if self.path == "/api/pair" else self._auth()
+                body = self._read_json(MAX_PAIR_BODY_BYTES if worker_id is None else
+                                       MAX_BODY_BYTES if self.path == "/api/result" else MAX_SMALL_BODY_BYTES)
                 status, answer = route(state, worker_id, body, self.client_address[0])
             except ApiError as e:
                 status, answer = e.status, {"error": str(e)}
+                self._discard_body()
             except Exception:  # never let one bad request kill the server
                 _log.exception("error in %s", self.path)
                 status, answer = 500, {"error": "internal error, see the coordinator log"}
@@ -106,14 +160,28 @@ def _make_handler(state: CoordinatorState) -> type[BaseHTTPRequestHandler]:
             self._send(404, {"error": "this is the worker API, not a web page – the watcher is "
                                       "http://127.0.0.1:5132 on the coordinator computer (watcher.cmd)"})
 
-        def _read_json(self) -> dict:
+        def _discard_body(self) -> None:
+            """Refused: drop a small unread body (else Windows resets the connection before the answer is read) and
+            close. Nothing is kept in memory."""
+            self.close_connection = True
+            if self._body_read:
+                return
+            try:
+                left = min(max(int(self.headers.get("Content-Length", "0")), 0), MAX_SMALL_BODY_BYTES)
+                while left > 0 and (chunk := self.rfile.read(min(left, 65536))):
+                    left -= len(chunk)
+            except (ValueError, OSError):
+                pass
+
+        def _read_json(self, limit: int) -> dict:
             """Read and decode the JSON body, enforcing the size limit."""
             try:
                 length = int(self.headers.get("Content-Length", "0"))
             except ValueError:
                 raise ApiError(400, "bad Content-Length") from None
-            if not 0 <= length <= MAX_BODY_BYTES:
+            if not 0 <= length <= limit:
                 raise ApiError(413, "request too large")
+            self._body_read = True
             try:
                 data = json.loads(self.rfile.read(length) or b"{}")
             except ValueError:
@@ -156,12 +224,13 @@ def _str(body: dict, key: str, max_len: int = 200) -> str:
 def _pair(state: CoordinatorState, _worker: str | None, body: dict, address: str) -> tuple[int, dict]:
     """Exchange a pairing proof for a token."""
     worker_id, name = _str(body, "worker_id", 64), _str(body, "name", 64)
-    token = state.pairing.pair(worker_id, name, _str(body, "proof", 128))
-    if token is None:
+    paired = state.pairing.pair_mutual(worker_id, name, _str(body, "proof", 128))
+    if paired is None:
         _log.warning("pairing attempt from %s (%s) rejected", address, name)
         raise ApiError(403, "pairing code wrong or expired – get a new code in the watcher")
     _log.info("worker '%s' paired from %s", name, address)
-    return 200, {"token": token, "coordinator_id": state.identity.coordinator_id}
+    token, proof = paired
+    return 200, {"token": token, "coordinator_id": state.identity.coordinator_id, "proof": proof}
 
 
 def _heartbeat(state: CoordinatorState, worker: str, body: dict, address: str) -> tuple[int, dict]:
@@ -190,13 +259,14 @@ def _claim(state: CoordinatorState, worker: str, body: dict, address: str) -> tu
     """Hand out the next job, or {"job": null} when the queue is empty, rendering is paused, the worker stopped or
     its GPU is busy directing."""
     requested = body.get("max_lines") if isinstance(body.get("max_lines"), int) else 1
-    if not state.registry.may_claim(worker) or state.directing_on(address):
+    if not state.registry.may_claim(worker) or state.directing_on(address) or not state.terms_ok():
         return 200, {"job": None}
     skip = body.get("skip_engines") if isinstance(body.get("skip_engines"), list) else []
     job = state.queue.claim(worker, state.registry.batch_size(requested),
                             frozenset(str(e)[:32] for e in skip[:16]))
     if job is not None:
         state.registry.started_job(worker)
+        state.queue.note_run(str(state.output_root), state.profile, job.engine)  # what the progress belongs to
         job.settings = {} if job.engine == "test" else state.check_settings  # beeps would fail every check
     return 200, {"job": None if job is None else job.to_dict()}
 
@@ -228,7 +298,8 @@ def _result(state: CoordinatorState, worker: str, body: dict, _address: str) -> 
         try:
             audio = base64.b64decode(str(take.get("audio", "")), validate=True)
             if passed:
-                path = results.save(state.output_root, state.language, line, ext, audio)
+                path = results.save(state.output_root, state.language, line, ext, audio,
+                                    state.queue.engine(line.uid))
                 output = path.relative_to(state.output_root).as_posix()
             elif audio:  # keep a failed take as a fallback, in case every attempt fails
                 candidate = str(results.save_candidate(state.takes_dir, line, ext, audio))
@@ -255,7 +326,8 @@ def _export_best_take(state: CoordinatorState, line, accepted: bool = False) -> 
     best = state.queue.best_take(line.uid)
     if not best or not Path(best).exists():
         return
-    path = results.save(state.output_root, state.language, line, Path(best).suffix.lstrip("."), Path(best).read_bytes())
+    path = results.save(state.output_root, state.language, line, Path(best).suffix.lstrip("."), Path(best).read_bytes(),
+                        state.queue.engine(line.uid))
     state.queue.set_output(line.uid, path.relative_to(state.output_root).as_posix())
     if not accepted:
         _log.info("%s failed every check – best take exported, listed in the report", line.label)

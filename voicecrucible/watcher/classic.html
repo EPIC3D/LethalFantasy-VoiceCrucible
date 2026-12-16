@@ -335,10 +335,10 @@ async function refresh() {
         : "no contact since " + esc(w.last_contact) + " – window closed or network problem"}</span>`;
       return `<tr><td>${esc(w.name)}</td><td class="${w.online && state !== "stopped" ? "on" : "off"}">${state}${why}</td>` +
         `<td>${batch}</td>` +
-        `<td>${esc(g.name || "–")}</td><td>${vram}</td><td>${g.utilization_pct != null ? g.utilization_pct + " %" : "–"}` +
+        `<td>${esc(g.name || "–")}</td><td>${vram}</td><td>${g.utilization_pct != null ? esc(g.utilization_pct) + " %" : "–"}` +
         `${g.temperature_c != null ? ` · <span class="${g.thermal_slowdown ? "bad" : g.headroom_c != null && g.headroom_c < 5 ? "retry" : ""}"` +
-          ` title="GPU temperature${g.headroom_c != null ? ` – ${g.headroom_c} °C left before this card slows down` : ""}">` +
-          `${g.temperature_c} °C${g.thermal_slowdown ? " – slowing down (heat)" : ""}</span>` : ""}</td>` +
+          ` title="GPU temperature${g.headroom_c != null ? ` – ${esc(g.headroom_c)} °C left before this card slows down` : ""}">` +
+          `${esc(g.temperature_c)} °C${g.thermal_slowdown ? " – slowing down (heat)" : ""}</span>` : ""}</td>` +
         `<td>${w.done}</td><td>${w.failed}</td><td>${w.lines_per_min}</td>` +
         `<td class="${w.version_state === "older" ? "retry" : ""}">${esc(w.version || "–")}` +
         `${w.version_state === "older" ? "<br><span class=\"sub\">older – update this worker</span>" : ""}` +
@@ -350,7 +350,11 @@ async function refresh() {
     document.getElementById("output").innerHTML =
       `Voice pack: <code>${esc(o.pack)}</code> · language <b>${esc(o.language)}</b> · profile <b>${esc(o.profile)}</b><br>` +
       `Report: <code>${esc(o.report)}</code> · Logs: <code>${esc(o.logs)}</code><br>` +
-      `Copy the <code>voices</code> folder into the game's <code>BepInEx\\plugins\\LethalFantasyTTS\\</code>.`;
+      `Copy the <code>voices</code> folder into the game's <code>BepInEx\\plugins\\LethalFantasyTTS\\</code>.` +
+      (Object.keys(o.engines || {}).length ? `<br>Made with: ` + Object.entries(o.engines).map(([e, n]) =>
+        `${esc(e)} <b>${esc(n)}</b>`).join(" · ") + ` <span class="sub">(every file: <code>pack.json</code>)</span>` : "") +
+      Object.entries(o.engine_notes || {}).map(([e, n]) =>
+        `<br><span class="retry"><b>Before you share this pack</b> – ${esc(e)}: ${esc(n)}</span>`).join("");
     document.getElementById("folders").innerHTML = (o.folders || []).map(f =>
       `<tr><td>${esc(f.folder)}</td><td>${f.files}</td><td><code>${esc(f.path)}</code></td></tr>`).join("")
       || `<tr><td colspan="3" class="off">No files yet.</td></tr>`;
@@ -428,7 +432,7 @@ async function refresh() {
       (x.has_audio && x.best_take_used ? ` <button class="ghost" data-uid="${x.uid}" data-key="${esc(x.key)}" ` +
         `title="Cut a bad sound off the start of an otherwise good take" onclick="openTrim(this)">Trim…</button>` : "") +
       (x.status === "failed" ? ` <button class="small" data-uid="${x.uid}" data-key="${esc(x.key)}" data-text="${esc(hoverText(x))}" data-raw="${esc(x.text)}" ` +
-        `data-ex="${(x.context?.params || {}).exaggeration ?? ""}" data-cfg="${(x.context?.params || {}).cfg_weight ?? ""}" ` +
+        `data-ex="${esc((x.context?.params || {}).exaggeration)}" data-cfg="${esc((x.context?.params || {}).cfg_weight)}" ` +
         `title="Render again – optionally with other settings for this one round" onclick="redoLine(this)">Redo…</button>` : "") +
       `</td></tr>`).join("") || `<tr><td colspan="7" class="off">None.</td></tr>`;
   } catch (e) {
@@ -547,8 +551,8 @@ async function loadFinished() {
       `onclick="chooseVersion(this, false)">Keep new</button> <button class="ghost" data-uid="${x.uid}" ` +
       `data-key="${esc(x.key)}" onclick="chooseVersion(this, true)">Restore old</button> ` : "") +
     `<button class="small" data-uid="${x.uid}" data-key="${esc(x.key)}" ` +
-    `data-text="${esc(hoverText(x))}" data-raw="${esc(x.text)}" data-ex="${(x.context?.params || {}).exaggeration ?? ""}" ` +
-    `data-cfg="${(x.context?.params || {}).cfg_weight ?? ""}" title="Render this line again with a new take" onclick="redoLine(this)">Redo…</button> ` +
+    `data-text="${esc(hoverText(x))}" data-raw="${esc(x.text)}" data-ex="${esc((x.context?.params || {}).exaggeration)}" ` +
+    `data-cfg="${esc((x.context?.params || {}).cfg_weight)}" title="Render this line again with a new take" onclick="redoLine(this)">Redo…</button> ` +
     `<button class="ghost" data-uid="${x.uid}" data-key="${esc(x.key)}" title="Cut a bad sound off the start of an otherwise good take" onclick="openTrim(this)">Trim…</button> ` +
     `<button class="small" data-uid="${x.uid}" data-key="${esc(x.key)}" data-text="${esc(realNames(x.text))}" ` +
     `title="It passed the checks but sounds wrong and cannot be spoken well: leave it without a voice" ` +
@@ -774,6 +778,7 @@ async function refreshControls() {
   $("voices-note").innerHTML = `Profile <b>${esc(c.profile)}</b>. ` + (c.bundled
     ? `This is a bundled profile – program updates replace it. "Replace…" first makes your own copy of it, switches to it and puts your clip there.`
     : `Use 5–30 s of clean speech of one voice, no music. The old clip is kept as <code>.bak.wav</code>.`)
+    + ` <b>Only use a voice you have the right or permission to use.</b>`
     + (c.voices_error ? `<div class="err">${esc(c.voices_error)}</div>` : "");
   const playing = [...document.querySelectorAll("#voices audio")].some(a => !a.paused);
   if (playing) return; // do not cut off a clip that is being listened to
@@ -789,10 +794,10 @@ async function refreshControls() {
     // &t= changes when the clip file changes, so the browser does not play a cached old clip
     const q = `character=${encodeURIComponent(v.character)}&engine=${encodeURIComponent(v.engine)}&t=${v.mtime || 0}`;
     return `<tr><td>${esc(v.character)}</td><td>${esc(v.folder)}</td><td>${esc(v.engine)}</td>` +
-      `<td>${v.exists ? `<audio controls preload="none" src="/api/voice?${q}" style="height:28px;vertical-align:middle"></audio> <span class="sub">${esc(v.seconds ?? "?")} s</span>`
-                      : `<span class="bad">missing</span> <span class="sub">${esc(v.file)}</span>`}</td>` +
+      `<td>${v.exists ? `<audio controls preload="metadata" src="/api/voice?${q}" style="height:28px;vertical-align:middle"></audio> <span class="sub">${esc(v.seconds ?? "?")} s</span>`
+                      : `<span class="retry">no voice yet</span>${v.story_only ? ` <span class="sub">(only for the audiobook)</span>` : ""} <span class="sub">${esc(v.file)}</span>`}</td>` +
       `<td><button class="ghost" data-c="${esc(v.character)}" data-e="${esc(v.engine)}" data-p="${esc(c.profile)}" ` +
-      `data-b="${c.bundled ? 1 : 0}" onclick="replaceVoice(this)">Replace…</button></td></tr>`;
+      `data-b="${c.bundled ? 1 : 0}" data-x="${v.exists ? 1 : 0}" onclick="replaceVoice(this)">${v.exists ? "Replace…" : "Add…"}</button></td></tr>`;
   }).join("") || `<tr><td colspan="5" class="off">No characters in this profile yet – run "Check (dry run)" once.</td></tr>`;
 }
 async function post(url, body) {
@@ -885,13 +890,13 @@ async function replaceVoice(btn) {
     if (!r.path) return;
     if (btn.dataset.b === "1") {  // bundled profile: updates replace it, so the change goes into an own copy
       const name = prompt(`"${btn.dataset.p}" is a bundled profile – program updates replace it, so your voice would ` +
-        `be lost. Voice Crucible makes your own copy of it (with all its voices and settings), switches to it and ` +
+        `be lost. Voice Crucible makes your own copy of it (with all its settings and voices), switches to it and ` +
         `puts your clip there.
 
 Name of your copy (letters, digits, - and _):`, "mine");
       if (!name) return;
       await post("/api/profile-new", {name: name.trim(), source: btn.dataset.p});
-    } else if (!confirm(`Use ${r.path} as the ${engine} voice of ${character}? The old clip is kept as .bak.wav.`)) return;
+    } else if (!confirm(`Use ${r.path} as the ${engine} voice of ${character}? ${btn.dataset.x === "1" ? "The old clip is kept as .bak.wav." : ""}`)) return;
     await post("/api/voice-replace", {character, engine, file: r.path});
   } catch (e) { alert(e.message); }
   refreshControls();

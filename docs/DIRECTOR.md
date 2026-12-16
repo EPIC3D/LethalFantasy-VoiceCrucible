@@ -31,9 +31,35 @@ Any OpenAI-compatible chat API works: a **local** model (free, private) or a **c
    spills into system RAM it gets many times slower – lower `context_length` or use a smaller model.
 5. Run `crucible.cmd direct --lines <export folder>` (add `--render` to render while directing).
 
-Ollama on another PC: set the environment variable `OLLAMA_HOST=0.0.0.0` there (and allow port 11434 in its firewall
-for the private network). Measured: `qwen3:14b` on a 16 GB card directs the whole game in about 5 hours
+Measured: `qwen3:14b` on a 16 GB card directs the whole game in about 5 hours
 ([GPU.md](GPU.md)). The model is unloaded from the GPU when directing ends, so a worker on that PC can render.
+
+### Ollama on another PC
+
+Set the environment variable `OLLAMA_HOST=0.0.0.0` there, restart Ollama and use `http://<that-pc>:11434/v1` as
+`api_base`.
+
+> **Warning:** Ollama has no password. With this setting anyone who can reach that PC can use its models and its GPU,
+> not only Voice Crucible.
+
+- Open port 11434 for **private networks only**, best only for the PC that runs `crucible direct` (usually the
+  coordinator). In PowerShell as administrator, with that PC's IP address:
+
+  ```powershell
+  New-NetFirewallRule -DisplayName "Ollama for Voice Crucible" -Direction Inbound -Protocol TCP -LocalPort 11434 -Profile Private -RemoteAddress 192.168.1.10 -Action Allow
+  ```
+
+  Windows adds up its "allow" rules: if an older rule already opens Ollama for everyone, remove that one.
+- Do not do this on shared networks (dorm, café, office guest Wi-Fi).
+- The traffic is plain HTTP: the game's text crosses your local network unencrypted.
+- To undo it after directing, remove both and restart Ollama:
+
+  ```powershell
+  reg delete HKCU\Environment /F /V OLLAMA_HOST
+  Remove-NetFirewallRule -DisplayName "Ollama for Voice Crucible"
+  ```
+
+### LM Studio
 
 LM Studio works the same way (`api_base = "http://localhost:1234/v1"`, its model name).
 
@@ -49,7 +75,14 @@ environment variable (default name `VOICECRUCIBLE_API_KEY`, or set `api_key_env`
 setx VOICECRUCIBLE_API_KEY "your-key"
 ```
 
-(open a new window afterwards). Examples – check each provider's current model names:
+(open a new window afterwards). `setx` keeps the key in your Windows user settings, also after you delete the Voice
+Crucible folder. To remove the key:
+
+```bat
+reg delete HKCU\Environment /F /V VOICECRUCIBLE_API_KEY
+```
+
+Examples – check each provider's current model names:
 
 | Provider | `api_base` | `model` (example) |
 |---|---|---|
@@ -63,5 +96,5 @@ setx VOICECRUCIBLE_API_KEY "your-key"
 the permission of the text's owner (for LethalFantasy: its author). `crucible direct` says where the text is going
 and asks you to accept this before anything is sent. A local model keeps everything on your network.
 
-**Cost:** the whole game is about 6,300 lines, sent in batches of 8 with the scene as context – a few dollars on most
+**Cost:** the whole game is about 6,300 lines ([GPU.md](GPU.md)), sent in batches of 8 with the scene as context – a few dollars on most
 models, less on the cheap ones. Watch your provider's usage page during the first run.

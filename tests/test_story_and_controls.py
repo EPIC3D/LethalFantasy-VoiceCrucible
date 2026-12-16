@@ -1,5 +1,6 @@
 """Tests for story mode (page splitting, joining) and the watcher controls (pause, stop, shutdown, cancel)."""
 
+import json
 from pathlib import Path
 
 import numpy as np
@@ -15,6 +16,18 @@ CFG = story.StoryConfig(prefix="PAGE_", folder="STORY", narrator="Narrator",
                         colors={"red": "Red", "#00ffff": "Blue"},
                         voices={"Narrator": Path("n.wav"), "Red": Path("r.wav"), "Blue": Path("b.wav")},
                         params={"Red": {"exaggeration": 0.7}})
+
+def _bundled_with_voices(tmp_path):
+    """A copy of the bundled profile with placeholder clips (the repository has no voices)."""
+    import shutil
+    target = tmp_path / "profiles" / "lethalfantasy"
+    shutil.copytree(Path(__file__).parents[1] / "profiles" / "lethalfantasy", target,
+                    ignore=shutil.ignore_patterns("*.wav"))
+    for c in json.loads((target / "characters.json").read_text(encoding="utf-8")).values():
+        for clip in (c["voices"].values() if isinstance(c, dict) else ()):
+            (target / clip).parent.mkdir(parents=True, exist_ok=True)
+            (target / clip).write_bytes(b"x")
+    return target
 
 
 def test_split_page_by_colour():
@@ -151,8 +164,8 @@ def test_watcher_profiles_select_copy_and_refuse_unknown(tmp_path):
     from voicecrucible.watcher.server import Controls
     from voicecrucible.watcher.tasks import TaskError
     repo = Path(__file__).parents[1] / "profiles"
-    for name in ("template", "lethalfantasy"):
-        shutil.copytree(repo / name, tmp_path / "profiles" / name)
+    shutil.copytree(repo / "template", tmp_path / "profiles" / "template")
+    _bundled_with_voices(tmp_path)
     cfg = Config(base_dir=tmp_path)
     state = SimpleNamespace(profile="lethalfantasy", check_settings={})
     c = Controls(cfg, 5130, tmp_path / "profiles" / "lethalfantasy", root=tmp_path)
@@ -240,7 +253,6 @@ def test_unfinished_render_starts_paused(tmp_path):
 
 
 def test_voice_pack_folder_can_be_changed_in_the_watcher(tmp_path):
-    import shutil
     from types import SimpleNamespace
 
     import pytest
@@ -249,7 +261,7 @@ def test_voice_pack_folder_can_be_changed_in_the_watcher(tmp_path):
     from voicecrucible.core.queue import JobQueue
     from voicecrucible.watcher.server import Controls
     from voicecrucible.watcher.tasks import TaskError, build_args
-    shutil.copytree(Path(__file__).parents[1] / "profiles" / "lethalfantasy", tmp_path / "profiles" / "lethalfantasy")
+    _bundled_with_voices(tmp_path)
     cfg = Config(base_dir=tmp_path)
     q = JobQueue(tmp_path / "q.sqlite")
     state = SimpleNamespace(queue=q, output_root=cfg.path("output"), profile="lethalfantasy", check_settings={})
@@ -507,6 +519,42 @@ def test_progress_reset_counts_from_zero_but_deletes_nothing(tmp_path):
     assert q.progress_counts()["done"] == 1 and q.run_times()[0] is not None
 
 
+def test_start_without_waiting_lines_counts_from_zero_and_keeps_problems(tmp_path):
+    from types import SimpleNamespace
+
+    from voicecrucible.coordinator.run import hold_leftover
+    from voicecrucible.core.queue import JobQueue
+    q = JobQueue(tmp_path / "q.sqlite", max_attempts=1)
+    q.add("test", [Line(key=f"K{i}", character="C", text="t") for i in range(3)])
+    state = SimpleNamespace(queue=q, leftover=None, registry=SimpleNamespace(paused=False))
+    job = q.claim("w", 2)
+    q.finish(job.job_id, job.lines[0].uid, True)
+    q.finish(job.job_id, job.lines[1].uid, False, reason="bad")
+    hold_leftover(state)  # a line is waiting: the numbers stay and the watcher asks
+    assert state.registry.paused and q.progress_counts() == {"pending": 1, "leased": 0, "done": 1, "failed": 1}
+    job = q.claim("w", 1)
+    q.finish(job.job_id, job.lines[0].uid, True)
+    hold_leftover(state)
+    assert not any(q.progress_counts().values()) and q.run_times() == (None, None)
+    assert q.counts() == {"pending": 0, "leased": 0, "done": 2, "failed": 1} and len(q.recent_problems()) == 1
+
+
+def test_lines_made_for_another_folder_are_queued_again(tmp_path):
+    from voicecrucible.core.queue import JobQueue
+    q = JobQueue(tmp_path / "q.sqlite", max_attempts=1)
+    some = [Line(key=f"K{i}", character="C", text="t") for i in range(4)]
+    q.add("test", some)
+    job = q.claim("w", 3)
+    q.finish(job.job_id, job.lines[0].uid, True, output="a.ogg")
+    q.finish(job.job_id, job.lines[1].uid, False, reason="bad")
+    q.finish(job.job_id, job.lines[2].uid, True, output="c.ogg")
+    q.skip(job.lines[2].uid)
+    assert q.add("test", some) == 0
+    assert q.add("test", some, file_missing=True) == 1  # only the finished one; failed, skipped, waiting stay
+    assert q.counts() == {"pending": 2, "leased": 0, "done": 1, "failed": 1}
+    assert len(q.skipped_keys()) == 1
+
+
 def test_retry_only_the_problems_shown(tmp_path):
     from voicecrucible.core.queue import JobQueue
     q = JobQueue(tmp_path / "q.sqlite", max_attempts=1)
@@ -520,7 +568,6 @@ def test_retry_only_the_problems_shown(tmp_path):
 
 
 def test_takes_per_line_can_be_set_in_the_watcher(tmp_path):
-    import shutil
     from types import SimpleNamespace
 
     import pytest
@@ -529,7 +576,7 @@ def test_takes_per_line_can_be_set_in_the_watcher(tmp_path):
     from voicecrucible.core.queue import JobQueue
     from voicecrucible.watcher.server import Controls
     from voicecrucible.watcher.tasks import TaskError
-    shutil.copytree(Path(__file__).parents[1] / "profiles" / "lethalfantasy", tmp_path / "profiles" / "lethalfantasy")
+    _bundled_with_voices(tmp_path)
     cfg = Config(base_dir=tmp_path)
     q = JobQueue(tmp_path / "q.sqlite", max_attempts=3)
     state = SimpleNamespace(queue=q)
@@ -674,3 +721,25 @@ def test_recheck_from_the_game_again_keeps_your_fixed_version(tmp_path):
     job = q.claim("w", 1)
     q.finish(job.job_id, done.uid, True, output="voices/en/AKIPO/AKIPO_HOUSE_2_1.ogg")  # fixed in Voice Crucible
     assert q.made_here() == {("AKIPO_HOUSE_2_1", "AKIPO", "")}  # a re-check from the game keeps this one
+
+def test_engine_voices_counts_like_the_render_does(tmp_path):
+    import json
+
+    from voicecrucible.watcher import tasks
+    (tmp_path / "voices").mkdir()
+    for f in ("a.wav", "b_breeze.wav"):
+        (tmp_path / "voices" / f).write_bytes(b"x")
+    chars = {"A": {"folder": "A", "prefix": "A_", "voices": {"chatterbox": "voices/a.wav"}, "elevenlabs_voice_id": "v1"},
+             "B": {"folder": "B", "prefix": "B_", "voices": {"breeze": "voices/b_breeze.wav"}}}
+    (tmp_path / "characters.json").write_text(json.dumps(chars), encoding="utf-8")
+    for f in ("emotions", "expressions", "pronunciation"):
+        (tmp_path / f"{f}.json").write_text("{}", encoding="utf-8")
+    engines = ["breeze", "chatterbox", "elevenlabs", "qwen"]
+    got = tasks.engine_voices(tmp_path, engines)
+    assert got["chatterbox"] == {"ready": 1, "total": 2, "missing": ["B"]}
+    assert got["qwen"]["missing"] == ["B"]  # uses the Chatterbox clip
+    assert got["elevenlabs"]["missing"] == ["B"]  # needs a voice ID
+    assert got["breeze"]["missing"] == ["A", "B"]  # no reference_text.txt: Breeze cannot use any clip
+    (tmp_path / "reference_text.txt").write_text("Good morning!", encoding="utf-8")
+    assert tasks.engine_voices(tmp_path, engines)["breeze"]["missing"] == ["A"]
+    assert tasks.engine_voices(tmp_path, engines, ["A"])["chatterbox"] == {"ready": 1, "total": 1, "missing": []}

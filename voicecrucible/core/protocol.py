@@ -49,6 +49,13 @@ def pairing_proof(code: str, cert_fingerprint: str, worker_id: str) -> str:
     return hmac.new(normalize_code(code).encode(), msg, hashlib.sha256).hexdigest()
 
 
+def coordinator_proof(code: str, cert_fingerprint: str, worker_id: str, token: str) -> str:
+    """The coordinator's answer when pairing: it knows the code too, so it is the one that showed it. Without this a
+    foreign computer could accept any code and become this worker's coordinator."""
+    msg = f"coordinator|{cert_fingerprint}|{worker_id}|{token}".encode()
+    return hmac.new(normalize_code(code).encode(), msg, hashlib.sha256).hexdigest()
+
+
 def make_query() -> bytes:
     """Discovery query a worker broadcasts on the LAN."""
     return json.dumps({"app": APP, "v": PROTOCOL_VERSION, "q": "discover"}).encode()

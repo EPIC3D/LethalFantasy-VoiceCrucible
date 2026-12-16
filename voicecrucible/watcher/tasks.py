@@ -311,6 +311,7 @@ def profiles_overview(root: Path) -> list[dict]:
         folder = profiles.profiles_dir(root) / meta["folder"]
         try:
             rows = voices(folder)
+            rows = [r for r in rows if not r["story_only"]]
             chars, missing, error = len({r["character"] for r in rows}), sum(not r["exists"] for r in rows), ""
         except Exception as e:  # noqa: BLE001 - a broken profile is listed with its error
             chars, missing, error = 0, 0, str(e)
@@ -337,29 +338,57 @@ BUNDLED_PROFILES = ("lethalfantasy", "template")
 def voices(profile_folder: Path) -> list[dict]:
     """Reference clips of the active profile: character, engine, file, whether it exists and its length."""
     import soundfile as sf
-
-    from voicecrucible.lethalfantasy import profile as profile_mod
     out = []
-    for c in profile_mod.load(profile_folder).characters.values():
-        for engine, path in sorted(c.voices.items()):
-            row = {"character": c.name, "folder": c.folder, "engine": engine, "file": str(path),
-                   "exists": path.exists(), "seconds": None, "mtime": int(path.stat().st_mtime) if path.exists() else 0}
-            if path.exists():
-                try:
-                    row["seconds"] = round(sf.info(str(path)).duration, 1)
-                except RuntimeError:
-                    row["seconds"] = None
-            out.append(row)
+    for (name, engine), (path, folder, story_only) in _slots(profile_folder).items():
+        row = {"character": name, "folder": folder, "engine": engine, "file": str(path), "story_only": story_only,
+               "exists": path.exists(), "seconds": None, "mtime": int(path.stat().st_mtime) if path.exists() else 0}
+        if path.exists():
+            try:
+                row["seconds"] = round(sf.info(str(path)).duration, 1)
+            except RuntimeError:
+                row["seconds"] = None
+        out.append(row)
+    return out
+
+
+def _slots(profile_folder: Path) -> dict[tuple[str, str], tuple[Path, str, bool]]:
+    """Every place for a reference clip: (speaker, engine) -> (file, pack folder, only for the audiobook). The audiobook's
+    narrator is no character of the game, but needs a voice too."""
+    from voicecrucible.lethalfantasy import profile as profile_mod
+    from voicecrucible.lethalfantasy import story
+    out = {(c.name, engine): (path, c.folder, False) for c in profile_mod.load(profile_folder).characters.values()
+           for engine, path in sorted(c.voices.items())}
+    book = story.load_config(profile_folder)
+    used = {path for path, _, _ in out.values()}
+    for speaker, path in (book.voices.items() if book is not None else ()):
+        if path not in used:
+            out.setdefault((speaker, "chatterbox"), (path, book.folder, True))
+    return out
+
+
+def engine_voices(profile_folder: Path, engines: list[str], folders: list[str] | None = None) -> dict[str, dict]:
+    """Per engine: how many characters can be rendered with it and who cannot – the same rules as the render itself.
+    `folders`: only these pack folders ([render] characters; empty = all)."""
+    from voicecrucible.lethalfantasy import build
+    from voicecrucible.lethalfantasy import profile as profile_mod
+    profile = profile_mod.load(profile_folder)
+    chars = [c for c in profile.characters.values() if not folders or c.folder in folders]
+    out = {}
+    for engine in engines:
+        missing = []
+        for c in chars:
+            if not build.can_speak(profile, c.name, engine):
+                missing.append(c.name)
+        out[engine] = {"ready": len(chars) - len(missing), "total": len(chars), "missing": missing}
     return out
 
 
 def voice_path(profile_folder: Path, character: str, engine: str) -> Path:
     """The configured reference clip of one character (only paths from the profile, never from the page)."""
-    from voicecrucible.lethalfantasy import profile as profile_mod
-    c = profile_mod.load(profile_folder).characters.get(character)
-    if c is None or engine not in c.voices:
+    slot = _slots(profile_folder).get((character, engine))
+    if slot is None:
         raise TaskError(f"no voice slot for {character} / {engine}")
-    return c.voices[engine]
+    return slot[0]
 
 
 def replace_voice(profile_folder: Path, character: str, engine: str, source: str) -> Path:

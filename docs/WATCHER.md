@@ -10,7 +10,7 @@ New here? Start on the **Workflow** tab: it shows the whole way as a pipeline �
 <p align="center"><img src="images/watcher_workflow.png" alt="The Workflow tab: eight steps joined by pipes, the logo's cannon at the end" width="460"></p>
 
 *The Workflow tab: done steps have a full gauge and full pipes, the step that needs you glows (here: no worker online),
-and the cannon at the end fires when the pack is ready.*
+and the cannon at the end fires when the pack is ready. Click the cannon then: it opens the folder with your voices.*
 
 **The page:** a header that is always visible (progress, time left, workers online, problems, ElevenLabs credits,
 Pause/Resume) and tabs in workflow order:
@@ -23,6 +23,11 @@ Pause/Resume) and tabs in workflow order:
 | **Review** | Problems and Finished lines side by side, with the take editor |
 | **Voices** | profiles and the characters' reference voices |
 | **System** | pairing, the phone status view link, output and diagnose |
+
+**Sounds (off by default):** the loudspeaker in the header switches them on – a cannon shot and a chime when a render is
+finished, a questioning chime when some lines need you, hissing steam when the last worker goes offline during a render.
+Your browser makes them itself; there are no sound files. They play only while the page is open; after a reload, click
+once on the page. They wait while you listen to a voice.
 
 The sections below describe each panel. The previous one-page layout is still at <http://127.0.0.1:5132/classic>.
 
@@ -37,8 +42,8 @@ private networks when Windows Firewall asks.
 flowchart TD
     A[1. Install<br/>setup.cmd] --> B[2. Export the game's lines<br/>plugin: ExportLines = true,<br/>play until the first dialogue line]
     B --> C{3. Voices}
-    C -- bundled lethalfantasy profile --> D
-    C -- your own voices --> C2[Profiles: Make my own copy<br/>Voices: replace the clips]
+    C -- already added --> D
+    C -- none yet --> C2[Voices: Add… one clip<br/>per character<br/>see VOICES.md]
     C2 --> D
     D{4. Acting directions?<br/>optional}
     D -- no --> F
@@ -60,7 +65,8 @@ You can pause at any step and close the windows; the queue remembers where it wa
 
 - The bar and numbers: finished, rendering, waiting and failed lines, time left, runtime and speed of all workers.
   "estimating…" means the first lines are still being rendered.
-- **Reset** counts from zero again (for a new piece of work). Nothing is deleted.
+- **Reset** counts from zero again (for a new piece of work). Nothing is deleted. This also happens by itself when
+  the coordinator starts and no lines are waiting; open problems stay in the Review tab.
 - **Directing** (only while `crucible direct` runs): how many scenes and lines the AI director has done and its time
   left. The worker on the directing PC waits ("standby – directing on this PC") and starts when directing is done.
 - **Unfinished render**: shown when the coordinator starts with lines still waiting from last time. It waits for you:
@@ -87,8 +93,9 @@ Another computer joins once with a code: press **New pairing code**, run `pair.c
 
 A profile holds the characters, their reference voices, the emotion table and how names are pronounced. The bundled
 `lethalfantasy` profile is replaced by updates – press **Make my own copy** before you change anything.
-**Voices** lists each character's reference clip per engine: ▶ listens, **Change…** replaces it with your own clip
-(5–30 s of clean speech). Details: [PROFILES.md](PROFILES.md).
+**Voices** lists each character's reference clip per engine: ▶ listens, **Add…** puts in the first clip, **Replace…** swaps it for another one
+(5–30 s of clean speech, 10–25 s works best). The list follows the engine chosen on the Render tab; "Show voices for"
+shows another one. Details: [VOICES.md](VOICES.md).
 
 ### Render
 
@@ -96,11 +103,14 @@ A profile holds the characters, their reference voices, the emotion table and ho
 2. **Voice pack (written to)** – where the voices go (default: `output\`). Voice Crucible never writes into the game.
 3. **Engine** – Chatterbox (default, 8 GB cards), Breeze TTS 2 (best acting, 12 GB+), Qwen + Seed-VC, ElevenLabs
    (cloud, paid, experimental – asks for your consent before anything is sent; see [ELEVENLABS.md](ELEVENLABS.md)).
-4. Optional: **Only keys starting with** (e.g. `AKIPO_DIALOGUE_EVENT_HUG`), **At most** N lines, **Takes per line**
-   (tries before a line counts as failed), **Render again** (also lines that already have a file).
-5. **Check (dry run)** shows what would be rendered – nothing is queued. Then **Start rendering**.
+4. **How many lines** – **Try 10** for a first test, **All** (0) for everything that has no voice file yet.
+   *More options:* **Only these lines** (how the key starts, e.g. `AKIPO_DIALOGUE_EVENT_HUG`), **Takes per line** (tries
+   before a line counts as failed), **Render again** (also lines that already have a file), **Other language**.
+5. **Check (dry run)** shows what would be rendered – nothing is queued. Then **Start rendering**. It warns you first if
+   a character has no voice for the chosen engine (its lines would be skipped); with no voice at all it does not start
+   and says what to add.
 
-Other buttons: **Retry failed lines** (all of them), **Report** (writes `report.tsv` with every problem line),
+Other buttons: **Retry failed lines** (all of them), **Report** (writes `report.tsv` with every problem line and its engine),
 **Re-check voices** (today's checks on existing files, no rendering – failures go to Problems), **Audiobook** (the
 Memory Orb pages). A running task shows its progress with **Pause** and **Stop**.
 

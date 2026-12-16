@@ -13,12 +13,17 @@ Tested on **Windows 11 with NVIDIA GPUs** (RTX 40 and RTX 50 series cards). See 
    want acting packs – you can add them later by running `setup.cmd` again.
 3. When it is done, `INSTALLED.txt` lists everything that was installed and where. The setup log is in `logs\`.
 
-Uninstall = delete the folder.
+Uninstall = delete the folder (plus any API keys you set with `setx` – see [ELEVENLABS.md](ELEVENLABS.md) and
+[DIRECTOR.md](DIRECTOR.md) – and, if you want, the firewall rule Windows created for the coordinator).
+
+**First start:** the watcher shows the licence terms. Tick **I have read and accept the licence terms** and press
+**Continue** – nothing is rendered before that. The command line asks the same once. The answer is stored only on this
+computer (`work\terms_accepted.json`).
 
 ## 2. Voices and the game's lines
 
-- **Voices**: the bundled `lethalfantasy` profile (the plugin's demo voices) is used by default – nothing to do.
-  For your own voices see [PROFILES.md](PROFILES.md).
+- **Voices**: Voice Crucible comes without voices. Add one short clip per character: [VOICES.md](VOICES.md). The
+  settings are ready (`lethalfantasy` profile).
 - **Lines**: in the LethalFantasy TTS plugin set `[Developer] ExportLines = true` in `BepInEx\config\lf-tts.cfg`,
   start a game and play until the first dialogue line appears (the export is written then, not at the main
   menu), then set it back to `false`. The export is in `<game>\BepInEx\LFTTS-export\` (plugin 0.5.1+;
@@ -50,7 +55,7 @@ Uninstall = delete the folder.
 Copy `output\voices\` into the game's `BepInEx\plugins\LethalFantasyTTS\` to use the pack. A line that failed
 every check still gets its best take (marked "failed – best take used" in the report).
 
-**Check voices again** (no rendering): Render tab → "Re-check voice files" → **Re-check voices**, or
+**Check voices again** (no rendering): Render tab → "Check finished voice files again" → **Re-check voices**, or
 `crucible.cmd recheck`. With "Check files from" (`--from <folder> --lines <export>`) it checks any voice pack, e.g.
 the one in the game – that folder is only read; its files are copied into your voice pack folder (a different file
 there is kept as `.bak.ogg`) and checked there.

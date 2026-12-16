@@ -6,7 +6,8 @@
 ElevenLabs is a paid cloud text-to-speech service. Engine `elevenlabs` sends each line, with audio tags made from the
 acting directions (e.g. `[strained] [loudly] [urgent] Stand back!`), to ElevenLabs' **Eleven v3** model and gets the
 voice back. No GPU is needed for the voice; the usual quality checks (words, audio, pitch) still run on the worker.
-The voice-match check is off for this engine, because ElevenLabs voices are not the bundled reference voices.
+The voice-match check compares each take with the character's own ElevenLabs sample, which `elevenlabs create` and
+`elevenlabs set` save in your profile; without that sample it is off for the character.
 
 ## Before you start – please read
 
@@ -44,6 +45,13 @@ it for scripts), and sends nothing if nobody answers.
 
    Open a new window afterwards. A worker without this variable never takes ElevenLabs lines.
    Optional safety limit per worker run: `setx ELEVENLABS_MAX_CHARACTERS 20000`.
+
+   `setx` keeps these in your Windows user settings, also after you delete the Voice Crucible folder. To remove them:
+
+   ```bat
+   reg delete HKCU\Environment /F /V ELEVENLABS_API_KEY
+   reg delete HKCU\Environment /F /V ELEVENLABS_MAX_CHARACTERS
+   ```
 3. Make your own profile (the bundled one is replaced by updates):
    `crucible.cmd profile new myvoices --from lethalfantasy`, then set `[render] profile = "myvoices"`.
 4. Give every character an ElevenLabs voice – design one from a description (works on the free plan, no recording
@@ -68,7 +76,7 @@ it for scripts), and sends nothing if nobody answers.
 Watcher → Render → Engine **elevenlabs** → **Check (dry run)** (shows the characters) → **Start rendering** (asks
 first). Or: `crucible.cmd render --lines <export> --engine elevenlabs --limit 20`.
 
-Start small (`--limit 20`, or one category with "Only keys starting with") and listen before rendering more. The
+Start small (`--limit 20`, or one category with "Only these lines") and listen before rendering more. The
 engine checks the characters left before every batch and stops instead of going over your plan.
 
 ## Settings (optional)
@@ -87,4 +95,8 @@ In your profile's `emotions.json`, section `"elevenlabs"`:
 
 ## Licence
 
-ElevenLabs' own terms apply to the voices it generates (see your plan). Voice Crucible's code is MIT.
+ElevenLabs' own terms apply to the voices it generates, and they depend on your plan. **Free plan: non-commercial use
+only** (terms of 9 October 2026); paid plans allow commercial use within the terms. Other conditions may apply (e.g.
+naming ElevenLabs), so read the current terms before you share a voice pack:
+[terms](https://elevenlabs.io/terms-of-use) ([EEA, UK, Switzerland](https://elevenlabs.io/terms-of-use-eu)) ·
+[plans](https://elevenlabs.io/pricing). Voice Crucible's code is MIT.

@@ -71,10 +71,166 @@
   nav.tabs button.active { background:var(--panel); color:var(--accent); }
   nav.tabs .badge { background:var(--bad); color:#1a1024; border-radius:999px; padding:0 6px; font-size:11px; margin-left:6px; font-weight:700; }
   main { padding:14px 16px; }
+  /* Render tab: numbered steps */
+  .rstep { display:grid; grid-template-columns:30px minmax(0,1fr); gap:12px; padding:14px 0; border-top:1px solid #fff1; }
+  .rstep:first-of-type { border-top:0; padding-top:4px; } .rstep h3 { font-size:14.5px; margin:4px 0 10px; }
+  .rstep > .n { width:28px; height:28px; border-radius:50%; border:1.5px solid var(--accent); color:var(--accent); font-weight:700;
+                display:flex; align-items:center; justify-content:center; }
+  .rstep .form { grid-template-columns:170px minmax(0,1fr); align-items:start; } .rstep .form > label { padding-top:6px; }
+  .rstep .sub { margin:4px 0 0; } .rstep .form .sub { max-width:640px; }
+  .rstep .plan { background:#0003; border-left:3px solid var(--accent); border-radius:6px; padding:8px 12px; max-width:900px; }
+  .rstep.ok > .n { background:var(--ok); border-color:var(--ok); color:#10241a; }
+  .tag { font-style:normal; font-size:10.5px; border:1px solid #fff3; border-radius:999px; padding:0 6px; margin-left:4px; white-space:nowrap; color:var(--muted); }
+  .tag.req { color:var(--accent); border-color:var(--accent); }
+  .ready { list-style:none; margin:0 0 10px; padding:0; display:grid; gap:4px; } .ready b { display:inline-block; width:20px; }
+  .tools { display:grid; gap:8px; } .tools > div { display:flex; align-items:center; gap:12px; flex-wrap:wrap; } .tools button { min-width:190px; }
+  details.more { margin-top:10px; } details.more .tools { margin-top:8px; }
+  @media (max-width:600px) { .rstep { grid-template-columns:minmax(0,1fr); } .rstep .form { grid-template-columns:minmax(0,1fr); } }
+  /* pixel art: little heroes for the workers, a giantess who catches the cannon's shot (drawn from the grids in the script) */
+  .px { display:block; shape-rendering:crispEdges; }
+  .crew { position:absolute; right:10px; bottom:8px; display:flex; gap:4px; align-items:flex-end; pointer-events:none; color:var(--muted); font-size:12px; }
+  .crew .g { position:relative; width:28px; height:24px; } .crew .g .px { position:absolute; inset:0; }
+  .crew .g.work .px:nth-child(1) { animation:frame-a .7s step-end infinite; } .crew .g.work .px:nth-child(2) { animation:frame-b .7s step-end infinite; }
+  .crew .g:nth-child(2) .px { animation-delay:-.25s !important; } .crew .g:nth-child(3) .px { animation-delay:-.5s !important; }
+  @keyframes frame-a { 0% { opacity:1; } 55% { opacity:0; } } @keyframes frame-b { 0% { opacity:0; } 55% { opacity:1; } }
+  #wf-workers { padding-right:calc(var(--crew, 0) * 32px); }
+  .giantess { position:relative; height:124px; align-self:end; opacity:.45; transition:opacity .8s; pointer-events:none; }
+  .giantess .land { position:absolute; inset:0; overflow:hidden; display:flex; align-items:flex-end; -webkit-mask-image:linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+    mask-image:linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); } .giantess .land > .px { flex:none; width:1600px; height:96px; }
+  /* where she steps everything falls down, and grows back by magic when she is gone */
+  .land .thing { position:absolute; bottom:12px; } .land .thing .px { transform-origin:50% 100%; }
+  .land .thing.crushed .px { transform:scaleY(.16) scaleX(1.12); filter:brightness(.65); transition:transform .18s cubic-bezier(.6,0,1,1), filter .18s; }
+  .land .thing::before, .land .thing::after { content:""; position:absolute; bottom:-2px; width:6px; height:6px; opacity:0; }
+  .land .thing.crushed::before { left:20%; background:#a59cb5; box-shadow:8px 2px #8b7fa0, 14px -2px #a59cb5; animation:dust-l .8s steps(6) 1; }
+  .land .thing.crushed::after { right:20%; background:#8b7fa0; box-shadow:-8px 0 #a59cb5; animation:dust-r .8s steps(6) 1; }
+  @keyframes dust-l { 0% { opacity:.9; transform:none; } 100% { opacity:0; transform:translate(-16px,-12px); } } @keyframes dust-r { 0% { opacity:.9; transform:none; } 100% { opacity:0; transform:translate(16px,-14px); } }
+  .land .thing.magic .px { animation:regrow 1.3s steps(12) 1; }
+  .land .thing.magic::before { left:10%; width:2px; height:2px; background:#5eead4; box-shadow:8px -6px #f5e8ff, 16px 2px #5eead4, 4px -14px #c084fc, 20px -10px #5eead4; animation:sparkle 1.3s steps(10) 1; }
+  @keyframes regrow { 0% { clip-path:inset(100% 0 0 0); filter:brightness(2.4) drop-shadow(0 0 5px #5eead4); } 80% { clip-path:inset(0); filter:brightness(1.8) drop-shadow(0 0 5px #5eead4); } 100% { clip-path:inset(0); filter:none; } }
+  @keyframes sparkle { 0% { opacity:1; transform:none; } 100% { opacity:0; transform:translateY(-26px); } }
+  .giantess .lady { position:absolute; left:42%; bottom:8px; width:88px; height:98px; }
+  /* while lines are rendered she walks up and down and taps her foot: --walk is set by the script from the width */
+  .walker .dot { animation:wait-dot 1.2s step-end infinite; } .walker .dot:nth-last-child(2) { animation-delay:.2s; } .walker .dot:last-child { animation-delay:.4s; }
+  @keyframes wait-dot { 0% { transform:translateY(-1px); } 25% { transform:none; } }
+  .giantess .walker { position:absolute; left:3%; bottom:8px; width:88px; height:98px; display:none; }
+  .finale.flowing ~ .giantess { opacity:1; } .finale.flowing ~ .giantess .lady, .finale.flowing ~ .giantess .cheer { visibility:hidden; }
+  .finale.flowing ~ .giantess .walker { display:block; animation:walk-x var(--walk, 28s) linear infinite; }
+  .walker .turn, .walker .steps, .walker .tap, .walker .px { position:absolute; inset:0; } .walker .tap { opacity:0; }
+  .walker .turn { animation:walk-turn var(--walk, 28s) step-end infinite; } .walker .steps { animation:walk-steps var(--walk, 28s) step-end infinite; }
+  .walker .tap { animation:walk-tap var(--walk, 28s) step-end infinite; } .walker .wait { position:absolute; left:34px; top:-17px; width:34px; opacity:0; animation:walk-wait var(--walk, 28s) step-end infinite; }
+  .walker .steps .px:nth-child(1) { animation:step-1 .8s step-end infinite; } .walker .steps .px:nth-child(2) { animation:step-2 .8s step-end infinite; }
+  .walker .steps .px:nth-child(3) { animation:step-3 .8s step-end infinite; } .walker .tap .px:nth-child(1) { animation:frame-a .45s step-end infinite; } .walker .tap .px:nth-child(2) { animation:frame-b .45s step-end infinite; }
+  @keyframes walk-x { 0% { left:3%; } 38%, 50% { left:calc(97% - 88px); } 88%, 100% { left:3%; } }
+  @keyframes walk-turn { 0% { transform:none; } 50% { transform:scaleX(-1); } }
+  @keyframes walk-steps { 0% { opacity:1; } 38% { opacity:0; } 50% { opacity:1; } 88% { opacity:0; } } @keyframes walk-tap { 0% { opacity:0; } 38% { opacity:1; } 50% { opacity:0; } 88% { opacity:1; } }
+  @keyframes walk-wait { 0% { opacity:0; } 41% { opacity:1; } 49% { opacity:0; } 91% { opacity:1; } 99% { opacity:0; } }
+  @keyframes step-1 { 0% { opacity:1; } 25% { opacity:0; } } @keyframes step-2 { 0% { opacity:0; } 25% { opacity:1; } 50% { opacity:0; } 75% { opacity:1; } } @keyframes step-3 { 0% { opacity:0; } 50% { opacity:1; } 75% { opacity:0; } }
+  .giantess .cheer { position:absolute; left:calc(42% - 34px); right:0; bottom:3px; display:flex; gap:5px; } .giantess .cheer span { width:14px; height:12px; }
+  .giantess .cheer span:nth-child(3) { margin-left:64px; }  /* two to the left of her feet, the others to the right */
+  .finale.fire ~ .giantess .cheer span { animation:jump .55s cubic-bezier(.3,0,.6,1) infinite alternate; }
+  .giantess .cheer span:nth-child(2n) { animation-delay:-.3s !important; } .giantess .cheer span:nth-child(3n) { animation-delay:-.45s !important; }
+  @keyframes jump { 0%, 20% { transform:none; } 100% { transform:translateY(-11px); } }
+  .giantess .lady .px { position:absolute; inset:0; opacity:0; } .giantess .lady .px.idle { opacity:1; }
+  .finale.fire ~ .giantess { opacity:1; }
+  .finale.fire ~ .giantess .idle { animation:g-idle 6s step-end 1 forwards; } .finale.fire ~ .giantess .reach { animation:g-reach 6s step-end 1 forwards; }
+  .finale.fire ~ .giantess .caught { animation:g-caught 6s step-end 1 forwards; } .finale.fire ~ .giantess .eat { animation:g-eat 6s step-end 1 forwards; }
+  .finale.fire ~ .giantess .chew { animation:g-chew 6s step-end 1 forwards, chew .3s step-end infinite; } .finale.fire ~ .giantess .talk { animation:g-talk 6s step-end 1 forwards; }
+  /* the eaten voices work like a certain mushroom: she flickers between the sizes, then stays big */
+  .giantess .grow { position:absolute; inset:0; transform-origin:50% 100%; }
+  .finale.fire ~ .giantess .grow { animation:g-grow 6s step-end 1 forwards; }
+  @keyframes g-grow { 0% { transform:none; } 50% { transform:scale(1.25); filter:brightness(1.5); } 51.5% { transform:none; filter:none; } 53% { transform:scale(1.25); filter:brightness(1.5); }
+    54.5% { transform:none; filter:none; } 56% { transform:scale(1.5); filter:brightness(1.6); } 57.5% { transform:scale(1.25); filter:none; } 59%, 100% { transform:scale(1.5); filter:none; } }
+  /* after that (class "sat", set by the script when the growing has ended) she sits down and chats with the heroes: say-0 is her turn, 1 to 3 are theirs */
+  .giantess .sit { position:absolute; inset:0; display:none; } .giantess .sit .speak { position:absolute; inset:0; opacity:0; }
+  .finale.sat ~ .giantess .sit { display:block; animation:sit-down .35s steps(3) 1; } .finale.sat ~ .giantess .sit .listen { opacity:1; }
+  .finale.fire.sat ~ .giantess .grow { animation:none; transform:scale(1.5); }
+  .finale.fire.sat ~ .giantess .grow > .px, .finale.fire.sat ~ .giantess .grow > .talk { animation:none; opacity:0; }
+  .finale.fire.sat .shot.shot.far, .finale.fire.sat .shot.shot.far i, .finale.fire.sat .shot, .finale.fire.sat .cannon img, .finale.fire.sat .cannon::after { animation:none; }
+  .finale.sat ~ .giantess .sit .speak { animation:say-0-face 16s step-end infinite; } .finale.sat ~ .giantess .sit .listen { animation:say-0-rest 16s step-end infinite; }
+  .giantess .sit .speak .px:nth-child(1) { animation:frame-a .36s step-end infinite; } .giantess .sit .speak .px:nth-child(2) { animation:frame-b .36s step-end infinite; }
+  .finale.fire.sat ~ .giantess .bubble { top:14px; animation:say-0 16s ease-out infinite; }
+  .finale.fire.sat ~ .giantess .cheer span { animation:none; } .finale.sat ~ .giantess .cheer span:nth-child(3) { margin-left:92px; }
+  .giantess .cheer span { position:relative; } .giantess .say { position:absolute; left:-4px; bottom:13px; width:34px; opacity:0; transform-origin:30% 100%; }
+  .finale.sat ~ .giantess .say.s1 { animation:say-1 16s ease-out infinite; } .finale.sat ~ .giantess .say.s2 { animation:say-2 16s ease-out infinite; } .finale.sat ~ .giantess .say.s3 { animation:say-3 16s ease-out infinite; }
+  @keyframes sit-down { from { transform:translateY(-16px); } to { transform:none; } }
+  /* while she listens she looks at the hero who speaks (the third one stands on her other side), then around, and blinks */
+  .finale.sat ~ .giantess .sit .blink { animation:say-blink 16s step-end infinite; }
+  .finale.sat ~ .giantess .sit .left { animation:say-left 16s step-end infinite; } .finale.sat ~ .giantess.three .sit .left { animation-name:say-left-3; }
+  .finale.sat ~ .giantess .sit .right { animation:say-right 16s step-end infinite; } .finale.sat ~ .giantess.three .sit .right { animation-name:say-right-3; }
+  @keyframes say-0-face { 0% { opacity:0; } 5% { opacity:1; } 28% { opacity:0; } }
+  @keyframes say-0-rest { 0% { opacity:1; } 5% { opacity:0; } 28% { opacity:1; } 31% { opacity:0; } 56% { opacity:1; } 59% { opacity:0; } 70% { opacity:1; } 72% { opacity:0; } 73% { opacity:1; } 75% { opacity:0; } 81% { opacity:1; } 84% { opacity:0; } 90% { opacity:1; } 93% { opacity:0; } 94% { opacity:1; } }
+  @keyframes say-blink { 0% { opacity:0; } 44% { opacity:1; } 45% { opacity:0; } 72% { opacity:1; } 73% { opacity:0; } 93% { opacity:1; } 94% { opacity:0; } }
+  @keyframes say-left { 0% { opacity:0; } 31% { opacity:1; } 44% { opacity:0; } 45% { opacity:1; } 56% { opacity:0; } 59% { opacity:1; } 70% { opacity:0; } 84% { opacity:1; } 90% { opacity:0; } }
+  @keyframes say-left-3 { 0% { opacity:0; } 31% { opacity:1; } 44% { opacity:0; } 45% { opacity:1; } 56% { opacity:0; } 84% { opacity:1; } 90% { opacity:0; } }
+  @keyframes say-right { 0% { opacity:0; } 75% { opacity:1; } 81% { opacity:0; } }
+  @keyframes say-right-3 { 0% { opacity:0; } 59% { opacity:1; } 70% { opacity:0; } 75% { opacity:1; } 81% { opacity:0; } }
+  @keyframes say-0 { 0%, 4% { opacity:0; transform:scale(.3); } 5.5%, 27% { opacity:1; transform:scale(1); } 28%, 100% { opacity:0; transform:scale(.9); } }
+  @keyframes say-1 { 0%, 30% { opacity:0; transform:scale(.3); } 31.5%, 41% { opacity:1; transform:scale(1); } 42%, 100% { opacity:0; transform:scale(.9); } }
+  @keyframes say-2 { 0%, 44% { opacity:0; transform:scale(.3); } 45.5%, 55% { opacity:1; transform:scale(1); } 56%, 100% { opacity:0; transform:scale(.9); } }
+  @keyframes say-3 { 0%, 58% { opacity:0; transform:scale(.3); } 59.5%, 69% { opacity:1; transform:scale(1); } 70%, 100% { opacity:0; transform:scale(.9); } }
+  .giantess .talk { position:absolute; inset:0; opacity:0; } .giantess .talk .px:nth-child(1) { animation:frame-a .36s step-end infinite; } .giantess .talk .px:nth-child(2) { animation:frame-b .36s step-end infinite; }
+  @keyframes g-idle { 0% { opacity:1; } 18%, 100% { opacity:0; } } @keyframes g-reach { 0% { opacity:0; } 18% { opacity:1; } 28.5% { opacity:0; } }
+  @keyframes g-caught { 0% { opacity:0; } 28.5% { opacity:1; } 36% { opacity:0; } } @keyframes g-eat { 0% { opacity:0; } 36% { opacity:1; } 45% { opacity:0; } }
+  @keyframes g-chew { 0% { opacity:0; } 45% { opacity:1; } 56% { opacity:0; } } @keyframes g-talk { 0% { opacity:0; } 56%, 100% { opacity:1; } }
+  @keyframes chew { 0% { transform:none; } 50% { transform:translateY(1px); } }
+  .finale .shot.far { background:none; box-shadow:none; opacity:1; z-index:6; } .finale .shot i { display:none; }
+  .finale .shot.far i { display:block; width:14px; height:14px; border-radius:50%; background:#d8b4fe; box-shadow:0 0 12px 3px #c084fc; opacity:0; }
+  .finale.fire .shot.far { animation:shot-x 6s linear 1 forwards; } .finale.fire .shot.far i { animation:shot-y 6s linear 1 forwards; }
+  @keyframes shot-x { 0%, 7.5% { transform:translateX(0); } 28.5%, 100% { transform:translateX(var(--dx)); } }
+  @keyframes shot-y { 0%, 7.4% { opacity:0; transform:translateY(0); } 7.5% { opacity:1; transform:translateY(0); animation-timing-function:ease-out; }
+    16.5% { opacity:1; transform:translateY(calc(min(0px, var(--dy)) - 34px)); animation-timing-function:ease-in; }
+    28.4% { opacity:1; transform:translateY(var(--dy)); } 28.5%, 100% { opacity:0; transform:translateY(var(--dy)); } }
+  .giantess .bubble { position:absolute; left:66px; top:-2px; width:84px; opacity:0; transform-origin:0 70%; }  /* text becomes speech, as in the TTS plugin's banner */
+  .giantess .bubble .w { transform-box:fill-box; transform-origin:center; animation:speak .5s steps(3) infinite alternate; }
+  .giantess .bubble .w:nth-of-type(2n) { animation-delay:-.2s; } .giantess .bubble .w:nth-of-type(3n) { animation-delay:-.35s; }
+  .finale.fire ~ .giantess .bubble { animation:bubble 6s ease-out 1 forwards; }
+  @keyframes speak { from { transform:scaleY(.45); } to { transform:scaleY(1.15); } }
+  @keyframes bubble { 0%, 56% { opacity:0; transform:scale(.3); } 59% { opacity:1; transform:scale(1.08); } 61%, 92% { opacity:1; transform:scale(1); } 95%, 100% { opacity:0; transform:scale(.9); } }
+  @media (max-width:1100px) { .giantess .lady { left:34%; } .giantess .cheer { left:calc(34% - 34px); } }
+  @media (max-width:600px) { .giantess { display:none; } }
+  @media (prefers-reduced-motion:reduce) { .giantess .px, .land .thing::before, .land .thing::after, .giantess .cheer span, .crew .px, .finale .shot, .finale .shot i { animation:none !important; }
+    .finale.sat ~ .giantess .sit, .finale.sat ~ .giantess .sit .listen, .finale.sat ~ .giantess .sit .speak, .giantess .say { animation:none !important; } .finale.sat ~ .giantess .bubble { opacity:1 !important; }
+    .giantess .grow, .giantess .bubble, .giantess .bubble .w, .giantess .walker, .walker * { animation:none !important; }
+    .walker .steps, .walker .tap .px:nth-child(2) { opacity:0; } .walker .tap { opacity:1; } }
+  /* frame around "Start rendering": dim = something is missing, glowing = press it, flash = started, steady = at work */
+  .rstep .actions { align-items:center; gap:14px; }
+  .frame { display:inline-flex; padding:5px; border:2px dashed #5b4a72; border-radius:11px; transition:border-color .3s, box-shadow .3s; }
+  .frame.lit { border-style:solid; border-color:#5eead4; animation:frame-call 1.8s ease-in-out infinite; }
+  .frame.on { border-style:solid; border-color:#a78bfa; box-shadow:0 0 10px #a78bfa88; animation:none; }
+  .frame.fired { border-style:solid; animation:frame-fire .9s ease-out; }
+  @keyframes frame-call { 0%, 100% { box-shadow:0 0 3px #5eead455; } 50% { box-shadow:0 0 15px 3px #5eead4aa; } }
+  @keyframes frame-fire { 0% { border-color:#f5e8ff; box-shadow:0 0 0 0 #5eead4, inset 0 0 12px #5eead4; } 100% { border-color:#a78bfa; box-shadow:0 0 0 22px #5eead400, inset 0 0 0 #5eead400; } }
+  @media (prefers-reduced-motion:reduce) { .frame { animation:none !important; } .frame.lit { box-shadow:0 0 10px #5eead488; } }
+  /* sounds */
+  .soundbox { position:relative; margin-left:auto; } .soundbox + .toplinks { margin-left:0; }
+  #sound-btn { display:flex; padding:5px 8px; border-color:#fff3; color:var(--muted); } #sound-btn.on { color:var(--accent); border-color:var(--accent); }
+  #sound-btn .waves, #sound-btn.on .mute { display:none; } #sound-btn.on .waves { display:inline; }
+  #sound-menu { position:absolute; right:0; top:36px; width:250px; background:var(--panel); border:1px solid var(--accent); border-radius:10px;
+    padding:12px; display:grid; gap:8px; z-index:20; box-shadow:0 8px 24px #000a; } #sound-menu .sub { margin:0; }
+  #sound-menu .vol { display:flex; gap:8px; align-items:center; } #sound-menu .vol input { flex:1; min-width:0; padding:0; accent-color:var(--accent); }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  @media (max-width:600px) { .soundbox { margin-left:0; } #sound-menu { right:auto; left:0; } }
+  /* the page while setup runs */
+  .setup-wait { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+  .setup-wait .card { background:var(--panel); border-radius:16px; padding:32px 36px; max-width:520px; width:100%; text-align:center; }
+  .setup-wait img { width:96px; height:96px; border-radius:18px; }
+  .setup-wait h1 { font-size:22px; margin:12px 0 8px; color:var(--accent); } .setup-wait p { margin:0 0 14px; text-wrap:balance; }
+  .setup-wait .slide { height:8px; background:#0005; border-radius:4px; overflow:hidden; margin:20px 0 8px; }
+  .setup-wait .slide i { display:block; width:35%; height:100%; border-radius:4px; background:var(--accent); animation:setup-slide 1.8s ease-in-out infinite alternate; }
+  @keyframes setup-slide { from { transform:translateX(0); } to { transform:translateX(186%); } }
+  @media (prefers-reduced-motion:reduce) { .setup-wait .slide i { animation:none; width:100%; opacity:.5; } }
+  .setup-wait .time { color:var(--muted); margin-bottom:20px; } .setup-wait .time b { color:var(--text); font-variant-numeric:tabular-nums; }
+  .setup-wait .hint { color:var(--muted); font-size:12px; margin:0; }
   section.tab { display:none; } section.tab.active { display:block; }
   .cols { display:grid; gap:14px; grid-template-columns:1fr; align-items:start; }
   .cols > .panel { margin-bottom:0; }
-  @media (min-width:1200px) { .cols.two { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }
+  @media (min-width:1750px) { .cols.two { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }  /* wide tables: side by side only where they fit */
+  .next { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin:8px 0; padding:10px 14px; border-left:3px solid var(--accent); border-radius:6px; background:#0003; }
+  .next span { flex:1 1 320px; } .next.ok { border-color:var(--ok); } .next.attn { border-color:var(--warn); }
+  .said { color:var(--muted); font-size:13px; max-width:560px; }
+  ol.howto { margin:6px 0 12px; padding-left:20px; } ol.howto li { margin:3px 0; }
+  .panel > .sub.lead { margin:-4px 0 10px; font-size:13px; }
+  @media (min-width:1200px) { [data-tab=system] .cols.two { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }
   .panel { padding:12px 14px; } .sub { margin-bottom:10px; }
   @media (max-width:700px) { main { padding:10px; } header.top { padding:8px 10px 0; } .toplinks { display:none; }
     .pill .mini { width:44px; } table { font-size:12.5px; } }
@@ -109,8 +265,8 @@
   .step.pipe-down::before { display:block; left:calc(50% - 6px); bottom:-24px; width:12px; height:24px;
     border-left:1px solid #a855f766; border-right:1px solid #a855f766; background:linear-gradient(90deg, #3b2f4a, #2a2236 60%, #3b2f4a); }
   .step.pipe-down::after { display:block; left:calc(50% - 9px); bottom:-15px; width:18px; height:6px; }
-  .step.done.pipe-right::before, .step.done.pipe-left::before { background:linear-gradient(#7e22ce, #c084fc, #7e22ce); }
-  .step.done.pipe-down::before { background:linear-gradient(90deg, #7e22ce, #c084fc, #7e22ce); }
+  .step:is(.done, .pass).pipe-right::before, .step:is(.done, .pass).pipe-left::before { background:linear-gradient(#7e22ce, #c084fc, #7e22ce); }
+  .step:is(.done, .pass).pipe-down::before { background:linear-gradient(90deg, #7e22ce, #c084fc, #7e22ce); }
   .step.active.pipe-right::before, .step.active.pipe-left::before { background:repeating-linear-gradient(90deg, #7e22ce 0 8px, #c084fc 8px 14px);
     background-size:28px 100%; animation:flowpipe .8s linear infinite; }
   .step.active.pipe-left::before { animation-direction:reverse; }
@@ -127,9 +283,10 @@
   .finale .st-title { font-weight:600; font-size:16px; } .finale .st-now { color:var(--muted); font-size:13px; }
   .finale .shot { position:absolute; left:62%; top:30%; width:14px; height:14px; border-radius:50%; background:#d8b4fe;
                   box-shadow:0 0 12px 4px #c38cffaa; opacity:0; }
+  .finale { cursor:pointer; border-radius:14px; } .finale:hover .st-title, .finale:focus-visible .st-title { color:var(--accent); text-decoration:underline; }
   .finale.fire { opacity:1; } .finale.fire .st-now { color:var(--ok); }
-  .finale.fire .cannon img { animation:recoil 3s ease-out infinite; box-shadow:0 0 18px #c38cff55; }
-  .finale.fire .shot { animation:launch 3s ease-out infinite; }
+  .finale.fire .cannon img { animation:recoil 6s ease-out 1 forwards; box-shadow:0 0 18px #c38cff55; }
+  .finale.fire .shot { animation:launch 6s ease-out 1 forwards; }
   @keyframes launch { 0%,8% { opacity:0; transform:translate(0,0) scale(.4); } 12% { opacity:1; }
                       45% { opacity:1; transform:translate(140px,-70px) scale(1.2); } 60%,100% { opacity:0; transform:translate(190px,-95px) scale(.6); } }
   @keyframes recoil { 0%,8% { transform:none; } 11% { transform:translate(-3px,3px) rotate(-2deg); } 20%,100% { transform:none; } }
@@ -149,10 +306,10 @@
   .step .num::before { content:attr(data-n); position:absolute; bottom:-3px; left:50%; transform:translateX(-50%); font-size:10px;
                        font-weight:700; color:#e9d5ff; background:#1a1622; padding:0 4px; border-radius:4px; }
   /* bubbles riding in the filled pipes */
-  .step.done.pipe-right::before, .step.done.pipe-left::before, .step.active.pipe-right::before, .step.active.pipe-left::before {
+  .step:is(.done, .pass).pipe-right::before, .step:is(.done, .pass).pipe-left::before, .step.active.pipe-right::before, .step.active.pipe-left::before {
     background:radial-gradient(circle, #f5e8ff 0 2px, transparent 2.5px) 0 50% / 14px 100% repeat-x,
                linear-gradient(#7e22ce, #c084fc, #7e22ce); animation:bubbles 1.4s linear infinite; }
-  .step.done.pipe-down::before, .step.active.pipe-down::before {
+  .step:is(.done, .pass).pipe-down::before, .step.active.pipe-down::before {
     background:radial-gradient(circle, #f5e8ff 0 2px, transparent 2.5px) 50% 0 / 100% 12px repeat-y,
                linear-gradient(90deg, #7e22ce, #c084fc, #7e22ce); animation:bubblesdown 1.4s linear infinite; }
   .step.active.pipe-right::before, .step.active.pipe-left::before, .step.active.pipe-down::before { animation-duration:.6s; }
@@ -166,13 +323,29 @@
   /* steam over the working station */
   .steam { position:absolute; left:26px; top:-4px; width:0; height:0; pointer-events:none; display:none; }
   .step.active .steam { display:block; }
+  /* the order: an engraved number under every gauge and a rune arrow below it (the rows change direction) */
+  .step { min-height:124px; }
+  .step .num::before { display:none; }
+  .step .st-n, .step .st-dir { position:absolute; left:8px; width:36px; text-align:center; pointer-events:none; }
+  .step .st-n { top:53px; font:700 25px/1 Georgia, "Times New Roman", serif; font-variant-numeric:lining-nums;
+    background:linear-gradient(#f5e8ff 15%, #c084fc 55%, #7e22ce 95%); -webkit-background-clip:text; background-clip:text;
+    color:transparent; filter:drop-shadow(0 1px 0 #000) drop-shadow(0 0 5px #a855f788); }
+  .step .st-dir { top:84px; height:18px; display:flex; align-items:center; justify-content:center; color:#c084fc;
+    filter:drop-shadow(0 0 4px #a855f7aa); }
+  .step .st-dir svg { width:26px; height:14px; }
+  .step.pipe-left .st-dir svg { transform:scaleX(-1); } .step.pipe-down .st-dir svg { transform:rotate(90deg); }
+  .step.bad .st-dir { color:var(--bad); }
+  /* an optional step that is not used: half-filled gauge, needle half way – the flow goes past it */
+  .step.pass:not(.done) .num { background:linear-gradient(#2a2236 50%, #7e22ce 50%); }
+  .step.pass:not(.done) .num::after { transform:translate(-50%,-100%) rotate(0deg); background:#f5e8ff; }
+  .step.pass:not(.done) .st-now { color:#d8b4fe; }
   .steam i { position:absolute; width:10px; height:10px; border-radius:50%; background:#e9d5ff; opacity:0; filter:blur(2px);
              animation:steam 2.4s ease-out infinite; }
   .steam i:nth-child(2) { animation-delay:.8s; left:6px; } .steam i:nth-child(3) { animation-delay:1.6s; left:-5px; }
   @keyframes steam { 0% { opacity:0; transform:translateY(0) scale(.5); } 15% { opacity:.5; }
                      100% { opacity:0; transform:translateY(-34px) scale(1.8); } }
   .finale.fire .cannon::after { content:""; position:absolute; left:58%; top:26%; width:14px; height:14px; border-radius:50%;
-    background:#e9d5ff; filter:blur(3px); opacity:0; animation:puff 3s ease-out infinite; }
+    background:#e9d5ff; filter:blur(3px); opacity:0; animation:puff 6s ease-out 1 forwards; }
   @keyframes puff { 0%,9% { opacity:0; transform:scale(.4); } 13% { opacity:.7; } 35% { opacity:0; transform:translate(10px,-14px) scale(2.4); } 100% { opacity:0; } }
   /* the last pipe reaches down into the cannon; drops fall from it while voices are being made or ready */
   .finale { position:relative; padding-top:14px; }
@@ -196,6 +369,16 @@
 <h1 class="brand"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMTYwIiB3aWR0aD0iMTYwIiBoZWlnaHQ9IjE2MCI+CjxzdHlsZT4KLmJne2ZpbGw6IzFhMTYyMn0ud29vZHtmaWxsOiM3ZTIyY2V9LmJvd2x7ZmlsbDojM2IwNzY0fS5iYW5ke2ZpbGw6I2MwODRmY30ucml2ZXR7ZmlsbDojM2IwNzY0fS5udXR7ZmlsbDojZTlkNWZmfQoubW91dGh7ZmlsbDojZjVlOGZmfS5jcnlzdGFse2ZpbGw6I2YwYWJmY30ucm9ja3tmaWxsOiMzYjJmNGF9LnJvY2tke2ZpbGw6IzJlMjQ0MH0KLmdhdWdle2ZpbGw6I2U5ZDVmZjtzdHJva2U6I2MwODRmYztzdHJva2Utd2lkdGg6MS41fS5uZWVkbGV7c3Ryb2tlOiMzYjA3NjQ7c3Ryb2tlLXdpZHRoOjEuNTtzdHJva2UtbGluZWNhcDpyb3VuZH0KLm9yYntmaWxsOiNkOGI0ZmV9LmJhcntmaWxsOiM1ODFjODd9LnNwYXJre2ZpbGw6I2U5ZDVmZn0KLnN0YXZle2ZpbGw6bm9uZTtzdHJva2U6IzU4MWM4N30uYnNoaW5le2ZpbGw6bm9uZTtzdHJva2U6IzZiMjFhODtzdHJva2UtbGluZWNhcDpyb3VuZH0KLnBpcGV7ZmlsbDpub25lO3N0cm9rZTojYTg1NWY3fS5sZXZlcntmaWxsOm5vbmU7c3Ryb2tlOiNjMDg0ZmM7c3Ryb2tlLWxpbmVjYXA6cm91bmR9Ci50cmFpbHtmaWxsOm5vbmU7c3Ryb2tlOiNhODU1Zjc7c3Ryb2tlLWxpbmVjYXA6cm91bmR9LmNvcmV7ZmlsbDpub25lO3N0cm9rZTojZTlkNWZmO3N0cm9rZS1saW5lY2FwOnJvdW5kfS5zcGVlZHtmaWxsOm5vbmU7c3Ryb2tlOiNjMDg0ZmM7c3Ryb2tlLWxpbmVjYXA6cm91bmR9Ci5yaW5ne2ZpbGw6bm9uZTtzdHJva2U6I2MwODRmYztzdHJva2UtZGFzaGFycmF5OjMgNH0KPC9zdHlsZT4KPHJlY3QgY2xhc3M9ImJnIiB3aWR0aD0iMTYwIiBoZWlnaHQ9IjE2MCIgcng9IjMyIi8+CjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDY1LjYsODIuNykgc2NhbGUoMC45KSI+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCwtMTApIHJvdGF0ZSgzNSAwIDQwKSI+CiAgICA8cGF0aCBjbGFzcz0iYm93bCIgZD0iTS0zNCAzNCBMMzQgMzQgQzM4IDUyIDI0IDcwIDAgNzAgQy0yNCA3MCAtMzggNTIgLTM0IDM0IFoiLz4KICAgIDxwYXRoIGNsYXNzPSJic2hpbmUiIHN0cm9rZS13aWR0aD0iMyIgZD0iTS0yOSA0NiBDLTI5IDU1IC0yMyA2MiAtMTMgNjYiLz4KICAgIDxjaXJjbGUgY2xhc3M9ImdhdWdlIiBjeD0iLTE4IiBjeT0iNTUiIHI9IjUuNSIvPgogICAgPGxpbmUgY2xhc3M9Im5lZWRsZSIgeDE9Ii0xOCIgeTE9IjU1IiB4Mj0iLTE1IiB5Mj0iNTIiLz4KICAgIDxwYXRoIGNsYXNzPSJ3b29kIiBkPSJNLTI0IDAgQy0yOCAxMiAtMzAgMjYgLTMxIDM2IEwzMSAzNiBDMzAgMjYgMjggMTIgMjQgMCBaIi8+CiAgICA8cGF0aCBjbGFzcz0ic3RhdmUiIHN0cm9rZS13aWR0aD0iMS41IiBkPSJNLTEyIDAgTC0xNSAzNCBNMCAwIEwwIDM0IE0xMiAwIEwxNSAzNCIvPgogICAgPHBhdGggY2xhc3M9ImNyeXN0YWwiIGQ9Ik0tNiAxNCBMLTMgMTkgTC02IDI0IEwtOSAxOSBaIE02IDE0IEw5IDE5IEw2IDI0IEwzIDE5IFoiLz4KICAgIDxwYXRoIGNsYXNzPSJiYW5kIiBkPSJNLTM1IDMxIFEwIDM3IDM1IDMxIEwzNSA0MCBRMCA0NiAtMzUgNDAgWiIvPgogICAgPGNpcmNsZSBjbGFzcz0icml2ZXQiIGN4PSItMjUiIGN5PSIzOCIgcj0iMS42Ii8+PGNpcmNsZSBjbGFzcz0icml2ZXQiIGN4PSItOCIgY3k9IjQwLjUiIHI9IjEuNiIvPjxjaXJjbGUgY2xhc3M9InJpdmV0IiBjeD0iOCIgY3k9IjQwLjUiIHI9IjEuNiIvPjxjaXJjbGUgY2xhc3M9InJpdmV0IiBjeD0iMjUiIGN5PSIzOCIgcj0iMS42Ii8+CiAgICA8cGF0aCBjbGFzcz0iYmFuZCIgZD0iTS0yNiAxIFEwIDYgMjYgMSBMMjcgMTAgUTAgMTUgLTI3IDEwIFoiLz4KICAgIDxlbGxpcHNlIGNsYXNzPSJiYW5kIiBjeD0iMCIgY3k9IjAiIHJ4PSIyNSIgcnk9IjYuNSIvPgogICAgPGVsbGlwc2UgY2xhc3M9Im1vdXRoIiBjeD0iMCIgY3k9IjAiIHJ4PSIyMCIgcnk9IjQuNSIvPgogICAgPHJlY3QgY2xhc3M9ImJhbmQiIHg9Ii0xOCIgeT0iLTkiIHdpZHRoPSI0IiBoZWlnaHQ9IjgiLz48cmVjdCBjbGFzcz0iYmFuZCIgeD0iMTQiIHk9Ii05IiB3aWR0aD0iNCIgaGVpZ2h0PSI4Ii8+CiAgICA8cG9seWdvbiBjbGFzcz0ibnV0IiBwb2ludHM9Ii0xMi41LC0xMCAtMTQuMjUsLTEzIC0xNy43NSwtMTMgLTE5LjUsLTEwIC0xNy43NSwtNyAtMTQuMjUsLTciLz4KICAgIDxwb2x5Z29uIGNsYXNzPSJudXQiIHBvaW50cz0iMTkuNSwtMTAgMTcuNzUsLTEzIDE0LjI1LC0xMyAxMi41LC0xMCAxNC4yNSwtNyAxNy43NSwtNyIvPgogICAgPHBhdGggY2xhc3M9InBpcGUiIHN0cm9rZS13aWR0aD0iNyIgZD0iTS0zNSA1MCBMLTQ3IDUwIi8+CiAgICA8bGluZSBjbGFzcz0ibGV2ZXIiIHN0cm9rZS13aWR0aD0iMiIgeDE9Ii00MyIgeTE9IjUwIiB4Mj0iLTQzIiB5Mj0iMzkiLz4KICAgIDxjaXJjbGUgY2xhc3M9Im51dCIgY3g9Ii00MyIgY3k9IjM4IiByPSIyIi8+CiAgICA8cG9seWdvbiBjbGFzcz0ibnV0IiBwb2ludHM9Ii0zOC41LDUwIC00MC43NSw0Ni4xIC00NS4yNSw0Ni4xIC00Ny41LDUwIC00NS4yNSw1My45IC00MC43NSw1My45Ii8+CiAgPC9nPgogIDxwYXRoIGNsYXNzPSJyb2NrIiBkPSJNLTUwIDc0IEwtNDggNDQgTC0zNCAzMCBMLTE0IDQwIEw0IDQ0IEwyNCA0MCBMNDQgNTQgTDUwIDc0IFoiLz4KICA8cGF0aCBjbGFzcz0icm9ja2QiIGQ9Ik0tMzQgMzAgTC0yNiA1NiBMLTE0IDQwIFogTTI0IDQwIEwzMCA2MiBMNDQgNTQgWiIvPgogIDxwYXRoIGNsYXNzPSJ0cmFpbCIgc3Ryb2tlLXdpZHRoPSI4IiBkPSJNMzkuMSAtMjUuNyBMNTEuNyAtNDMuOCIvPgogIDxwYXRoIGNsYXNzPSJjb3JlIiBzdHJva2Utd2lkdGg9IjIuNSIgZD0iTTM5LjEgLTI1LjcgTDUxLjcgLTQzLjgiLz4KICA8cGF0aCBjbGFzcz0ic3BlZWQiIHN0cm9rZS13aWR0aD0iMiIgZD0iTTQ4IC0yNC40IEw1NiAtMzUuOSBNMzQuOCAtMzMuNiBMNDIuOCAtNDUuMSIvPgogIDxjaXJjbGUgY2xhc3M9InJpbmciIHN0cm9rZS13aWR0aD0iMS41IiBjeD0iNjMuMiIgY3k9Ii02MC4xIiByPSIxOSIvPgogIDxjaXJjbGUgY2xhc3M9Im9yYiIgY3g9IjYzLjIiIGN5PSItNjAuMSIgcj0iMTUiLz4KICA8cmVjdCBjbGFzcz0iYmFyIiB4PSI1NSIgeT0iLTY0IiB3aWR0aD0iMyIgaGVpZ2h0PSI4IiByeD0iMS41Ii8+PHJlY3QgY2xhc3M9ImJhciIgeD0iNjEuNyIgeT0iLTY5IiB3aWR0aD0iMyIgaGVpZ2h0PSIxOCIgcng9IjEuNSIvPjxyZWN0IGNsYXNzPSJiYXIiIHg9IjY4LjQiIHk9Ii02NCIgd2lkdGg9IjMiIGhlaWdodD0iOCIgcng9IjEuNSIvPgogIDxwYXRoIGNsYXNzPSJzcGFyayIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjIsLTU4KSIgZD0iTTAgLTUgTDEuMiAtMS4yIEw1IDAgTDEuMiAxLjIgTDAgNSBMLTEuMiAxLjIgTC01IDAgTC0xLjIgLTEuMiBaIi8+CjwvZz4KPC9zdmc+Cg==" alt="" width="40" height="40">Voice<span>Crucible</span></h1>
 <div class="pills" id="pills"></div>
 <button id="pause-top" class="ghost" onclick="togglePause()" title="Workers finish their current batch, then wait">Pause</button>
+<div class="soundbox"><button class="ghost" id="sound-btn" aria-expanded="false" aria-controls="sound-menu" onclick="soundMenu()" title="Sounds">
+    <svg viewBox="0 0 20 16" width="20" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.500h3l4-3.500v12l-4-3.500H2z"/><path class="waves" d="M12 5.500q2 2.500 0 5M14.500 3.500q3.500 4.500 0 9"/><path class="mute" d="M12.500 5.500l5 5M17.500 5.500l-5 5"/></svg><span class="sr">Sounds</span></button>
+  <div id="sound-menu" hidden>
+    <label><input type="checkbox" id="sound-on" onchange="soundSet()"> <b>Play sounds</b></label>
+    <label class="vol">Volume <input type="range" id="sound-vol" min="5" max="100" value="50" onchange="soundSet(true)"></label>
+    <button class="ghost" onclick="playSound('done')">▶ Render finished</button>
+    <button class="ghost" onclick="playSound('review')">▶ Finished, with problems</button>
+    <button class="ghost" onclick="playSound('trouble')">▶ No worker left</button>
+    <div class="sub">Only while this page is open. After a reload, click once anywhere on the page – browsers allow sound only then.</div>
+  </div></div>
 <div class="toplinks"><a href="https://github.com/EPIC3D/LethalFantasy-VoiceCrucible/blob/main/README.md" target="_blank" rel="noopener">Help</a><a href="https://github.com/EPIC3D/LethalFantasy-VoiceCrucible/blob/main/docs/FAQ.md" target="_blank" rel="noopener">FAQ</a><a href="https://github.com/EPIC3D/LethalFantasy-VoiceCrucible/blob/main/docs/TROUBLESHOOTING.md" target="_blank" rel="noopener">Troubleshooting</a></div>
 </div>
 <div class="sub" id="ident">connecting…</div>
@@ -208,6 +391,20 @@
   <button data-tab="system">System<span class="badge" id="badge-system" hidden></span></button>
 </nav>
 </header>
+<div id="terms" hidden role="dialog" aria-modal="true" aria-labelledby="terms-title" style="position:fixed; inset:0; z-index:100; background:var(--bg, #16121c); overflow:auto; padding:24px 16px">
+  <div class="panel" style="max-width:760px; margin:0 auto">
+    <h2 id="terms-title" class="plain">Before you start: licence terms</h2>
+    <ol id="terms-points" style="line-height:1.5; padding-left:22px"></ol>
+    <div class="sub" style="margin-bottom:6px">The full texts:</div>
+    <div id="terms-docs"></div>
+    <label style="display:flex; gap:10px; align-items:center; margin:18px 0 12px; cursor:pointer">
+      <input type="checkbox" id="terms-box" onchange="$('terms-ok').disabled = !this.checked" style="width:20px; height:20px">
+      <b>I have read and accept the licence terms</b></label>
+    <button id="terms-ok" disabled onclick="acceptTerms()">Continue</button>
+    <div class="err" id="terms-err"></div>
+    <div class="sub" style="margin-top:10px">Voice Crucible does nothing until you accept. The answer is stored on this computer only.</div>
+  </div>
+</div>
 <main>
 <div class="panel" id="setup-banner" hidden style="border:1px solid var(--warn)">
   <h2 style="color:var(--warn)">Setup needed</h2>
@@ -216,6 +413,17 @@
     is removed without asking). The coordinator and this computer's worker close for it; the coordinator
     starts again by itself when setup is done. Remote workers: run <code>setup.cmd</code> on those PCs.</div>
   <button onclick="runSetup()">Run setup</button>
+</div>
+<div class="panel" id="earlier-run" hidden style="border:1px solid var(--warn)">
+  <b class="retry">These numbers are from an earlier render</b> <span id="earlier-run-text"></span>
+  <div class="sub" style="margin:4px 0 8px">Nothing is lost. Reset counts from zero; a new render does that by itself.</div>
+  <button class="small" onclick="resetProgress()">Reset</button>
+</div>
+<div class="panel" id="no-voices" hidden style="border:1px solid var(--warn)">
+  <b class="retry">No voices yet</b> – Voice Crucible comes without voices. Add one short clip per character
+  (5–30 s of clean speech) and the render can start. Everything else works without them.
+  <div style="margin-top:8px"><button onclick="jump('voices', '#voices-panel')">Add voices</button>
+    <a href="https://github.com/EPIC3D/LethalFantasy-VoiceCrucible/blob/main/docs/VOICES.md" target="_blank" rel="noopener">How it works</a></div>
 </div>
 <section class="tab" data-tab="workflow">
 <div class="panel"><h2 class="plain">Workflow<a class="help" href="https://github.com/EPIC3D/LethalFantasy-VoiceCrucible/blob/main/docs/WATCHER.md" target="_blank" rel="noopener" title="The whole way from the game's lines to voices in the game. Click a step to go there.">?</a></h2>
@@ -226,9 +434,9 @@
   <button class="step" onclick="jump('render', '#controls', 'f-lines')"><span class="num">2</span><span class="st-title">Export the game's lines</span>
     <span class="st-what">plugin: ExportLines = true, play until the first dialogue line; choose its folder here</span><span class="st-now" id="wf-export">…</span></button>
   <button class="step" onclick="jump('voices', '#voices-panel')"><span class="num">3</span><span class="st-title">Voices</span>
-    <span class="st-what">a profile with a reference voice per character (bundled: lethalfantasy)</span><span class="st-now" id="wf-voices">…</span></button>
+    <span class="st-what">a profile with a reference voice per character – add your own clips</span><span class="st-now" id="wf-voices">…</span></button>
   <button class="step" onclick="jump('overview', '#directing', null, 'https://github.com/EPIC3D/LethalFantasy-VoiceCrucible/blob/main/docs/DIRECTOR.md')"><span class="num">4</span><span class="st-title">Acting directions</span>
-    <span class="st-what">optional: an AI writes how each line is played – crucible direct</span><span class="st-now" id="wf-direct">…</span></button>
+    <span class="st-what">recommended for better acting: an AI writes how each line is played – crucible direct</span><span class="st-now" id="wf-direct">…</span></button>
   <button class="step" onclick="jump('overview', '[data-fold=workers]')"><span class="num">5</span><span class="st-title">Workers</span>
     <span class="st-what">this PC: Start worker on this PC · other PCs: pair once, then worker.cmd</span><span class="st-now" id="wf-workers">…</span></button>
   <button class="step" onclick="jump('render', '#controls')"><span class="num">6</span><span class="st-title">Render</span>
@@ -237,19 +445,21 @@
     <span class="st-what">listen to Problems: Accept, Redo, Trim or Skip</span><span class="st-now" id="wf-review">…</span></button>
   <button class="step" onclick="jump('system', '[data-fold=output]')"><span class="num">8</span><span class="st-title">Into the game</span>
     <span class="st-what">copy the pack's voices folder to BepInEx\plugins\LethalFantasyTTS\</span><span class="st-now" id="wf-output">…</span></button>
-  <div class="finale" id="wf-finale" title="The voice pack, shot into the game">
+  <div class="finale" id="wf-finale" role="button" tabindex="0" onclick="finaleClick()" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); finaleClick(); }">
     <span class="drip"><i></i><i></i></span>
-    <div class="cannon"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMTYwIiB3aWR0aD0iMTYwIiBoZWlnaHQ9IjE2MCI+CjxzdHlsZT4KLmJne2ZpbGw6IzFhMTYyMn0ud29vZHtmaWxsOiM3ZTIyY2V9LmJvd2x7ZmlsbDojM2IwNzY0fS5iYW5ke2ZpbGw6I2MwODRmY30ucml2ZXR7ZmlsbDojM2IwNzY0fS5udXR7ZmlsbDojZTlkNWZmfQoubW91dGh7ZmlsbDojZjVlOGZmfS5jcnlzdGFse2ZpbGw6I2YwYWJmY30ucm9ja3tmaWxsOiMzYjJmNGF9LnJvY2tke2ZpbGw6IzJlMjQ0MH0KLmdhdWdle2ZpbGw6I2U5ZDVmZjtzdHJva2U6I2MwODRmYztzdHJva2Utd2lkdGg6MS41fS5uZWVkbGV7c3Ryb2tlOiMzYjA3NjQ7c3Ryb2tlLXdpZHRoOjEuNTtzdHJva2UtbGluZWNhcDpyb3VuZH0KLm9yYntmaWxsOiNkOGI0ZmV9LmJhcntmaWxsOiM1ODFjODd9LnNwYXJre2ZpbGw6I2U5ZDVmZn0KLnN0YXZle2ZpbGw6bm9uZTtzdHJva2U6IzU4MWM4N30uYnNoaW5le2ZpbGw6bm9uZTtzdHJva2U6IzZiMjFhODtzdHJva2UtbGluZWNhcDpyb3VuZH0KLnBpcGV7ZmlsbDpub25lO3N0cm9rZTojYTg1NWY3fS5sZXZlcntmaWxsOm5vbmU7c3Ryb2tlOiNjMDg0ZmM7c3Ryb2tlLWxpbmVjYXA6cm91bmR9Ci50cmFpbHtmaWxsOm5vbmU7c3Ryb2tlOiNhODU1Zjc7c3Ryb2tlLWxpbmVjYXA6cm91bmR9LmNvcmV7ZmlsbDpub25lO3N0cm9rZTojZTlkNWZmO3N0cm9rZS1saW5lY2FwOnJvdW5kfS5zcGVlZHtmaWxsOm5vbmU7c3Ryb2tlOiNjMDg0ZmM7c3Ryb2tlLWxpbmVjYXA6cm91bmR9Ci5yaW5ne2ZpbGw6bm9uZTtzdHJva2U6I2MwODRmYztzdHJva2UtZGFzaGFycmF5OjMgNH0KPC9zdHlsZT4KPHJlY3QgY2xhc3M9ImJnIiB3aWR0aD0iMTYwIiBoZWlnaHQ9IjE2MCIgcng9IjMyIi8+CjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDY1LjYsODIuNykgc2NhbGUoMC45KSI+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCwtMTApIHJvdGF0ZSgzNSAwIDQwKSI+CiAgICA8cGF0aCBjbGFzcz0iYm93bCIgZD0iTS0zNCAzNCBMMzQgMzQgQzM4IDUyIDI0IDcwIDAgNzAgQy0yNCA3MCAtMzggNTIgLTM0IDM0IFoiLz4KICAgIDxwYXRoIGNsYXNzPSJic2hpbmUiIHN0cm9rZS13aWR0aD0iMyIgZD0iTS0yOSA0NiBDLTI5IDU1IC0yMyA2MiAtMTMgNjYiLz4KICAgIDxjaXJjbGUgY2xhc3M9ImdhdWdlIiBjeD0iLTE4IiBjeT0iNTUiIHI9IjUuNSIvPgogICAgPGxpbmUgY2xhc3M9Im5lZWRsZSIgeDE9Ii0xOCIgeTE9IjU1IiB4Mj0iLTE1IiB5Mj0iNTIiLz4KICAgIDxwYXRoIGNsYXNzPSJ3b29kIiBkPSJNLTI0IDAgQy0yOCAxMiAtMzAgMjYgLTMxIDM2IEwzMSAzNiBDMzAgMjYgMjggMTIgMjQgMCBaIi8+CiAgICA8cGF0aCBjbGFzcz0ic3RhdmUiIHN0cm9rZS13aWR0aD0iMS41IiBkPSJNLTEyIDAgTC0xNSAzNCBNMCAwIEwwIDM0IE0xMiAwIEwxNSAzNCIvPgogICAgPHBhdGggY2xhc3M9ImNyeXN0YWwiIGQ9Ik0tNiAxNCBMLTMgMTkgTC02IDI0IEwtOSAxOSBaIE02IDE0IEw5IDE5IEw2IDI0IEwzIDE5IFoiLz4KICAgIDxwYXRoIGNsYXNzPSJiYW5kIiBkPSJNLTM1IDMxIFEwIDM3IDM1IDMxIEwzNSA0MCBRMCA0NiAtMzUgNDAgWiIvPgogICAgPGNpcmNsZSBjbGFzcz0icml2ZXQiIGN4PSItMjUiIGN5PSIzOCIgcj0iMS42Ii8+PGNpcmNsZSBjbGFzcz0icml2ZXQiIGN4PSItOCIgY3k9IjQwLjUiIHI9IjEuNiIvPjxjaXJjbGUgY2xhc3M9InJpdmV0IiBjeD0iOCIgY3k9IjQwLjUiIHI9IjEuNiIvPjxjaXJjbGUgY2xhc3M9InJpdmV0IiBjeD0iMjUiIGN5PSIzOCIgcj0iMS42Ii8+CiAgICA8cGF0aCBjbGFzcz0iYmFuZCIgZD0iTS0yNiAxIFEwIDYgMjYgMSBMMjcgMTAgUTAgMTUgLTI3IDEwIFoiLz4KICAgIDxlbGxpcHNlIGNsYXNzPSJiYW5kIiBjeD0iMCIgY3k9IjAiIHJ4PSIyNSIgcnk9IjYuNSIvPgogICAgPGVsbGlwc2UgY2xhc3M9Im1vdXRoIiBjeD0iMCIgY3k9IjAiIHJ4PSIyMCIgcnk9IjQuNSIvPgogICAgPHJlY3QgY2xhc3M9ImJhbmQiIHg9Ii0xOCIgeT0iLTkiIHdpZHRoPSI0IiBoZWlnaHQ9IjgiLz48cmVjdCBjbGFzcz0iYmFuZCIgeD0iMTQiIHk9Ii05IiB3aWR0aD0iNCIgaGVpZ2h0PSI4Ii8+CiAgICA8cG9seWdvbiBjbGFzcz0ibnV0IiBwb2ludHM9Ii0xMi41LC0xMCAtMTQuMjUsLTEzIC0xNy43NSwtMTMgLTE5LjUsLTEwIC0xNy43NSwtNyAtMTQuMjUsLTciLz4KICAgIDxwb2x5Z29uIGNsYXNzPSJudXQiIHBvaW50cz0iMTkuNSwtMTAgMTcuNzUsLTEzIDE0LjI1LC0xMyAxMi41LC0xMCAxNC4yNSwtNyAxNy43NSwtNyIvPgogICAgPHBhdGggY2xhc3M9InBpcGUiIHN0cm9rZS13aWR0aD0iNyIgZD0iTS0zNSA1MCBMLTQ3IDUwIi8+CiAgICA8bGluZSBjbGFzcz0ibGV2ZXIiIHN0cm9rZS13aWR0aD0iMiIgeDE9Ii00MyIgeTE9IjUwIiB4Mj0iLTQzIiB5Mj0iMzkiLz4KICAgIDxjaXJjbGUgY2xhc3M9Im51dCIgY3g9Ii00MyIgY3k9IjM4IiByPSIyIi8+CiAgICA8cG9seWdvbiBjbGFzcz0ibnV0IiBwb2ludHM9Ii0zOC41LDUwIC00MC43NSw0Ni4xIC00NS4yNSw0Ni4xIC00Ny41LDUwIC00NS4yNSw1My45IC00MC43NSw1My45Ii8+CiAgPC9nPgogIDxwYXRoIGNsYXNzPSJyb2NrIiBkPSJNLTUwIDc0IEwtNDggNDQgTC0zNCAzMCBMLTE0IDQwIEw0IDQ0IEwyNCA0MCBMNDQgNTQgTDUwIDc0IFoiLz4KICA8cGF0aCBjbGFzcz0icm9ja2QiIGQ9Ik0tMzQgMzAgTC0yNiA1NiBMLTE0IDQwIFogTTI0IDQwIEwzMCA2MiBMNDQgNTQgWiIvPgogIDxwYXRoIGNsYXNzPSJ0cmFpbCIgc3Ryb2tlLXdpZHRoPSI4IiBkPSJNMzkuMSAtMjUuNyBMNTEuNyAtNDMuOCIvPgogIDxwYXRoIGNsYXNzPSJjb3JlIiBzdHJva2Utd2lkdGg9IjIuNSIgZD0iTTM5LjEgLTI1LjcgTDUxLjcgLTQzLjgiLz4KICA8cGF0aCBjbGFzcz0ic3BlZWQiIHN0cm9rZS13aWR0aD0iMiIgZD0iTTQ4IC0yNC40IEw1NiAtMzUuOSBNMzQuOCAtMzMuNiBMNDIuOCAtNDUuMSIvPgogIDxjaXJjbGUgY2xhc3M9InJpbmciIHN0cm9rZS13aWR0aD0iMS41IiBjeD0iNjMuMiIgY3k9Ii02MC4xIiByPSIxOSIvPgogIDxjaXJjbGUgY2xhc3M9Im9yYiIgY3g9IjYzLjIiIGN5PSItNjAuMSIgcj0iMTUiLz4KICA8cmVjdCBjbGFzcz0iYmFyIiB4PSI1NSIgeT0iLTY0IiB3aWR0aD0iMyIgaGVpZ2h0PSI4IiByeD0iMS41Ii8+PHJlY3QgY2xhc3M9ImJhciIgeD0iNjEuNyIgeT0iLTY5IiB3aWR0aD0iMyIgaGVpZ2h0PSIxOCIgcng9IjEuNSIvPjxyZWN0IGNsYXNzPSJiYXIiIHg9IjY4LjQiIHk9Ii02NCIgd2lkdGg9IjMiIGhlaWdodD0iOCIgcng9IjEuNSIvPgogIDxwYXRoIGNsYXNzPSJzcGFyayIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjIsLTU4KSIgZD0iTTAgLTUgTDEuMiAtMS4yIEw1IDAgTDEuMiAxLjIgTDAgNSBMLTEuMiAxLjIgTC01IDAgTC0xLjIgLTEuMiBaIi8+CjwvZz4KPC9zdmc+Cg==" alt=""><span class="shot"></span></div>
+    <div class="cannon"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMTYwIiB3aWR0aD0iMTYwIiBoZWlnaHQ9IjE2MCI+CjxzdHlsZT4KLmJne2ZpbGw6IzFhMTYyMn0ud29vZHtmaWxsOiM3ZTIyY2V9LmJvd2x7ZmlsbDojM2IwNzY0fS5iYW5ke2ZpbGw6I2MwODRmY30ucml2ZXR7ZmlsbDojM2IwNzY0fS5udXR7ZmlsbDojZTlkNWZmfQoubW91dGh7ZmlsbDojZjVlOGZmfS5jcnlzdGFse2ZpbGw6I2YwYWJmY30ucm9ja3tmaWxsOiMzYjJmNGF9LnJvY2tke2ZpbGw6IzJlMjQ0MH0KLmdhdWdle2ZpbGw6I2U5ZDVmZjtzdHJva2U6I2MwODRmYztzdHJva2Utd2lkdGg6MS41fS5uZWVkbGV7c3Ryb2tlOiMzYjA3NjQ7c3Ryb2tlLXdpZHRoOjEuNTtzdHJva2UtbGluZWNhcDpyb3VuZH0KLm9yYntmaWxsOiNkOGI0ZmV9LmJhcntmaWxsOiM1ODFjODd9LnNwYXJre2ZpbGw6I2U5ZDVmZn0KLnN0YXZle2ZpbGw6bm9uZTtzdHJva2U6IzU4MWM4N30uYnNoaW5le2ZpbGw6bm9uZTtzdHJva2U6IzZiMjFhODtzdHJva2UtbGluZWNhcDpyb3VuZH0KLnBpcGV7ZmlsbDpub25lO3N0cm9rZTojYTg1NWY3fS5sZXZlcntmaWxsOm5vbmU7c3Ryb2tlOiNjMDg0ZmM7c3Ryb2tlLWxpbmVjYXA6cm91bmR9Ci50cmFpbHtmaWxsOm5vbmU7c3Ryb2tlOiNhODU1Zjc7c3Ryb2tlLWxpbmVjYXA6cm91bmR9LmNvcmV7ZmlsbDpub25lO3N0cm9rZTojZTlkNWZmO3N0cm9rZS1saW5lY2FwOnJvdW5kfS5zcGVlZHtmaWxsOm5vbmU7c3Ryb2tlOiNjMDg0ZmM7c3Ryb2tlLWxpbmVjYXA6cm91bmR9Ci5yaW5ne2ZpbGw6bm9uZTtzdHJva2U6I2MwODRmYztzdHJva2UtZGFzaGFycmF5OjMgNH0KPC9zdHlsZT4KPHJlY3QgY2xhc3M9ImJnIiB3aWR0aD0iMTYwIiBoZWlnaHQ9IjE2MCIgcng9IjMyIi8+CjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDY1LjYsODIuNykgc2NhbGUoMC45KSI+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCwtMTApIHJvdGF0ZSgzNSAwIDQwKSI+CiAgICA8cGF0aCBjbGFzcz0iYm93bCIgZD0iTS0zNCAzNCBMMzQgMzQgQzM4IDUyIDI0IDcwIDAgNzAgQy0yNCA3MCAtMzggNTIgLTM0IDM0IFoiLz4KICAgIDxwYXRoIGNsYXNzPSJic2hpbmUiIHN0cm9rZS13aWR0aD0iMyIgZD0iTS0yOSA0NiBDLTI5IDU1IC0yMyA2MiAtMTMgNjYiLz4KICAgIDxjaXJjbGUgY2xhc3M9ImdhdWdlIiBjeD0iLTE4IiBjeT0iNTUiIHI9IjUuNSIvPgogICAgPGxpbmUgY2xhc3M9Im5lZWRsZSIgeDE9Ii0xOCIgeTE9IjU1IiB4Mj0iLTE1IiB5Mj0iNTIiLz4KICAgIDxwYXRoIGNsYXNzPSJ3b29kIiBkPSJNLTI0IDAgQy0yOCAxMiAtMzAgMjYgLTMxIDM2IEwzMSAzNiBDMzAgMjYgMjggMTIgMjQgMCBaIi8+CiAgICA8cGF0aCBjbGFzcz0ic3RhdmUiIHN0cm9rZS13aWR0aD0iMS41IiBkPSJNLTEyIDAgTC0xNSAzNCBNMCAwIEwwIDM0IE0xMiAwIEwxNSAzNCIvPgogICAgPHBhdGggY2xhc3M9ImNyeXN0YWwiIGQ9Ik0tNiAxNCBMLTMgMTkgTC02IDI0IEwtOSAxOSBaIE02IDE0IEw5IDE5IEw2IDI0IEwzIDE5IFoiLz4KICAgIDxwYXRoIGNsYXNzPSJiYW5kIiBkPSJNLTM1IDMxIFEwIDM3IDM1IDMxIEwzNSA0MCBRMCA0NiAtMzUgNDAgWiIvPgogICAgPGNpcmNsZSBjbGFzcz0icml2ZXQiIGN4PSItMjUiIGN5PSIzOCIgcj0iMS42Ii8+PGNpcmNsZSBjbGFzcz0icml2ZXQiIGN4PSItOCIgY3k9IjQwLjUiIHI9IjEuNiIvPjxjaXJjbGUgY2xhc3M9InJpdmV0IiBjeD0iOCIgY3k9IjQwLjUiIHI9IjEuNiIvPjxjaXJjbGUgY2xhc3M9InJpdmV0IiBjeD0iMjUiIGN5PSIzOCIgcj0iMS42Ii8+CiAgICA8cGF0aCBjbGFzcz0iYmFuZCIgZD0iTS0yNiAxIFEwIDYgMjYgMSBMMjcgMTAgUTAgMTUgLTI3IDEwIFoiLz4KICAgIDxlbGxpcHNlIGNsYXNzPSJiYW5kIiBjeD0iMCIgY3k9IjAiIHJ4PSIyNSIgcnk9IjYuNSIvPgogICAgPGVsbGlwc2UgY2xhc3M9Im1vdXRoIiBjeD0iMCIgY3k9IjAiIHJ4PSIyMCIgcnk9IjQuNSIvPgogICAgPHJlY3QgY2xhc3M9ImJhbmQiIHg9Ii0xOCIgeT0iLTkiIHdpZHRoPSI0IiBoZWlnaHQ9IjgiLz48cmVjdCBjbGFzcz0iYmFuZCIgeD0iMTQiIHk9Ii05IiB3aWR0aD0iNCIgaGVpZ2h0PSI4Ii8+CiAgICA8cG9seWdvbiBjbGFzcz0ibnV0IiBwb2ludHM9Ii0xMi41LC0xMCAtMTQuMjUsLTEzIC0xNy43NSwtMTMgLTE5LjUsLTEwIC0xNy43NSwtNyAtMTQuMjUsLTciLz4KICAgIDxwb2x5Z29uIGNsYXNzPSJudXQiIHBvaW50cz0iMTkuNSwtMTAgMTcuNzUsLTEzIDE0LjI1LC0xMyAxMi41LC0xMCAxNC4yNSwtNyAxNy43NSwtNyIvPgogICAgPHBhdGggY2xhc3M9InBpcGUiIHN0cm9rZS13aWR0aD0iNyIgZD0iTS0zNSA1MCBMLTQ3IDUwIi8+CiAgICA8bGluZSBjbGFzcz0ibGV2ZXIiIHN0cm9rZS13aWR0aD0iMiIgeDE9Ii00MyIgeTE9IjUwIiB4Mj0iLTQzIiB5Mj0iMzkiLz4KICAgIDxjaXJjbGUgY2xhc3M9Im51dCIgY3g9Ii00MyIgY3k9IjM4IiByPSIyIi8+CiAgICA8cG9seWdvbiBjbGFzcz0ibnV0IiBwb2ludHM9Ii0zOC41LDUwIC00MC43NSw0Ni4xIC00NS4yNSw0Ni4xIC00Ny41LDUwIC00NS4yNSw1My45IC00MC43NSw1My45Ii8+CiAgPC9nPgogIDxwYXRoIGNsYXNzPSJyb2NrIiBkPSJNLTUwIDc0IEwtNDggNDQgTC0zNCAzMCBMLTE0IDQwIEw0IDQ0IEwyNCA0MCBMNDQgNTQgTDUwIDc0IFoiLz4KICA8cGF0aCBjbGFzcz0icm9ja2QiIGQ9Ik0tMzQgMzAgTC0yNiA1NiBMLTE0IDQwIFogTTI0IDQwIEwzMCA2MiBMNDQgNTQgWiIvPgogIDxwYXRoIGNsYXNzPSJ0cmFpbCIgc3Ryb2tlLXdpZHRoPSI4IiBkPSJNMzkuMSAtMjUuNyBMNTEuNyAtNDMuOCIvPgogIDxwYXRoIGNsYXNzPSJjb3JlIiBzdHJva2Utd2lkdGg9IjIuNSIgZD0iTTM5LjEgLTI1LjcgTDUxLjcgLTQzLjgiLz4KICA8cGF0aCBjbGFzcz0ic3BlZWQiIHN0cm9rZS13aWR0aD0iMiIgZD0iTTQ4IC0yNC40IEw1NiAtMzUuOSBNMzQuOCAtMzMuNiBMNDIuOCAtNDUuMSIvPgogIDxjaXJjbGUgY2xhc3M9InJpbmciIHN0cm9rZS13aWR0aD0iMS41IiBjeD0iNjMuMiIgY3k9Ii02MC4xIiByPSIxOSIvPgogIDxjaXJjbGUgY2xhc3M9Im9yYiIgY3g9IjYzLjIiIGN5PSItNjAuMSIgcj0iMTUiLz4KICA8cmVjdCBjbGFzcz0iYmFyIiB4PSI1NSIgeT0iLTY0IiB3aWR0aD0iMyIgaGVpZ2h0PSI4IiByeD0iMS41Ii8+PHJlY3QgY2xhc3M9ImJhciIgeD0iNjEuNyIgeT0iLTY5IiB3aWR0aD0iMyIgaGVpZ2h0PSIxOCIgcng9IjEuNSIvPjxyZWN0IGNsYXNzPSJiYXIiIHg9IjY4LjQiIHk9Ii02NCIgd2lkdGg9IjMiIGhlaWdodD0iOCIgcng9IjEuNSIvPgogIDxwYXRoIGNsYXNzPSJzcGFyayIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjIsLTU4KSIgZD0iTTAgLTUgTDEuMiAtMS4yIEw1IDAgTDEuMiAxLjIgTDAgNSBMLTEuMiAxLjIgTC01IDAgTC0xLjIgLTEuMiBaIi8+CjwvZz4KPC9zdmc+Cg==" alt=""><span class="shot"><i></i></span></div>
     <div><div class="st-title">Voices ready for the game</div><div class="st-now" id="wf-finale-text">…</div></div>
   </div>
+  <div class="giantess" id="giantess" aria-hidden="true"></div>
 </div></div>
 </section>
 <section class="tab" data-tab="overview"><div class="cols two">
 <div class="panel">
   <h2 class="plain">Progress<a class="help" href="https://github.com/EPIC3D/LethalFantasy-VoiceCrucible/blob/main/docs/INSTALL.md#3-render-one-machine" target="_blank" rel="noopener" title="How far the render is: finished, rendering, waiting and failed lines, time left, runtime and speed of all workers.">?</a></h2>
-  <div class="bar"><div id="bar" style="width:0"></div></div>
+  <div class="next" id="next-step" hidden></div>
+  <div id="run-numbers"><div class="bar"><div id="bar" style="width:0"></div></div>
   <div class="stats" id="stats"></div>
-  <div class="actions" style="margin-top:8px"><button class="ghost" onclick="resetProgress()" title="Count from zero again (finished, failed, runtime, speed). Nothing is deleted.">Reset</button></div>
+  <div class="actions" style="margin-top:8px"><button class="ghost" onclick="resetProgress()" title="Count from zero again (finished, failed, runtime, speed). Nothing is deleted.">Reset</button></div></div>
   <div id="directing" hidden style="margin-top:10px; padding:10px; border:1px solid var(--line, #444); border-radius:8px">
     <b>Directing</b> <span id="directing-head"></span>
     <div class="bar" style="margin:6px 0"><div id="directing-bar" style="width:0"></div></div>
@@ -272,77 +482,110 @@
   <h2 class="fold" data-fold="workers" title="Click to fold or unfold">Workers <span class="sum" id="sum-workers"></span><a class="help" href="https://github.com/EPIC3D/LethalFantasy-VoiceCrucible/blob/main/docs/WORKERS.md" target="_blank" rel="noopener" title="The computers that render. Pause stops new work, Stop hands back a worker's lines and waits, Shutdown closes the worker program. Update workers asks them to update themselves.">?</a></h2>
   <table><thead><tr><th>Name</th><th>State</th><th>Current batch</th><th>GPU</th><th>VRAM</th><th>Load · temp</th><th>Done</th><th>Failed</th><th>Lines/min</th><th>Version</th><th></th></tr></thead>
   <tbody id="workers"></tbody></table>
-  <p><button id="pause" onclick="togglePause()">Pause rendering</button> <button onclick="requestUpdate()">Update workers</button>
+  <p><button id="pause" onclick="togglePause()">Pause rendering</button> <button class="ghost" onclick="requestUpdate()">Update workers</button>
     <button class="ghost" id="local-worker" hidden onclick="startLocalWorker()">Start worker on this PC</button></p>
-  <div class="sub">Asks every online worker that allows it (<code>allow_update_requests = true</code>) to update itself
+  <details class="more"><summary>About “Update workers”</summary><div class="sub" style="margin:6px 0 0">Asks every online worker that allows it (<code>allow_update_requests = true</code>) to update itself
     from GitHub; each worker checks the signature itself. Update the workers first and this coordinator last
-    (<code>crucible update</code> on this computer).</div>
+    (<code>crucible update</code> on this computer).</div></details>
 </div>
 </div></section>
 <section class="tab" data-tab="render">
 <div class="panel" id="controls" hidden>
   <h2 class="fold" data-fold="render" title="Click to fold or unfold">Render <span class="sum" id="sum-render"></span><a class="help" href="https://github.com/EPIC3D/LethalFantasy-VoiceCrucible/blob/main/docs/INSTALL.md#3-render-one-machine" target="_blank" rel="noopener" title="Choose the game's line export (input) and the voice pack folder (output), check with a dry run, then start rendering. Every button runs a crucible.cmd command.">?</a></h2>
-  <div class="form">
-    <label for="f-lines">Game lines (read from)</label>
-    <div>
-      <div class="row"><input type="text" id="f-lines" placeholder="&lt;game&gt;\BepInEx\LFTTS-export" onchange="showExportInfo()">
-        <button class="ghost" onclick="pickInto('f-lines','folder','Find the plugin\'s line export (the folder with english_lines.jsonl)')">Browse…</button></div>
-      <div class="sub" style="margin:4px 0 0">The folder where the LethalFantasy TTS plugin exported the game's lines
-        (<code>english_lines.jsonl</code>). Only read, never changed.</div>
-      <div class="sub" id="lines-info" style="margin:4px 0 0"></div>
-    </div>
-    <label for="f-output">Voice pack (written to)</label>
-    <div>
-      <div class="row"><input type="text" id="f-output" readonly placeholder="(default) the output folder in Voice Crucible">
-        <button class="ghost" onclick="chooseOutput()">Change…</button>
-        <button class="ghost" id="f-output-default" onclick="chooseOutput(true)">Default</button></div>
-      <div class="sub" style="margin:4px 0 0">The finished voices go to <code>voices\</code> in this folder. Copy that
-        into the game yourself – Voice Crucible never writes into the game.</div>
-    </div>
-    <label for="f-engine">Engine</label>
-    <select id="f-engine"></select>
-    <label for="f-only">Only keys starting with</label>
-    <input type="text" id="f-only" placeholder="(all) e.g. AKIPO_DIALOGUE_EVENT_HUG">
-    <label for="f-limit">At most</label>
-    <div class="row"><input type="number" id="f-limit" min="0" value="0"> <span class="sub" style="margin:6px 0 0">lines (0 = all)</span></div>
-    <label for="f-takes">Takes per line</label>
-    <div class="row"><input type="number" id="f-takes" min="1" max="10" value="3" onchange="setTakes()">
-      <span class="sub" style="margin:6px 0 0">tries before a line is marked failed (1–10); more = fewer lines for you to
-        check, but hard lines take longer. Used right away.</span></div>
-    <label for="f-all">Render again</label>
-    <div><input type="checkbox" id="f-all"> <span class="sub">also lines that already have a voice file</span></div>
-  </div>
-  <details><summary>Other language (texts file)</summary>
-    <div class="form" style="margin-top:8px">
-      <label for="f-texts">Texts file</label>
-      <div class="row"><input type="text" id="f-texts" placeholder="(English texts from the export)">
-        <button class="ghost" onclick="pickInto('f-texts','file','Texts in the pack language (.jsonl)')">Browse…</button></div>
-    </div>
-    <div class="sub">Set <code>[render] language</code> in voicecrucible.toml to the pack language first.</div>
-  </details>
-  <details><summary>Re-check voice files (no rendering)</summary>
-    <div class="form" style="margin-top:8px">
-      <label for="f-source">Check files from</label>
+  <div class="rstep" id="rs-1"><span class="n">1</span><div>
+    <h3>Where are the game's lines, and where should the voices go?</h3>
+    <div class="form">
+      <label for="f-lines">Game lines (read from) <em class="tag req">required</em></label>
       <div>
-        <div class="row"><input type="text" id="f-source" placeholder="(empty) the finished lines in the voice pack folder">
-          <button class="ghost" onclick="pickInto('f-source','folder','A voice pack to check, e.g. voices/en in the game')">Browse…</button></div>
-        <div class="sub" style="margin:4px 0 0">Optional, e.g. the voice pack in the game. That folder is only read: its
-          files are copied into the voice pack folder above and checked there – a different file already there is kept as
-          <code>.bak.ogg</code>.</div>
+        <div class="row"><input type="text" id="f-lines" placeholder="&lt;game&gt;\BepInEx\LFTTS-export" onchange="showExportInfo()">
+          <button class="ghost" onclick="pickInto('f-lines','folder','Find the plugin\'s line export (the folder with english_lines.jsonl)')">Browse…</button></div>
+        <div class="sub">The folder the game plugin wrote its texts to: <code>BepInEx\LFTTS-export</code> in the game's folder.
+          Only read, never changed. No such folder yet? Do step 2 of the Workflow tab first.</div>
+        <div class="sub" id="lines-info"></div>
       </div>
+      <label for="f-output">Voice pack (written to) <em class="tag">optional</em></label>
+      <div>
+        <div class="row"><input type="text" id="f-output" readonly placeholder="(default) the output folder in Voice Crucible">
+          <button class="ghost" onclick="chooseOutput()">Change…</button>
+          <button class="ghost" id="f-output-default" onclick="chooseOutput(true)">Default</button></div>
+        <div class="sub">The finished voices go to <code>voices\</code> in this folder. You copy them into the game yourself
+          when you like them.</div>
+      </div>
+    </div></div></div>
+  <div class="rstep" id="rs-2"><span class="n">2</span><div>
+    <h3>Which engine, and how many lines?</h3>
+    <div class="form">
+      <label for="f-engine">Engine <em class="tag req">required</em></label>
+      <div><select id="f-engine" onchange="engineChanged()"></select>
+        <div class="sub" id="engine-info"></div></div>
+      <label for="f-limit">How many lines <em class="tag">optional</em></label>
+      <div><div class="row"><input type="number" id="f-limit" min="0" value="0" title="0 = all lines">
+          <button class="ghost" type="button" onclick="setLimit(10)" title="A short test: renders up to 10 lines">Try 10</button>
+          <button class="ghost" type="button" onclick="setLimit(0)" title="Every line that has no voice file yet">All</button></div>
+        <div class="sub">First time? <b>Try 10</b>, listen to them in the Review tab, then come back and choose <b>All</b>.
+          Finished lines are not made twice. (0 = all)</div></div>
     </div>
-    <div class="actions"><button class="ghost" onclick="runTask('recheck')">Re-check voices</button></div>
-    <div class="sub">Runs today's checks on existing files (uses this computer's GPU). Lines that fail go to Problems –
-      listen to them there and Accept, Redo or Skip. "Only keys starting with" works here too.</div>
-  </details>
-  <div class="actions">
-    <button onclick="runTask('dry-run')">Check (dry run)</button>
-    <button onclick="runTask('render')">Start rendering</button>
-    <button class="ghost" onclick="runTask('retry-failed')">Retry failed lines</button>
-    <button class="ghost" onclick="runTask('report')">Report</button>
-    <button class="ghost" onclick="runTask('story')">Audiobook: queue pages</button>
-    <button class="ghost" onclick="runTask('story-join')">Audiobook: join pages</button>
-  </div>
+    <details class="more" id="more-options"><summary>More options – you can leave these as they are</summary>
+      <div class="form" style="margin-top:8px">
+        <label for="f-only">Only these lines <em class="tag">optional</em></label>
+        <div><input type="text" id="f-only" style="width:100%" placeholder="(empty = all) e.g. AKIPO_DIALOGUE_EVENT_HUG">
+          <div class="sub">Every line has a name (its key). Type how it starts: <code>AKIPO_</code> renders only the lines
+            whose key starts with AKIPO_. You see the keys in the Review tab.</div></div>
+        <label for="f-takes">Takes per line <em class="tag">optional</em></label>
+        <div><input type="number" id="f-takes" min="1" max="10" value="3" onchange="setTakes()">
+          <div class="sub">How often a line is tried before it goes to Problems (1–10). More takes = fewer problems for you to
+            check, but hard lines take longer. Used right away.</div></div>
+        <label for="f-all">Render again <em class="tag">optional</em></label>
+        <div><label style="color:inherit"><input type="checkbox" id="f-all"> also lines that already have a voice file</label>
+          <div class="sub">For example after you changed a voice or how a name is pronounced.</div></div>
+        <label for="f-texts">Other language <em class="tag">optional</em></label>
+        <div><div class="row"><input type="text" id="f-texts" placeholder="(empty = English texts from the export)">
+            <button class="ghost" onclick="pickInto('f-texts','file','Texts in the pack language (.jsonl)')">Browse…</button></div>
+          <div class="sub">A file with the translated texts. Set <code>[render] language</code> in voicecrucible.toml first.</div></div>
+      </div>
+    </details></div></div>
+  <div class="rstep" id="rs-3"><span class="n">3</span><div>
+    <h3>Check, then start</h3>
+    <ul class="ready" id="render-ready"></ul>
+    <div class="plan" id="render-plan"></div>
+    <div class="actions">
+      <button class="ghost" onclick="runTask('dry-run')" title="Counts the lines and shows a few examples. Nothing is rendered.">Check (dry run)</button>
+      <span class="frame" id="start-frame"><button onclick="runTask('render')" title="Puts the lines into the queue; every worker that is online takes its share.">Start rendering</button></span>
+    </div>
+    <div class="next" id="render-now" hidden><span id="render-now-text"></span><button class="ghost" onclick="showTab('overview')">Watch the progress</button></div>
+    <div class="sub"><b>Check</b> only shows what would be made. <b>Start rendering</b> needs a worker that is online (Workflow
+      tab, step 5). You can pause at any time.</div></div></div>
+  <div class="rstep"><span class="n">+</span><div>
+    <h3>When rendering is done</h3>
+    <div class="tools">
+      <div><button class="ghost" onclick="runTask('retry-failed')">Retry failed lines</button>
+        <span class="sub">Tries all lines in Problems again with new takes.</span></div>
+      <div><button class="ghost" onclick="runTask('report')">Report</button>
+        <span class="sub">Writes <code>report.tsv</code>: every problem line and the engine that made it.</span></div>
+    </div>
+    <details class="more"><summary>Audiobook (the Memory Orb pages)</summary>
+      <div class="tools">
+        <div><button class="ghost" onclick="runTask('story')">Audiobook: queue pages</button>
+          <span class="sub">First: renders the pages in parts, with Chatterbox.</span></div>
+        <div><button class="ghost" onclick="runTask('story-join')">Audiobook: join pages</button>
+          <span class="sub">Then, when all parts are done: builds the finished page files.</span></div>
+      </div>
+    </details>
+    <details class="more"><summary>Check finished voice files again (no rendering)</summary>
+      <div class="form" style="margin-top:8px">
+        <label for="f-source">Check files from</label>
+        <div>
+          <div class="row"><input type="text" id="f-source" placeholder="(empty) the finished lines in the voice pack folder">
+            <button class="ghost" onclick="pickInto('f-source','folder','A voice pack to check, e.g. voices/en in the game')">Browse…</button></div>
+          <div class="sub" style="margin:4px 0 0">Optional, e.g. the voice pack in the game. That folder is only read: its
+            files are copied into the voice pack folder above and checked there – a different file already there is kept as
+            <code>.bak.ogg</code>.</div>
+        </div>
+      </div>
+      <div class="actions"><button class="ghost" onclick="runTask('recheck')">Re-check voices</button></div>
+      <div class="sub">Runs today's checks on existing files (uses this computer's GPU). Lines that fail go to Problems –
+        listen to them there and Accept, Redo or Skip. "Only these lines" (step 2, More options) works here too.</div>
+    </details></div></div>
   <div class="err" id="task-err"></div>
   <div class="sub" id="task-title" style="margin:8px 0 0"></div>
   <div id="task-progress" hidden><div class="bar"><div id="task-bar" style="width:0"></div></div>
@@ -358,16 +601,21 @@
 <section class="tab" data-tab="review"><div class="cols two">
 <div class="panel">
   <h2 class="fold" data-fold="problems" title="Click to fold or unfold">Problems <span class="sum" id="sum-problems"></span><a class="help" href="https://github.com/EPIC3D/LethalFantasy-VoiceCrucible/blob/main/docs/TROUBLESHOOTING.md" target="_blank" rel="noopener" title="Lines that failed a quality check: they are rendered again; after the last attempt the best take is used and listed in report.tsv.">?</a></h2>
-  <div class="actions" style="margin:0 0 8px">
+  <div class="sub lead">Lines the automatic check did not like. Often they are fine: press ▶, then <b>Accept</b> it, <b>Redo</b> it
+    with a new take, or <b>Skip</b> it.</div>
+  <div class="actions" id="prob-tools" style="margin:0 0 8px">
     <button class="ghost" id="prob-retry" onclick="retryShown()" title="Render the failed lines shown here again (new takes) – not the hidden ones">Retry these</button>
-    <button class="ghost" onclick="clearView('problems')" title="Hide the problems listed now; a line that fails again comes back. Nothing is deleted.">Clear list</button>
+    <button class="ghost" id="prob-clear" onclick="clearView('problems')" title="Hide the problems listed now; a line that fails again comes back. Nothing is deleted.">Clear list</button>
     <button class="ghost" id="prob-all" hidden onclick="showAll('problems')">Show all</button></div>
-  <div class="row" style="max-width:720px; margin-bottom:8px"><input type="text" id="prob-q" placeholder="search ID, key, text or reason, e.g. #1234, GREETINGS_A_9 or similarity" oninput="refresh()"></div>
-  <div style="max-height:420px; overflow-y:auto"><table><thead><tr><th>ID</th><th>Line</th><th>Character</th><th>State</th><th>Attempts</th><th>Reason</th><th></th></tr></thead>
+  <div class="row" id="prob-search" style="max-width:720px; margin-bottom:8px"><input type="text" id="prob-q" placeholder="search ID, key, text or reason, e.g. #1234, GREETINGS_A_9 or similarity" oninput="refresh()"></div>
+  <div class="next ok" id="prob-none" hidden><span></span></div>
+  <div id="prob-list" style="max-height:420px; overflow-y:auto"><table><thead><tr><th>ID</th><th>Line</th><th>Character</th><th>State</th><th>Attempts</th><th>Reason</th><th></th></tr></thead>
   <tbody id="problems"></tbody></table></div>
 </div>
 <div class="panel">
   <h2 class="fold" data-fold="finished" title="Click to fold or unfold">Finished lines <span class="sum" id="sum-finished"></span><a class="help" href="https://github.com/EPIC3D/LethalFantasy-VoiceCrucible/blob/main/docs/INSTALL.md#3-render-one-machine" target="_blank" rel="noopener" title="Listen to the lines that passed (newest first) and search them by key or text. Redo renders one line again with a new take; the old file is kept as .bak.ogg.">?</a></h2>
+  <div class="sub lead">The newest lines that passed. Press ▶ to listen; hover over a line for its expression and settings. Something sounds
+    wrong? <b>Redo</b> makes a new take and keeps the old one until you choose.</div>
   <div class="row" style="max-width:720px; margin-bottom:8px"><input type="text" id="fin-q" placeholder="search ID, key or text, e.g. #1234, STATUE or Lena" oninput="finishedSoon()">
     <button class="ghost" onclick="clearView('finished')" title="Hide the lines listed now; new ones still appear. Nothing is deleted.">Clear list</button>
     <button class="ghost" id="fin-all" hidden onclick="showAll('finished')">Show all</button></div>
@@ -376,32 +624,34 @@
 </div>
 </div></section>
 <section class="tab" data-tab="voices"><div class="cols two">
+<div class="panel" id="voices-panel" hidden>
+  <h2 class="fold" data-fold="voices" title="Click to fold or unfold">Voices <span class="sum" id="sum-voices"></span><a class="help" href="https://github.com/EPIC3D/LethalFantasy-VoiceCrucible/blob/main/docs/PROFILES.md#your-own-profile" target="_blank" rel="noopener" title="The reference clip of each character: the voice every line is rendered in. Listen to it or replace it with your own clip (5–30 s of clean speech).">?</a></h2>
+  <div class="sub" id="voices-note"></div>
+  <div style="margin:0 0 8px"><label for="voices-engine" class="sub">Show voices for </label>
+    <select id="voices-engine" onchange="voicesEngine = this.value; refreshControls()"></select></div>
+  <table><thead><tr><th>Character</th><th>Pack folder</th><th>Engine</th><th>Reference clip</th><th></th></tr></thead>
+  <tbody id="voices"></tbody></table>
+</div>
 <div class="panel" id="profiles-panel" hidden>
   <h2 class="fold" data-fold="profiles" title="Click to fold or unfold">Profiles <span class="sum" id="sum-profiles"></span><a class="help" href="https://github.com/EPIC3D/LethalFantasy-VoiceCrucible/blob/main/docs/PROFILES.md" target="_blank" rel="noopener" title="A profile holds the characters, their reference voices, the emotion table and how names are pronounced. The bundled one is replaced by updates – make your own copy to change it.">?</a></h2>
   <div class="sub">A profile holds the characters, their reference voices, the emotion table and the pronunciation
-    of names. The active profile is used by the buttons above.</div>
+    of names. The active profile is the one that is rendered.</div>
   <table><thead><tr><th>Profile</th><th>Version</th><th>Characters</th><th>Voices</th><th></th></tr></thead>
   <tbody id="profiles"></tbody></table>
   <div class="actions">
     <button class="ghost" onclick="importProfile()">Import profile…</button>
   </div>
 </div>
-<div class="panel" id="voices-panel" hidden>
-  <h2 class="fold" data-fold="voices" title="Click to fold or unfold">Voices <span class="sum" id="sum-voices"></span><a class="help" href="https://github.com/EPIC3D/LethalFantasy-VoiceCrucible/blob/main/docs/PROFILES.md#your-own-profile" target="_blank" rel="noopener" title="The reference clip of each character: the voice every line is rendered in. Listen to it or replace it with your own clip (5–30 s of clean speech).">?</a></h2>
-  <div class="sub" id="voices-note"></div>
-  <div style="margin:0 0 8px"><label for="voices-engine" class="sub">Show voices for </label>
-    <select id="voices-engine" onchange="try { localStorage.setItem('vc-voices-engine', this.value) } catch (e) {}; refreshControls()"></select></div>
-  <table><thead><tr><th>Character</th><th>Pack folder</th><th>Engine</th><th>Reference clip</th><th></th></tr></thead>
-  <tbody id="voices"></tbody></table>
-</div>
 </div></section>
 <section class="tab" data-tab="system"><div class="cols two">
 <div class="panel">
   <h2 class="fold" data-fold="pairing" title="Click to fold or unfold">Pairing <span class="sum" id="sum-pairing"></span><a class="help" href="https://github.com/EPIC3D/LethalFantasy-VoiceCrucible/blob/main/docs/WORKERS.md#pair-a-new-worker-once-per-machine" target="_blank" rel="noopener" title="A new computer joins with a one-time code: run pair.cmd on it and type the code shown here.">?</a></h2>
-  <div id="pair"></div>
-  <button onclick="newCode()">New pairing code</button>
+  <div class="sub lead">More computers with a graphics card make it faster. One PC is enough – skip this if you have only one.</div>
+  <ol class="howto"><li>Copy Voice Crucible to the other PC and run <code>setup.cmd</code> there once.</li>
+    <li>Run <code>pair.cmd</code> on it and type this code (works once, for 10 minutes):<div id="pair"></div>
+      <button onclick="newCode()">New pairing code</button></li>
+    <li>Start <code>worker.cmd</code> on it. It shows up in the Overview tab.</li></ol>
   <div id="phone-view" class="sub" style="margin-top:12px"></div>
-  <div class="sub">On the worker machine run <code>pair.cmd</code> and type the code. It works once and expires after 10 minutes.</div>
   <table><thead><tr><th>Paired workers</th><th></th></tr></thead><tbody id="paired"></tbody></table>
 </div>
 <div class="panel">
@@ -410,6 +660,7 @@
   <table><thead><tr><th>Folder</th><th>Files</th><th>Path</th></tr></thead>
   <tbody id="folders"></tbody></table>
   <div class="actions">
+    <button onclick="openPack()" title="Shows the finished voices folder in Explorer">Open voices folder</button>
     <button class="ghost" id="diag-btn" onclick="makeDiagnose()">Diagnose (for a bug report)…</button>
   </div>
   <div class="sub" id="diag-note" hidden>Technical facts of this computer (version, OS, GPU, settings, last log lines) –
@@ -478,14 +729,16 @@ async function refresh() {
     const st = await (await fetch("/api/status?q=" + encodeURIComponent($("prob-q").value.trim()))).json();
     renderTop(st);
     renderWorkflow(st);
+    watchForSounds(st);
     renderPhoneView(st);
     const c = st.counts, total = c.pending + c.leased + c.done + c.failed;
+    $("start-frame").classList.toggle("on", c.pending + c.leased > 0 && !st.paused);
     document.getElementById("ident").textContent =
       `Coordinator ${st.coordinator_id} · version ${st.version} · certificate ${st.fingerprint}`;
     document.getElementById("bar").style.width = total ? (100 * (c.done + c.failed) / total) + "%" : "0";
     document.getElementById("stats").innerHTML =
       `<span>Done <b class="on">${c.done}</b></span><span>Rendering <b>${c.leased}</b></span>` +
-      `<span>Waiting <b>${c.pending}</b></span><span>Failed <b class="bad">${c.failed}</b></span>` +
+      `<span>Waiting <b>${c.pending}</b></span><span>Failed <b class="${c.failed ? "bad" : ""}">${c.failed}</b></span>` +
       `<span>Time left <b>${st.eta_seconds == null && c.leased ? "estimating…" : dur(st.eta_seconds)}</b></span>` +
       `<span>Runtime <b>${dur(st.elapsed_seconds)}</b></span>` +
       `<span><b>${st.lines_per_min ?? 0}</b> lines/min</span>`;
@@ -512,10 +765,10 @@ async function refresh() {
         : "no contact since " + esc(w.last_contact) + " – window closed or network problem"}</span>`;
       return `<tr><td>${esc(w.name)}</td><td class="${w.online && state !== "stopped" ? "on" : "off"}">${state}${why}</td>` +
         `<td>${batch}</td>` +
-        `<td>${esc(g.name || "–")}</td><td>${vram}</td><td>${g.utilization_pct != null ? g.utilization_pct + " %" : "–"}` +
+        `<td>${esc(g.name || "–")}</td><td>${vram}</td><td>${g.utilization_pct != null ? esc(g.utilization_pct) + " %" : "–"}` +
         `${g.temperature_c != null ? ` · <span class="${g.thermal_slowdown ? "bad" : g.headroom_c != null && g.headroom_c < 5 ? "retry" : ""}"` +
-          ` title="GPU temperature${g.headroom_c != null ? ` – ${g.headroom_c} °C left before this card slows down` : ""}">` +
-          `${g.temperature_c} °C${g.thermal_slowdown ? " – slowing down (heat)" : ""}</span>` : ""}</td>` +
+          ` title="GPU temperature${g.headroom_c != null ? ` – ${esc(g.headroom_c)} °C left before this card slows down` : ""}">` +
+          `${esc(g.temperature_c)} °C${g.thermal_slowdown ? " – slowing down (heat)" : ""}</span>` : ""}</td>` +
         `<td>${w.done}</td><td>${w.failed}</td><td>${w.lines_per_min}</td>` +
         `<td class="${w.version_state === "older" ? "retry" : ""}">${esc(w.version || "–")}` +
         `${w.version_state === "older" ? "<br><span class=\"sub\">older – update this worker</span>" : ""}` +
@@ -527,7 +780,11 @@ async function refresh() {
     document.getElementById("output").innerHTML =
       `Voice pack: <code>${esc(o.pack)}</code> · language <b>${esc(o.language)}</b> · profile <b>${esc(o.profile)}</b><br>` +
       `Report: <code>${esc(o.report)}</code> · Logs: <code>${esc(o.logs)}</code><br>` +
-      `Copy the <code>voices</code> folder into the game's <code>BepInEx\\plugins\\LethalFantasyTTS\\</code>.`;
+      `Copy the <code>voices</code> folder into the game's <code>BepInEx\\plugins\\LethalFantasyTTS\\</code>.` +
+      (Object.keys(o.engines || {}).length ? `<br>Made with: ` + Object.entries(o.engines).map(([e, n]) =>
+        `${esc(e)} <b>${esc(n)}</b>`).join(" · ") + ` <span class="sub">(every file: <code>pack.json</code>)</span>` : "") +
+      Object.entries(o.engine_notes || {}).map(([e, n]) =>
+        `<br><span class="retry"><b>Before you share this pack</b> – ${esc(e)}: ${esc(n)}</span>`).join("");
     document.getElementById("folders").innerHTML = (o.folders || []).map(f =>
       `<tr><td>${esc(f.folder)}</td><td>${f.files}</td><td><code>${esc(f.path)}</code></td></tr>`).join("")
       || `<tr><td colspan="3" class="off">No files yet.</td></tr>`;
@@ -544,7 +801,7 @@ async function refresh() {
         (cu.reset ? `<span>Renews <b>${new Date(cu.reset * 1000).toLocaleDateString()}</b></span>` : "");
     }
     const d = st.director;
-    document.getElementById("directing").hidden = !d;
+    document.getElementById("directing").hidden = !d || !(d.active || d.running || d.lines_total);
     if (d) {
       const ago = d.updated ? Math.round(Date.now() / 1000 - d.updated) : 0;
       const where = `${esc(d.model)} on ${esc(d.host)}`;
@@ -565,12 +822,19 @@ async function refresh() {
           "The worker on that PC waits until directing is done (its GPU runs the language model)."
         : "";
     }
+    const er = st.earlier_run;  // the progress belongs to another voice pack folder or profile
+    document.getElementById("earlier-run").hidden = !er;
+    if (er) document.getElementById("earlier-run-text").textContent = er.output
+      ? `– voice pack folder ${er.output}, profile ${er.profile}, engine ${(er.engines || []).join(", ")}.`
+      : "– the voice pack folder chosen now has no files yet.";
     paused = st.paused;
     const lo = st.leftover, waiting = c.pending + c.leased;
     document.getElementById("leftover").hidden = !lo;
     if (lo) document.getElementById("leftover-text").textContent =
-      `– ${lo.lines} line(s) were still waiting when the coordinator started` + (lo.since ? ` (render started ${lo.since}).` : ".");
+      `– ${plural(lo.lines, "line")} still waiting when the coordinator started` + (lo.since ? ` (render started ${lo.since}).` : ".");
     document.getElementById("cancel-row").hidden = !!lo || !waiting;
+    showNextStep(st);
+    document.getElementById("pause").classList.toggle("ghost", !paused && !waiting);  // nothing to pause: not the main button
     document.getElementById("pause").textContent = paused ? "Resume rendering" : "Pause rendering";
     document.getElementById("pause-top").textContent = paused ? "▶ Resume" : "❚❚ Pause";
     document.getElementById("paired").innerHTML = (st.paired || []).map(w =>
@@ -590,11 +854,18 @@ async function refresh() {
     failedTotal = st.failed_total ?? 0;
     if (document.activeElement !== $("f-takes") && st.takes) $("f-takes").value = st.takes;
     document.getElementById("prob-all").hidden = !hidden.length;
+    const none = !st.problems.length, searching = !!$("prob-q").value.trim();
+    $("prob-list").hidden = none; $("prob-none").hidden = !none; $("prob-tools").hidden = none && !hidden.length;
+    $("prob-search").hidden = none && !searching; $("prob-retry").hidden = $("prob-clear").hidden = none;
+    $("prob-none").className = "next" + (none && !searching && !hidden.length ? " ok" : "");
+    $("prob-none").firstElementChild.textContent = searching ? "No problem matches your search."
+      : hidden.length ? "Nothing new. The problems you cleared are still there – “Show all” lists them."
+      : "No problems. Nothing to do here.";
     const x0 = st.problems[0];
     setSum("problems", x0 ? `${x0.key}${x0.variant ? "__" + x0.variant : ""} · ${x0.character} · ` +
       (x0.status === "failed" ? "failed" : "will retry") : "none");
     document.getElementById("problems").innerHTML = st.problems.map(x =>
-      `<tr><td class="sub" style="white-space:nowrap">#${x.uid}</td><td title="${esc(hoverText(x))}" style="cursor:help; text-decoration:underline dotted">${esc(x.key)}${x.variant ? "__" + esc(x.variant) : ""}</td><td>${esc(x.character)}</td>` +
+      `<tr><td class="sub" style="white-space:nowrap">#${x.uid}</td><td title="${esc(hoverText(x))}" style="cursor:help">${esc(x.key)}${x.variant ? "__" + esc(x.variant) : ""}${lineText(x)}</td><td>${esc(x.character)}</td>` +
       `<td class="${x.status === "failed" ? "bad" : "retry"}">${x.status === "failed" ? "failed" : "will retry"}</td>` +
       `<td>${x.attempts}</td><td>${esc(x.reason)}</td>` +
       `<td style="white-space:nowrap">${x.path ? `<button class="ghost" data-uid="${x.uid}" title="${esc(x.path)}
@@ -606,13 +877,32 @@ async function refresh() {
       (x.has_audio && x.best_take_used ? ` <button class="ghost" data-uid="${x.uid}" data-key="${esc(x.key)}" ` +
         `title="Cut a bad sound off the start of an otherwise good take" onclick="openTrim(this)">Trim…</button>` : "") +
       (x.status === "failed" ? ` <button class="small" data-uid="${x.uid}" data-key="${esc(x.key)}" data-text="${esc(hoverText(x))}" data-raw="${esc(x.text)}" ` +
-        `data-ex="${(x.context?.params || {}).exaggeration ?? ""}" data-cfg="${(x.context?.params || {}).cfg_weight ?? ""}" ` +
+        `data-ex="${esc((x.context?.params || {}).exaggeration)}" data-cfg="${esc((x.context?.params || {}).cfg_weight)}" ` +
         `title="Render again – optionally with other settings for this one round" onclick="redoLine(this)">Redo…</button>` : "") +
       `</td></tr>`).join("") || `<tr><td colspan="7" class="off">None.</td></tr>`;
   } catch (e) {
     document.getElementById("ident").textContent = "Coordinator not reachable – is 'crucible coordinator' running?";
   }
 }
+function showNextStep(st) {  // Overview and Render: one sentence about now, and the button for what comes next
+  const c = st.counts, left = c.pending + c.leased, total = left + c.done + c.failed, problems = st.failed_total || 0;
+  const online = st.workers.filter(w => w.online).length, files = (st.output?.folders || []).reduce((n, f) => n + (f.files || 0), 0);
+  const go = (tab, text, ghost = false) => `<button ${ghost ? 'class="ghost" ' : ""}onclick="showTab('${tab}')">${text}</button>`;
+  const [kind, text, buttons] = left && st.paused ? ["attn", `<b>Paused.</b> ${plural(left, "line")} left.`, `<button onclick="togglePause()">Resume rendering</button>`]
+    : left && !online ? ["attn", `<b>${plural(left, "line")} waiting, but no worker is online.</b> Start one below, or run worker.cmd on another paired PC.`, ""]
+    : left ? ["", `<b>Rendering, ${plural(left, "line")} left.</b> You can close this page – only the coordinator and worker windows must stay open.`, go("review", "Listen to finished lines", true)]
+    : problems ? ["attn", `<b>${plural(problems, "line")} need${problems === 1 ? "s" : ""} your ear.</b> Listen, then Accept, Redo or Skip.`, go("review", "Go to Review")]
+    : total || files ? ["ok", `<b>Finished – nothing is waiting.</b> ${plural(files, "voice file")} in the voice pack.`,
+        go("review", "Listen") + `<button class="ghost" onclick="openPack()">Open folder</button>` + go("render", "Render more", true)]
+    : ["", "<b>Nothing is being rendered.</b> Choose the game's lines and an engine, then start.", go("render", "Go to Render")];
+  const html = `<span>${text}</span>${buttons}`, box = $("next-step");
+  box.hidden = !!st.leftover; box.className = "next " + kind;
+  if (box.dataset.html !== html) { box.dataset.html = html; box.innerHTML = html; }  // unchanged: a click is not lost
+  $("run-numbers").hidden = !total;
+  $("render-now").hidden = !left;
+  $("render-now-text").textContent = `${plural(left, "line")} ${st.paused ? "left, paused" : online ? "being rendered" : "waiting for a worker"}.`;
+}
+async function openPack() { try { await post("/api/reveal", {pack: true}); } catch (e) { alert(e.message); } }
 async function requestUpdate() {
   if (!confirm("Ask all online workers that allow it to update themselves from GitHub?")) return;
   const r = await (await fetch("/api/request-update", {method: "POST", headers: H})).json();
@@ -656,6 +946,7 @@ Its take becomes the line's voice file and the ` +
   if (!resp.ok) alert(r.error || "could not accept this line");
   refresh();
 }
+function lineText(x) { return `<div class="said">${esc(realNames(x.text))}</div>`; }  // what is said, under the key
 function hoverText(x) {  // the line, its expression and settings, and the lines around it in the scene
   const c = x.context || {}, p = c.params || {};
   const settings = Object.entries(p).filter(([k]) => !["last_take_text", "spoken_text"].includes(k))
@@ -683,8 +974,8 @@ let lastProblems = [], failedTotal = 0;
 async function retryShown() {
   const uids = lastProblems.filter(x => x.status === "failed").map(x => x.uid);
   if (!uids.length) { alert("No failed lines shown here (lines that will retry are already queued)."); return; }
-  if (!confirm(`Render the ${uids.length} failed line(s) shown here again (new takes)? Hidden ones are left alone.`)) return;
-  try { const r = await post("/api/retry", {uids}); alert(`${r.queued} line(s) queued again.`); } catch (e) { alert(e.message); }
+  if (!confirm(`Render the ${plural(uids.length, "failed line")} shown here again (new takes)? Hidden ones are left alone.`)) return;
+  try { const r = await post("/api/retry", {uids}); alert(`${plural(r.queued, "line")} queued again.`); } catch (e) { alert(e.message); }
   refresh();
 }
 function viewState() { try { return JSON.parse(localStorage.getItem("vc-cleared") || "{}"); } catch (e) { return {}; } }
@@ -714,8 +1005,8 @@ async function loadFinished() {
     return today ? d.toLocaleTimeString() : d.toLocaleDateString() + " " + d.toLocaleTimeString();
   };
   $("finished").innerHTML = r.lines.map(x =>
-    `<tr><td class="sub" style="white-space:nowrap">#${x.uid}</td><td style="white-space:nowrap" class="sub">${when(x.finished_at)}</td><td title="${esc(hoverText(x))}" style="cursor:help; text-decoration:underline dotted">${esc(x.key)}` +
-    `${x.variant ? "__" + esc(x.variant) : ""}</td><td>${esc(x.character)}</td><td>${x.take}</td>` +
+    `<tr><td class="sub" style="white-space:nowrap">#${x.uid}</td><td style="white-space:nowrap" class="sub">${when(x.finished_at)}</td><td title="${esc(hoverText(x))}" style="cursor:help">${esc(x.key)}` +
+    `${x.variant ? "__" + esc(x.variant) : ""}${lineText(x)}</td><td>${esc(x.character)}</td><td>${x.take}</td>` +
     `<td style="white-space:nowrap">${x.path ? `<button class="ghost" data-uid="${x.uid}" title="${esc(x.path)}
 (click: show in Explorer)" onclick="reveal(this)">📁</button> ` : ""}` +
     `<button class="ghost play" data-uid="${x.uid}" title="Play the voice file" ` +
@@ -725,13 +1016,13 @@ async function loadFinished() {
       `onclick="chooseVersion(this, false)">Keep new</button> <button class="ghost" data-uid="${x.uid}" ` +
       `data-key="${esc(x.key)}" onclick="chooseVersion(this, true)">Restore old</button> ` : "") +
     `<button class="small" data-uid="${x.uid}" data-key="${esc(x.key)}" ` +
-    `data-text="${esc(hoverText(x))}" data-raw="${esc(x.text)}" data-ex="${(x.context?.params || {}).exaggeration ?? ""}" ` +
-    `data-cfg="${(x.context?.params || {}).cfg_weight ?? ""}" title="Render this line again with a new take" onclick="redoLine(this)">Redo…</button> ` +
+    `data-text="${esc(hoverText(x))}" data-raw="${esc(x.text)}" data-ex="${esc((x.context?.params || {}).exaggeration)}" ` +
+    `data-cfg="${esc((x.context?.params || {}).cfg_weight)}" title="Render this line again with a new take" onclick="redoLine(this)">Redo…</button> ` +
     `<button class="ghost" data-uid="${x.uid}" data-key="${esc(x.key)}" title="Cut a bad sound off the start of an otherwise good take" onclick="openTrim(this)">Trim…</button> ` +
     `<button class="small" data-uid="${x.uid}" data-key="${esc(x.key)}" data-text="${esc(realNames(x.text))}" ` +
     `title="It passed the checks but sounds wrong and cannot be spoken well: leave it without a voice" ` +
     `onclick="skipProblem(this).then(() => { lastFinishedSig = ''; loadFinished(); })">Skip</button></td></tr>`
-  ).join("") || `<tr><td colspan="6" class="off">No finished lines${$("fin-q").value ? " match" : " yet"}.</td></tr>`;
+  ).join("") || `<tr><td colspan="6" class="off">${$("fin-q").value ? "No finished line matches your search." : since ? "Nothing new since you cleared the list." : "No finished lines yet – start with “Try 10” in the Render tab."}</td></tr>`;
 }
 async function chooseVersion(btn, restoreOld) {
   const key = btn.dataset.key;
@@ -851,11 +1142,11 @@ let paused = false;
 async function cancelRender() {
   const st = await (await fetch("/api/status")).json();
   const n = st.counts.pending + st.counts.leased;
-  if (!confirm(`Cancel the render? ${n} waiting or rendering line(s) are removed from the queue. ` +
+  if (!confirm(`Cancel the render? The queue loses ${plural(n, "waiting or rendering line")}. ` +
                `Finished voice files are kept; workers stop their current batch.`)) return;
   const resp = await fetch("/api/cancel-render", {method: "POST", headers: H});
   const r = await resp.json().catch(() => ({}));
-  alert(resp.ok && typeof r.removed === "number" ? `${r.removed} line(s) removed.`
+  alert(resp.ok && typeof r.removed === "number" ? `${plural(r.removed, "line")} removed.`
     : "The coordinator could not cancel the render (" + (r.error || resp.status) + "). If it was just updated, " +
       "restart coordinator.cmd so the program and this page are the same version.");
   refresh();
@@ -883,6 +1174,49 @@ refresh(); setInterval(refresh, 3000);
 
 // ---- controls: render form, local worker, voices (only when the coordinator offers them) ----
 let lastVoicesSig = "";
+let voicesEngine = null;  // chosen by hand in "Show voices for"; null = follow the engine of the Render tab
+let engineVoices = {};    // engine -> {ready, total, missing}, filled by refreshControls
+function engineChanged() { voicesEngine = null; showPlan(); refreshControls(); refresh(); }
+function setLimit(n) { $("f-limit").value = n; showPlan(); }
+const ENGINE_INFO = {
+  chatterbox: "Good for a start: runs on your own graphics card (8 GB or more), free.",
+  breeze: "Best acting, on your own graphics card (12 GB or more). Its voices are for non-commercial use only.",
+  qwen: "Good acting, but the voice changes a little from line to line. Runs on your own graphics card.",
+  qwen_vc: "Acts the line first, then changes it into the character's voice. Runs on your own graphics card.",
+  elevenlabs: "Cloud service: the text leaves your PC and every line uses characters of your paid plan. You are asked first.",
+};
+let exportOk = "", workersOnline = 0;  // the export folder that was read without an error; workers online now
+function showReady() {  // what is needed before "Start rendering", with a green tick once it is there
+  const lines = $("f-lines").value.trim(), engine = $("f-engine").value, ev = engineVoices[engine];
+  const setup = !$("setup-banner").hidden, found = !!lines && exportOk === lines;
+  const items = [
+    [found ? "ok" : "bad", found ? "Game lines found" : lines ? "Game lines: this folder cannot be used – see step 1" : "Game lines: choose the folder in step 1"],
+    !ev || !ev.total ? ["warn", "Voices: the characters are not known yet"]
+      : !ev.ready ? ["bad", `Voices: no character has a voice for ${esc(engine)} – add them in the Voices tab`]
+      : [ev.missing.length ? "warn" : "ok", `Voices: ${ev.ready} / ${plural(ev.total, "character")} ready for ${esc(engine)}` +
+         (ev.missing.length ? " – the lines of the others are skipped" : "")],
+    workersOnline ? ["ok", `${plural(workersOnline, "worker")} online`]
+      : ["warn", "No worker online – lines wait in the queue until you start one (Workflow tab, step 5)"],
+  ];
+  if (setup) items.unshift(["bad", "Setup needed – see the banner at the top"]);
+  $("render-ready").innerHTML = items.map(([state, text]) =>
+    `<li class="${{ok: "on", warn: "retry", bad: "bad"}[state]}"><b>${{ok: "✓", warn: "!", bad: "✗"}[state]}</b>${text}</li>`).join("");
+  const done = [found, !!(ev && ev.ready), items.every(i => i[0] === "ok")];
+  $("start-frame").classList.toggle("lit", done[2]);
+  done.forEach((ok, i) => {
+    const el = $("rs-" + (i + 1)); el.classList.toggle("ok", ok); el.querySelector(".n").textContent = ok ? "✓" : i + 1;
+  });
+}
+function showPlan() {  // in plain words: what "Start rendering" would do with the settings above
+  const engine = $("f-engine").value, n = Number($("f-limit").value) || 0, only = $("f-only").value.trim(), all = $("f-all").checked;
+  showReady();
+  $("engine-info").textContent = ENGINE_INFO[engine] || "";
+  $("render-plan").innerHTML = !$("f-lines").value.trim() ? `<span class="retry">First choose the folder with the game's lines (step 1).</span>`
+    : `Will render <b>${n ? `up to ${plural(n, "line")}` : "all lines"}</b> ${all ? "<b>again, even if they have a voice file</b>" : "without a voice file"}` +
+      (only ? `, only keys starting with <b>${esc(only)}</b>` : "") + `, with <b>${esc(engine)}</b>.`;
+}
+document.getElementById("controls").addEventListener("input", showPlan);
+document.getElementById("controls").addEventListener("change", showPlan);
 let formLoaded = false;
 const $ = id => document.getElementById(id);
 async function refreshControls() {
@@ -891,6 +1225,7 @@ async function refreshControls() {
   $("controls").hidden = false; $("voices-panel").hidden = false; $("profiles-panel").hidden = false;
   nameMap = c.names || {};
   skipSound = c.skip_sound || "";
+  engineVoices = c.engine_voices || {};
   renderProfiles(c);
   const missing = c.voices.filter(v => !v.exists).length;
   $("f-output").value = c.output_dir || "";
@@ -934,10 +1269,12 @@ async function refreshControls() {
       `<option ${e === (f.engine || c.default_engine) ? "selected" : ""}>${esc(e)}</option>`).join("");
     $("f-lines").value = f.lines || ""; $("f-texts").value = f.texts || "";
     $("f-only").value = f.only || ""; $("f-limit").value = f.limit || 0;
+    if (f.only || f.texts) $("more-options").open = true;  // a setting in use must not be hidden
     showExportInfo();
   }
+  showPlan();
   const t = c.task;
-  document.querySelectorAll("#controls .actions button").forEach(b => b.disabled = t.running);
+  document.querySelectorAll("#controls .rstep button[onclick^=runTask]").forEach(b => b.disabled = t.running);
   $("task-title").innerHTML = t.title ? `<b>${esc(t.title)}</b> · ` + (t.running ? "running…"
     : t.exit_code === 0 ? `<span class="on">finished</span>` : `<span class="bad">ended with an error (${esc(t.exit_code)})</span>`) : "";
   const out = $("task-out");
@@ -950,13 +1287,17 @@ async function refreshControls() {
   b.hidden = lw.running;
   b.textContent = lw.paired ? "Start worker on this PC" : "Pair and start worker on this PC";
   $("voices-note").innerHTML = `Profile <b>${esc(c.profile)}</b>. ` + (c.bundled
-    ? `This is a bundled profile – program updates replace it. "Replace…" first makes your own copy of it, switches to it and puts your clip there.`
-    : `Use 5–30 s of clean speech of one voice, no music. The old clip is kept as <code>.bak.wav</code>.`)
+    ? `This is a bundled profile – program updates replace it. "Add…" / "Replace…" first makes your own copy of it, switches to it and puts your clip there.`
+    : `Use 5–30 s of clean speech of one voice (10–25 s works best), no music. The old clip is kept as <code>.bak.wav</code>.`)
+    + ` <b>Only use a voice you have the right or permission to use.</b>`
     + (c.voices_error ? `<div class="err">${esc(c.voices_error)}</div>` : "");
   const playing = [...document.querySelectorAll("#voices audio")].some(a => !a.paused);
   if (playing) return; // do not cut off a clip that is being listened to
   const engines = [...new Set(c.voices.map(v => v.engine))].sort(), sel = $("voices-engine");
-  const want = sel.value || (() => { try { return localStorage.getItem("vc-voices-engine") || "all"; } catch (e) { return "all"; } })();
+  // an engine without clips of its own (qwen) uses the Chatterbox ones; ElevenLabs without samples: show all
+  const follow = $("f-engine").value || c.default_engine;
+  const own = engines.includes(follow) ? follow : follow !== "elevenlabs" && engines.includes("chatterbox") ? "chatterbox" : "all";
+  const want = voicesEngine && (voicesEngine === "all" || engines.includes(voicesEngine)) ? voicesEngine : own;
   sel.innerHTML = ["all", ...engines].map(e => `<option value="${esc(e)}" ${e === want ? "selected" : ""}>${e === "all" ? "all engines" : esc(e)}</option>`).join("");
   const shown = c.voices.filter(v => sel.value === "all" || v.engine === sel.value);
   // rebuild only when something changed – a rebuilt <audio> player flickers
@@ -967,10 +1308,10 @@ async function refreshControls() {
     // &t= changes when the clip file changes, so the browser does not play a cached old clip
     const q = `character=${encodeURIComponent(v.character)}&engine=${encodeURIComponent(v.engine)}&t=${v.mtime || 0}`;
     return `<tr><td>${esc(v.character)}</td><td>${esc(v.folder)}</td><td>${esc(v.engine)}</td>` +
-      `<td>${v.exists ? `<audio controls preload="none" src="/api/voice?${q}" style="height:28px;vertical-align:middle"></audio> <span class="sub">${esc(v.seconds ?? "?")} s</span>`
-                      : `<span class="bad">missing</span> <span class="sub">${esc(v.file)}</span>`}</td>` +
+      `<td>${v.exists ? `<audio controls preload="metadata" src="/api/voice?${q}" style="height:28px;vertical-align:middle"></audio> <span class="sub">${esc(v.seconds ?? "?")} s</span>`
+                      : `<span class="retry">no voice yet</span>${v.story_only ? ` <span class="sub">(only for the audiobook)</span>` : ""} <span class="sub">${esc(v.file)}</span>`}</td>` +
       `<td><button class="ghost" data-c="${esc(v.character)}" data-e="${esc(v.engine)}" data-p="${esc(c.profile)}" ` +
-      `data-b="${c.bundled ? 1 : 0}" onclick="replaceVoice(this)">Replace…</button></td></tr>`;
+      `data-b="${c.bundled ? 1 : 0}" data-x="${v.exists ? 1 : 0}" onclick="replaceVoice(this)">${v.exists ? "Replace…" : "Add…"}</button></td></tr>`;
   }).join("") || `<tr><td colspan="5" class="off">No characters in this profile yet – run "Check (dry run)" once.</td></tr>`;
 }
 async function post(url, body) {
@@ -981,9 +1322,11 @@ async function post(url, body) {
 }
 async function showExportInfo() {
   const el = $("lines-info"), folder = $("f-lines").value.trim();
-  if (!folder) { el.innerHTML = ""; return; }
+  exportOk = "";
+  if (!folder) { el.innerHTML = ""; showPlan(); return; }
   try {
     const i = await post("/api/export-info", {lines: folder});
+    exportOk = folder; showPlan();
     const list = o => Object.entries(o).map(([k, n]) => `  ${k}: ${n}`).join("\n");
     if (!i.has_events) {
       el.innerHTML = `<span class="on">✓</span> ${i.texts} texts · <span class="bad">no dialogue_events.jsonl – ` +
@@ -997,7 +1340,7 @@ async function showExportInfo() {
       `${Object.keys(i.expressions).length} emotions <span title="${esc(details)}" style="cursor:help; ` +
       `display:inline-flex; width:16px; height:16px; border:1px solid var(--muted); border-radius:50%; ` +
       `align-items:center; justify-content:center; font-size:10px; font-weight:600">i</span>`;
-  } catch (e) { el.innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+  } catch (e) { el.innerHTML = `<span class="bad">${esc(e.message)}</span>`; showPlan(); }
 }
 async function pickInto(id, kind, title) {
   try {
@@ -1037,6 +1380,14 @@ async function runTask(action) {
                 source: $("f-source").value.trim(),
                 only: $("f-only").value.trim(), limit: Number($("f-limit").value) || 0, all: $("f-all").checked};
   if (action === "render" && form.all && !confirm("Render again also the lines that already have a voice file?")) return;
+  const ev = engineVoices[form.engine];
+  if (action === "render" && ev && ev.total && !ev.ready) {  // nothing could be rendered: say what to do instead
+    $("task-err").textContent = `No character has a voice for ${form.engine} yet. ` + (form.engine === "elevenlabs"
+      ? "Create one per character first (docs/ELEVENLABS.md)." : "Add one clip per character in the Voices tab, then start again.");
+    return;
+  }
+  if (action === "render" && ev && ev.missing.length && !confirm(`${ev.ready} / ${ev.total} characters have a voice for ` +
+      `${form.engine}. No voice yet: ${ev.missing.join(", ")} – their lines are skipped. Start anyway?`)) return;
   if (action === "render" && form.engine === "elevenlabs") {  // a cloud engine: the game's text leaves this network
     if (!confirm("CLOUD / API MODE – please read:\n\n1. The game's text (the lines being rendered) is sent outside your " +
                  "network to ElevenLabs (api.elevenlabs.io), and it uses characters of your paid plan (experimental).\n\n" +
@@ -1046,9 +1397,15 @@ async function runTask(action) {
                  "and accept it – continue?")) return;
     form.cloud_ok = true;
   }
-  if (action === "retry-failed" && !confirm(`Render all ${failedTotal} failed line(s) again (new takes)? This includes ` +
+  if (action === "retry-failed" && !confirm(`Render all failed lines (${failedTotal}) again (new takes)? This includes ` +
       `lines hidden in Problems with "Clear list". For only the ones shown there use "Retry these" in Problems.`)) return;
-  try { await post("/api/task", {form}); } catch (e) { $("task-err").textContent = e.message; }
+  try {
+    await post("/api/task", {form});
+    if (action === "render") {
+      const frame = $("start-frame");
+      frame.classList.add("fired"); setTimeout(() => frame.classList.remove("fired"), 900);
+    }
+  } catch (e) { $("task-err").textContent = e.message; }
   refreshControls();
 }
 async function startLocalWorker() {
@@ -1063,13 +1420,13 @@ async function replaceVoice(btn) {
     if (!r.path) return;
     if (btn.dataset.b === "1") {  // bundled profile: updates replace it, so the change goes into an own copy
       const name = prompt(`"${btn.dataset.p}" is a bundled profile – program updates replace it, so your voice would ` +
-        `be lost. Voice Crucible makes your own copy of it (with all its voices and settings), switches to it and ` +
+        `be lost. Voice Crucible makes your own copy of it (with all its settings and voices), switches to it and ` +
         `puts your clip there.
 
 Name of your copy (letters, digits, - and _):`, "mine");
       if (!name) return;
       await post("/api/profile-new", {name: name.trim(), source: btn.dataset.p});
-    } else if (!confirm(`Use ${r.path} as the ${engine} voice of ${character}? The old clip is kept as .bak.wav.`)) return;
+    } else if (!confirm(`Use ${r.path} as the ${engine} voice of ${character}? ${btn.dataset.x === "1" ? "The old clip is kept as .bak.wav." : ""}`)) return;
     await post("/api/voice-replace", {character, engine, file: r.path});
   } catch (e) { alert(e.message); }
   refreshControls();
@@ -1111,21 +1468,30 @@ async function makeDiagnose() {
   } catch (e) { alert(e.message); }
   b.disabled = false; b.textContent = "Diagnose (for a bug report)…";
 }
+function showSetupWait() {  // replaces the whole page: the coordinator behind it is closed until setup is done
+  const logo = document.querySelector("h1.brand img").src, t0 = Date.now();
+  document.body.innerHTML = `<div class="setup-wait"><div class="card" role="status"><img src="${logo}" alt="">` +
+    `<h1>Setup is running</h1><p>You can follow it in its own window. Please leave that window open.</p>` +
+    `<div class="slide"><i></i></div><div class="time" aria-hidden="true">Running for <b id="wait">0:00</b></div>` +
+    `<p>The coordinator is closed meanwhile. It starts again by itself when setup is done, and this page comes back.</p>` +
+    `<p class="hint">The first setup can take a while: it downloads large files.<br>` +
+    `If setup stops with an error, fix it, then start <code>coordinator.cmd</code>.</p></div></div>`;
+  scrollTo(0, 0);
+  setInterval(() => {
+    const t = Math.round((Date.now() - t0) / 1000), two = n => String(n).padStart(2, "0");
+    const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60;
+    document.getElementById("wait").textContent = (h ? `${h}:${two(m)}` : m) + ":" + two(t % 60);
+  }, 1000);
+}
 async function runSetup() {
   if (!confirm("Run setup? The coordinator and this computer's worker close, setup opens in its own window. " +
                "The coordinator starts again by itself when setup is done.")) return;
   try {
     await post("/api/run-setup");
-    document.body.innerHTML = `<h1>Voice Crucible</h1><div class="panel"><b>Setup is running in its own window.</b> ` +
-      `The coordinator is closed meanwhile. When setup is done it starts the coordinator again and this page ` +
-      `reloads by itself.<div class="sub" id="wait" style="margin-top:8px">waiting for setup…</div>` +
-      `<div class="sub">If setup stopped with an error, fix it, then start <code>coordinator.cmd</code> yourself.</div></div>`;
-    const t0 = Date.now();
+    showSetupWait();
     await new Promise(r => setTimeout(r, 8000));  // the coordinator needs a moment to close
     setInterval(async () => {
       try { const r = await fetch("/api/status"); if (r.ok) location.reload(); } catch (e) { /* still closed */ }
-      const el = document.getElementById("wait");
-      if (el) el.textContent = `waiting for setup… ${Math.round((Date.now() - t0) / 1000)} s`;
     }, 3000);
   } catch (e) { alert(e.message); }
 }
@@ -1182,6 +1548,73 @@ function renderPhoneView(st) {  // the read-only status link for a phone (System
       "Open it on a phone in the same network (bookmark it). It shows progress and whether something needs attention – no texts, no controls. Anyone with this link can watch the progress."
     : "Phone status view: off. To watch the progress from a phone on your network, set <code>status_view = true</code> in <code>[coordinator]</code> of voicecrucible.toml and restart the coordinator.";
 }
+// ---- sounds: made here by the browser (Web Audio), no sound files; off until switched on ----
+let soundCtx = null, soundSeen = null;
+function soundPrefs() { try { return {on: false, vol: 50, ...JSON.parse(localStorage.getItem("vc-sound") || "{}")}; } catch (e) { return {on: false, vol: 50}; } }
+function soundShow() { const p = soundPrefs(); $("sound-on").checked = p.on; $("sound-vol").value = p.vol; $("sound-btn").classList.toggle("on", p.on); }
+function soundSet(sample) {
+  const before = soundPrefs().on, p = {on: $("sound-on").checked, vol: Number($("sound-vol").value)};
+  try { localStorage.setItem("vc-sound", JSON.stringify(p)); } catch (e) { /* private window */ }
+  $("sound-btn").classList.toggle("on", p.on);
+  if (sample === true || (p.on && !before)) playSound("done");
+}
+function soundMenu(show = $("sound-menu").hidden) { $("sound-menu").hidden = !show; $("sound-btn").setAttribute("aria-expanded", show); }
+document.addEventListener("click", e => { if (!e.target.closest(".soundbox")) soundMenu(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") soundMenu(false); });
+document.addEventListener("pointerdown", () => { if (soundPrefs().on) wakeSound(); });  // allowed only after a click
+async function wakeSound() { soundCtx ||= new AudioContext(); if (soundCtx.state !== "running") await soundCtx.resume(); return soundCtx; }
+async function playSound(kind) { const ctx = await wakeSound(); makeSound(ctx, kind, soundPrefs().vol / 100); }
+
+function makeSound(ctx, kind, volume) {
+  const t0 = ctx.currentTime + 0.05, out = ctx.createGain(), echo = ctx.createDelay(1), back = ctx.createGain(), limit = ctx.createDynamicsCompressor();
+  out.gain.value = volume * 0.8; echo.delayTime.value = 0.19; back.gain.value = 0.3;
+  out.connect(limit); out.connect(echo); echo.connect(back); back.connect(echo); back.connect(limit); limit.connect(ctx.destination);
+  const envelope = (at, peak, attack, length) => {
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(peak, at + attack); g.gain.exponentialRampToValueAtTime(0.0001, at + length); g.connect(out); return g;
+  };
+  const tone = (at, from, to, peak, length, type = "sine", attack = 0.006) => {
+    const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(from, at);
+    if (to !== from) o.frequency.exponentialRampToValueAtTime(to, at + length * 0.6);
+    o.connect(envelope(at, peak, attack, length)); o.start(at); o.stop(at + length);
+  };
+  const noise = (at, type, from, to, peak, attack, length) => {
+    const b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * length), ctx.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(); n.buffer = b; f.type = type; f.Q.value = 0.8;
+    f.frequency.setValueAtTime(from, at); f.frequency.exponentialRampToValueAtTime(to, at + length);
+    n.connect(f); f.connect(envelope(at, peak, attack, length)); n.start(at);
+  };
+  const bell = (at, hz, peak) => [[1, 1, 1.8], [2.01, 0.45, 1.2], [2.76, 0.3, 0.8], [5.4, 0.12, 0.4]]
+    .forEach(([ratio, part, length]) => tone(at, hz * ratio, hz * ratio, peak * part, length));
+  if (kind === "trouble") {  // two puffs of escaping steam over a low, falling hum
+    noise(t0, "bandpass", 3200, 1400, 0.45, 0.04, 0.45); noise(t0 + 0.5, "bandpass", 2600, 900, 0.5, 0.04, 0.8);
+    tone(t0, 147, 110, 0.35, 0.5, "triangle", 0.03); tone(t0 + 0.5, 110, 73, 0.4, 0.9, "triangle", 0.03);
+    return;
+  }
+  tone(t0, 120, 38, 0.9, 0.9); noise(t0, "lowpass", 1100, 70, 0.8, 0.004, 0.7);  // the cannon
+  const notes = kind === "review" ? [659.3, 587.3, 740] : [659.3, 830.6, 987.8, 1318.5];  // a question – or a bright chord
+  notes.forEach((hz, i) => bell(t0 + 0.35 + i * (kind === "review" ? 0.22 : 0.13), hz, 0.22));
+}
+
+function soundFor(before, now) {  // which sound a change between two answers of the coordinator calls for ("" = none)
+  if (!before) return "";
+  if (before.remaining && !now.remaining && now.total >= before.total)  // fewer lines in all = cancelled or reset: silent
+    return now.failed ? "review" : "done";
+  return now.remaining && !now.paused && before.workers && !now.workers ? "trouble" : "";
+}
+function watchForSounds(st) {
+  const c = st.counts, remaining = c.pending + c.leased;
+  const now = {remaining, total: remaining + c.done + c.failed, failed: c.failed, paused: st.paused, workers: st.workers.filter(w => w.online).length};
+  const kind = soundFor(soundSeen, now); soundSeen = now;
+  if (!kind || !soundPrefs().on || !soundCtx || soundCtx.state !== "running") return;
+  const until = Date.now() + 120000;
+  (function whenQuiet() {  // never over a voice that is being listened to
+    if ([...document.querySelectorAll("audio")].some(a => !a.paused)) { if (Date.now() < until) setTimeout(whenQuiet, 500); } else playSound(kind);
+  })();
+}
+soundShow();
+
 function renderTop(st) {  // the essentials, always visible: progress, time left, workers, problems, credits
   const c = st.counts, total = c.pending + c.leased + c.done + c.failed;
   const pct = total ? Math.round(100 * (c.done + c.failed) / total) : 0;
@@ -1207,7 +1640,7 @@ function renderTop(st) {  // the essentials, always visible: progress, time left
 
 // ---- workflow tab: jump to the place of a step, and show where each step is now ------------------------
 function jump(tab, selector, focusId = null, fallbackUrl = null) {
-  const el = [...document.querySelectorAll(selector)].map(e => e.closest(".panel") || e).find(e => !e.hidden && e.offsetParent !== null
+  const el = [...document.querySelectorAll(selector)].filter(e => !e.hidden || e.matches(".panel")).map(e => e.closest(".panel") || e).find(e => !e.hidden && e.offsetParent !== null
     || e.closest("section.tab")?.dataset.tab === tab && !e.hidden);
   if (!el && fallbackUrl) { window.open(fallbackUrl, "_blank", "noopener"); return; }
   showTab(tab);
@@ -1224,35 +1657,250 @@ function setStep(id, text, kind = "") {  // kind: done | attn | bad | ""
   step.classList.remove("done", "attn", "bad", "active");
   if (kind) step.classList.add(kind);
 }
+function plural(n, word) { return `${n.toLocaleString()} ${word}${n === 1 ? "" : "s"}`; }
+// ---- pixel art: every letter of a grid is one pixel; own drawings, no image files ----
+const PIXELS = {H: "#4c1d95", h: "#7e22ce", g: "#e9d5ff", G: "#5eead4", W: "#f5e8ff", P: "#c084fc", p: "#9333ea", S: "#f3dcea", s: "#cfa9cf",
+  E: "#1a1022", R: "#f0abfc", C: "#3b1a78", c: "#6d35c9", L: "#3b0764", l: "#a78bfa", K: "#2a1440", M: "#e9d5ff",
+  Z: "#5eead4", T: "#1f5f66", t: "#2f8f8f", N: "#3b2f4a", o: "#2f8f8f", U: "#7e22ce", m: "#9c94c4", n: "#2b2338"};  // the page's own purple and teal
+function pixelSvg(rows, cls = "") {
+  let out = ""; const w = Math.max(...rows.map(x => x.length));
+  rows.forEach((row, y) => { for (const m of row.matchAll(/([^.])\1*/g)) out += `<rect x="${m.index}" y="${y}" width="${m[0].length}" height="1" fill="${PIXELS[m[1]]}"/>`; });
+  return `<svg class="px ${cls}" viewBox="0 0 ${w} ${rows.length}" width="100%" height="100%">${out}</svg>`;
+}
+const CREW = [  // heroes at work: a dwarf smith, a mage, a knight (two poses each, and asleep)
+  {up: ["...........MMM", "...hhhh....MMM", "..mmmmmm....l.", "..SSSSSS....l.", "..SESSES....l.", "..PSSSSP...SS.", "..PPRRPP..oo..", ".oPPPPPPooo...", "oooPPPPUU.....", "SS.UPPUUU.....", "...UU.UU......", "...KK.KK......"], down: ["..............", "...hhhh.......", "..mmmmmm......", "..SSSSSS......", "..SESSES......", "..PSSSSP....g.", "..PPRRPP...g..", ".oPPPPPPooSlMM", "oooPPPPUU...MM", "SS.UPPUUU...MM", "...UU.UU......", "...KK.KK......"], sleep: ["..........ZZZ.", "...........Z..", "...hhhh...ZZZ.", "..mmmmmm......", "..SSSSSS......", "..SssSss......", "..PSSSSP......", "..PPRRPP......", ".oPPPPPPo.....", ".oUPPPPUo.....", ".SSUPPUSS.....", ".KKKUUKKK....."]},
+  {up: ["....h.........", "....hh......G.", "...hhhh.....G.", "..hhhhhh....l.", ".HHHHHHHH...l.", "..SESSES....l.", "..SSSSSS...SS.", "..WWRRWW..ccl.", ".ccWWWWcccc.l.", "SScWWWcc....l.", "..cccccc....l.", "..cccccc......"], down: ["....h.....G.G.", "....hh.....GWG", "...hhhh...G.G.", "..hhhhhh....l.", ".HHHHHHHH...l.", "..SESSES....l.", "..SSSSSS...SS.", "..WWRRWW..ccl.", ".ccWWWWcccc.l.", "SScWWWcc....l.", "..cccccc....l.", "..cccccc......"], sleep: ["..........ZZZ.", "....h......Z..", "....hh....ZZZ.", "...hhhh.......", "..hhhhhh......", ".HHHHHHHH.....", "..SssSss......", "..SSSSSS......", "..WWRRWW......", ".ccWWWWcc.....", ".SScWWcSS.....", ".cccccccc....."]},
+  {up: ["............M.", "....RR......M.", "...mmmm.....M.", "..mmmmmm....M.", "..mEEEEm...lll", "..mmEEmm....S.", "..mmmmmm...om.", "..ommmmo..mm..", ".mmUUUUmmmm...", "mm.UUUU.......", "...mm.mm......", "...KK.KK......"], down: ["..............", "....RR........", "...mmmm.......", "..mmmmmm......", "..mEEEEm......", "..mmEEmm..l...", "..mmmmmm..l...", "..ommmmommSMMM", ".mmUUUUm..l...", "mm.UUUU...l...", "...mm.mm......", "...KK.KK......"], sleep: ["..........ZZZ.", "...........Z..", "....RR....ZZZ.", "...mmmm.......", "..mmmmmm......", "..mEEEEm......", "..mmEEmm......", "..mmmmmm......", "..ommmmo......", ".mmUUUUmm.....", ".mmUUUUmm.....", ".KKKUUKKK....."]},
+];
+let crewSig = "";
+function showCrew(workers) {  // one per worker online: hammering while it renders, asleep while it waits
+  const box = document.getElementById("wf-workers").closest(".step"), sig = workers.map(w => w.busy_lines ? "w" : "s").join("");
+  if (sig === crewSig) return;
+  crewSig = sig;
+  let el = box.querySelector(".crew");
+  if (!el) { box.insertAdjacentHTML("beforeend", '<span class="crew" aria-hidden="true"></span>'); el = box.querySelector(".crew"); }
+  el.innerHTML = [...sig].slice(0, 3).map((x, i) => {
+    const draw = pose => pixelSvg(CREW[i][pose]);
+    return x === "w" ? `<span class="g work">${draw("up")}${draw("down")}</span>` : `<span class="g">${draw("sleep")}</span>`;
+  }).join("") + (sig.length > 3 ? `<span>+${sig.length - 3}</span>` : "");
+  const heroes = [...sig].slice(0, 8), scene = document.getElementById("giantess");
+  scene.classList.toggle("three", heroes.length > 2);
+  scene.querySelector(".cheer").innerHTML = heroes.map((x, i) =>  // three answers in the chat, shared between the heroes that are there
+    `<span>${pixelSvg(CREW[i % 3].up)}${[0, 1, 2].filter(k => k % Math.min(heroes.length, 3) === i).map(k => ANSWERS[k]).join("")}</span>`).join("");
+  for (const a of scene.getAnimations({subtree: true})) if ((a.animationName || "").startsWith("say-")) a.currentTime = 0;  // all start the chat together
+  box.style.setProperty("--crew", Math.min(sig.length, 4));
+}
+const GIANTESS = [  // the left half, mirrored: hat with goggles, hair, face, coat, boots
+  "...........H", "..........HH", "..........Hh", ".........HHh", ".........Hhh", "........HHhh", "........gGGg", "........gGWg",
+  ".......lllll", "...HHHHHhhhh", "..HHhhhhhhhh", "....pPPPPPPP", "....pPPPPPPP", "....pPPPSPPS", "....pPSEEESS", "....pPSEGWSS",
+  "....pPSSGWSS", "....pPRRSSSR", "....pPPsSSSS", "...ppPPPpsss", "...pPPccccHs", "...pPcccccHG", "....pccccccH", "....pCcccccH",
+  "......CccccH", "......CccccH", ".......CcccH", ".......lLLLg", ".......lLLLg", "......Cccccc", ".....Ccccccc", ".....Ccccccc",
+  "....Cccccccc", "....Cccccccc", "...CCCCCCCCC", ".......CCCC.", ".......CCCC.", ".......CCCC.", ".......LLLL.", ".......LLLL.",
+  ".......LLLL.", "......KLLLL.", "......KKKKK."];
+const HAND = {x: 4.5, y: 10.5};  // where the shot is caught, in pixels of the 44 x 49 grid
+function pixelBubble(left, width, height, tail) {  // a box with stepped corners and a tail ([x, y, length] pixel rows)
+  const box = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`, edge = PIXELS.P, paper = PIXELS.W;
+  return box(left + 2, 0, width - 4, height, edge) + box(left + 1, 1, width - 2, height - 2, edge) + box(left, 2, width, height - 4, edge) +
+    tail.map(([x, y, n]) => box(x, y, n, 1, edge)).join("") + box(left + 2, 1, width - 4, height - 2, paper) + box(left + 1, 2, width - 2, height - 4, paper) +
+    tail.filter(t => t[2] > 2).map(([x, y, n]) => box(x + 1, y, n - 1, 1, paper)).join("");
+}
+const SPEECH = `<svg class="bubble" viewBox="0 0 42 26" shape-rendering="crispEdges">` +
+  pixelBubble(6, 36, 20, [[4, 14, 3], [3, 15, 4], [2, 16, 5], [1, 17, 5], [0, 18, 3], [0, 19, 2]]) +
+  [[4, 7], [7, 5], [10, 6], [13, 4]].map(([y, n]) => `<rect x="10" y="${y + 1}" width="${n}" height="1" fill="${PIXELS.H}"/>`).join("") +
+  [[19, 9, 4, 1], [21, 8, 1, 3], [22, 9, 1, 1], [20, 7, 1, 1], [20, 11, 1, 1]].map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${PIXELS.p}"/>`).join("") +
+  [4, 8, 12, 8, 14, 8, 4].map((h, i) => `<rect class="w" x="${26 + i * 2}" y="${10 - h / 2}" width="1" height="${h}" fill="${i % 3 ? PIXELS.h : PIXELS.p}"/>`).join("") + `</svg>`;
+const ANSWERS = [  // what the heroes say: a short sentence, a heart, laughter
+  [[3, 3, 3, 1, "H"], [7, 3, 2, 1, "H"], [10, 3, 4, 1, "H"], [3, 5, 5, 1, "p"], [9, 5, 3, 1, "p"]],
+  [[6, 1, 2, 1, "p"], [9, 1, 2, 1, "p"], [5, 2, 7, 2, "p"], [6, 4, 5, 1, "p"], [7, 5, 3, 1, "p"], [8, 6, 1, 1, "p"]],
+  [[3, 2, 1, 4, "h"], [5, 3, 1, 2, "p"], [7, 2, 1, 4, "h"], [9, 3, 1, 2, "p"], [11, 2, 1, 4, "h"], [13, 3, 1, 2, "p"]],
+].map((art, k) => `<svg class="say s${k + 1}" viewBox="0 0 17 11" shape-rendering="crispEdges">${pixelBubble(0, 17, 8, [[5, 8, 3], [5, 9, 2], [5, 10, 1]])}` +
+  art.map(([x, y, w, h, c]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${PIXELS[c]}"/>`).join("") + `</svg>`);
+const SIDE = [  // seen from the side, looking right; legs and arm are drawn per step
+  "..........HH............", ".........HHH............", ".........HHhh...........", "..........Hhhh..........", "..........Hhhhh.........", ".........Hhhhhhh........",
+  ".........Hhhhggg........", ".........HhhhgGWg.......", "........llllllllll......", "...HHHHHhhhhhhhhhhhh....", "..HHhhhhhhhhhhhhhhhhhh..", ".....pPPPPPPPPPPP.......",
+  "....pPPPPPPPPPPP........", "....pPPPPPPPSSSS........", "....pPPPPPPSSEES........", "....pPPPPPPSSWGS........", "....pPPPPPPSSWGSS.......", "....pPPPPPPRRSSS........",
+  "....pPPPPPPSSSSR........", "...ppPPPPPPpSSS.........", "...pPPPPPPpcsss.........", "...pPPPPPpcccHHG........", "...pPPPPpCcccccg........", "....pPPp.Ccccccc........",
+  "....pp...Ccccccc........", ".........Ccccccc........", ".........Cccccc.........", ".........lLLLLg.........", ".........lLLLLg.........", "........Cccccccc........",
+  "........Cccccccc........", ".......Cccccccccc.......", ".......Cccccccccc.......", "......Cccccccccccc......", "......CCCCCCCCCCCC......"];
+function drawWalker() {
+  const X = 10, TOP = 4;
+  const frame = (pose) => {
+    const g = Array.from({length: 49}, () => Array(44).fill("."));
+    const dot = (x, y, c, n = 1) => { for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (g[y + j]?.[x + i]) g[y + j][x + i] = c; };
+    const line = (x0, y0, x1, y1, c, n = 3) => { const k = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let i = 0; i <= k; i++) dot(X + Math.round(x0 + (x1 - x0) * i / k), TOP + Math.round(y0 + (y1 - y0) * i / k), c, n); };
+    const leg = (hip, foot, lift, dark) => { const knee = Math.round((hip + foot) / 2) + (lift ? 1 : 0);  // boot with a toe, pointing where she walks
+      line(hip, 34, knee, 37 - lift, dark ? "H" : "C"); line(knee, 37 - lift, foot, 40 - lift, "L"); for (let i = 0; i < 5; i++) dot(X + foot + i, TOP + 42 - lift, "K"); };
+    if (pose === 1) { leg(10, 6, 0, true); leg(12, 16, 0); } else if (pose === 3) { leg(12, 16, 0, true); leg(10, 6, 0); }
+    else if (pose === 2) { leg(10, 8, 3, true); leg(11, 11, 0); } else { leg(9, 8, 0, true); leg(12, 13, 0); }
+    SIDE.forEach((row, y) => [...row].forEach((c, x) => { if (c !== ".") g[y + TOP][x + X] = c; }));
+    if (pose === 1) { line(11, 22, 7, 28, "h"); dot(X + 6, TOP + 30, "S", 3); } else if (pose === 3) { line(12, 22, 16, 28, "h"); dot(X + 17, TOP + 29, "S", 3); }
+    else if (pose === 2) { line(11, 22, 12, 28, "h"); dot(X + 12, TOP + 30, "S", 3); }
+    else { line(11, 22, 7, 26, "h"); line(7, 26, 12, 28, "h"); dot(X + 12, TOP + 28, "S", 2);  // hand on her hip, a frown, the toe goes up and down
+      dot(X + 12, TOP + 13, "E"); dot(X + 13, TOP + 13, "E"); dot(X + 13, TOP + 14, "S");
+      if (pose === "tap") { for (let i = 2; i < 5; i++) { dot(X + 13 + i, TOP + 42, "."); dot(X + 13 + i, TOP + 41 - (i > 3 ? 1 : 0), "K"); } } }
+    return pixelSvg(g.map(row => row.join("")));
+  };
+  return `<div class="walker"><div class="turn"><div class="steps">${frame(1)}${frame(2)}${frame(3)}</div><div class="tap">${frame("stand")}${frame("tap")}</div></div>` +
+    `<svg class="wait" viewBox="0 0 17 11" shape-rendering="crispEdges">${pixelBubble(0, 17, 8, [[5, 8, 3], [5, 9, 2], [5, 10, 1]])}` +
+    [4, 8, 12].map(x => `<rect class="dot" x="${x - 1}" y="3" width="2" height="2" fill="${PIXELS.h}"/>`).join("") + `</svg></div>`;
+}
+const LAND = {
+  cottage: ["...hh...l....", "..hhhh..l....", ".hHhhHhhhh...", "hhhhhhhhhhh..", ".WWWWWWWWW...", ".WGWWLLWGW...", ".WGWWLLWGW...", ".WWWWLLWWW..."],
+  house: ["....PP....", "...PPPP...", "..PpPPpP..", ".PPPPPPPP.", "PPPPPPPPPP", ".sSSSSSSs.", ".sGSSSSGs.", ".sSSSSSSs.", ".LLLLLLLL.", ".sSGSLLSs.", ".sSGSLLSs.", ".sSSSLLSs."],
+  tower: ["...R...", "...l...", "..hhh..", ".hhhhh.", "hhhhhhh", ".mmmmm.", ".mmGmm.", ".mmmmm.", ".mNmmm.", ".mmmNm.", ".mmGmm.", ".mmmmm.", ".mNmmm.", ".mLLmm.", ".mLLmm."],
+  castle: ["..R.............R..", "..l.............l..", "..h.............h..", ".hhh...m.m.m...hhh.", "hhhhh..mmmmm..hhhhh", ".mmm...mmGmm...mmm.", ".mGmm.mmmmmmm.mmGm.",
+           ".mmmmmmmmmmmmmmmmm.", ".mmNmmmmLLLmmmmNmm.", ".mGmmNmLLLLLmmmmGm.", ".mmmmmmLlLlLmNmmmm.", ".mmNmmmLLLLLmmmmmm."],
+  mill: ["W.....W..", ".W...W...", "..W.W....", "..hWh....", "..W.Wh...", ".WSSSW...", "W.SSS.W..", "..SGS....", "..SSSS...", ".SSSSS...", ".SSLLS...", ".SSLLS..."],
+  pine: ["..t..", "..t..", ".ttT.", "..tT.", ".tTT.", ".ttT.", "ttTTT", "..L.."], tree: ["..t..", ".ttT.", ".tTT.", "ttTTT", "..L.."],
+  bush: [".tt.", "ttTT"], lamp: ["G", "l", "l", "l"], fence: ["l..l..l..l", "llllllllll", "l..l..l..l"],
+};
+function drawLand(width, height) {  // a small village at her feet: hills behind, houses and trees, a strip of ground
+  const g = Array.from({length: height}, () => Array(width).fill(".")), base = height - 6;
+  for (let x = 0; x < width; x++) {
+    const hill = Math.round(9 + 5 * Math.sin(x / 21) + 3 * Math.sin(x / 8.5));
+    for (let y = base - hill; y < base; y++) g[y][x] = "n";
+    for (let y = base; y < height; y++) g[y][x] = y === base ? (x % 7 < 5 ? "T" : "t") : (x * 7 + y * 13) % 23 ? "N" : "H";
+  }
+  const things = [], row = ["pine", "cottage", "lamp", "house", "tree", "fence", "bush", "tower", "pine", "tree", "cottage", "bush", "lamp", "castle", "pine", "tree", "mill", "fence", "house", "bush", "tree"];
+  for (let x = 4, i = 0; x < width - 22; i++) {
+    const art = LAND[row[i % row.length]];
+    things.push({x: x * 2, width: art[0].length * 2, art});
+    x += art[0].length + 2 + (i * 5) % 4;
+  }
+  return pixelSvg(g.map(line => line.join(""))) + things.map(t =>
+    `<span class="thing" data-x="${t.x}" data-w="${t.width}" style="left:${t.x}px;width:${t.width}px;height:${t.art.length * 2}px">${pixelSvg(t.art)}</span>`).join("");
+}
+function stompHouses() {  // what stands under her boots falls down; 3 s after she left it grows back
+  const scene = document.getElementById("giantess"), walking = document.getElementById("wf-finale").classList.contains("flowing");
+  if (document.hidden || !scene.clientWidth) return;
+  const her = scene.querySelector(walking ? ".walker" : ".lady").getBoundingClientRect().left - scene.getBoundingClientRect().left;
+  const wider = walking ? 0 : scene.querySelector(".grow").getBoundingClientRect().width / 88 * 16 - 16 + (document.getElementById("wf-finale").classList.contains("sat") ? 8 : 0);  // boots of a grown giantess
+  const from = her + (walking ? 32 : 28) - wider, to = her + 60 + wider, now = Date.now();
+  for (const t of scene.querySelectorAll(".thing")) {
+    const x = Number(t.dataset.x), under = x < to && x + Number(t.dataset.w) > from;
+    if (under) { t.dataset.left = now; t.classList.add("crushed"); t.classList.remove("magic"); }
+    else if (t.classList.contains("crushed") && now - Number(t.dataset.left) > 3000) {
+      t.classList.remove("crushed"); t.classList.add("magic"); setTimeout(() => t.classList.remove("magic"), 1300);
+    }
+  }
+}
+function drawGiantess() {
+  const W = 44, X = 10, mirrored = GIANTESS.map(h => h + [...h].reverse().join(""));
+  const frame = (pose) => {
+    const sits = pose.startsWith("sit"), TOP = sits ? 12 : 4;
+    const g = Array.from({length: 49}, () => Array(W).fill("."));
+    const dot = (x, y, c, n = 1) => { for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (g[y + j]?.[x + i]) g[y + j][x + i] = c; };
+    const line = (x0, y0, x1, y1, c) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let i = 0; i <= n; i++) dot(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), c, 3); };
+    const orb = (x, y) => { for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (Math.abs(i) + Math.abs(j) < 4) dot(x + i, y + j, i + j < -1 ? "W" : "P"); };
+    mirrored.slice(0, sits ? 35 : 43).forEach((row, y) => [...row].forEach((c, x) => { if (c !== ".") g[y + TOP][x + X] = c; }));
+    line(X + 16, TOP + 21, X + 18, TOP + 28, "c"); dot(X + 18, TOP + 30, "S", 3);  // her left arm hangs
+    if (pose === "idle") { line(X + 5, TOP + 21, X + 3, TOP + 28, "c"); dot(X + 3, TOP + 30, "S", 3); }
+    if (pose === "reach" || pose === "caught") { line(X + 5, TOP + 21, X - 4, TOP + 13, "c"); dot(X - 6, TOP + 10, "S", 3); dot(X - 8, TOP + 9, "S"); dot(X - 3, TOP + 9, "S"); }
+    if (pose === "caught") orb(X - 5, TOP + 7);
+    const closedEyes = () => { for (const x of [X + 7, X + 14]) { dot(x, TOP + 14, "S", 3); dot(x + 1, TOP + 14, "E"); dot(x, TOP + 15, "E"); dot(x + 2, TOP + 15, "E"); } };
+    const mouth = () => { for (let x = 10; x < 14; x++) { dot(X + x, TOP + 17, "E"); if (x > 10 && x < 13) dot(X + x, TOP + 18, "R"); } };
+    if (pose === "eat") { mouth(); line(X + 5, TOP + 21, X - 1, TOP + 25, "c"); line(X - 1, TOP + 25, X + 4, TOP + 20, "c"); dot(X + 5, TOP + 18, "S", 3); orb(X + 10, TOP + 17); }
+    if (pose === "chew") { closedEyes(); for (const x of [X + 4, X + 17]) dot(x, TOP + 16, "S", 3); dot(X + 5, TOP + 17, "R", 2); dot(X + 17, TOP + 17, "R", 2);
+      dot(X + 10, TOP + 17, "S", 1); dot(X + 13, TOP + 17, "S", 1); dot(X + 11, TOP + 17, "E"); dot(X + 12, TOP + 17, "E"); line(X + 5, TOP + 21, X + 3, TOP + 28, "c"); dot(X + 3, TOP + 30, "S", 3); }
+    if (pose === "speak" || pose === "pause") { closedEyes(); if (pose === "speak") mouth();
+      line(X + 5, TOP + 21, X - 1, TOP + 24, "c"); line(X - 1, TOP + 24, X - 3, TOP + 19, "c"); dot(X - 3, TOP + 16, "S", 3);
+      for (const [x, y] of [[11, 20], [12, 20], [10, 21], [11, 21], [12, 21], [13, 21], [11, 22], [12, 22]]) dot(X + x, TOP + y, "G"); }  // the voice glows in her throat
+    if (sits) {  // legs stretched out to the front, so the soles of her boots show
+      for (const x of [X + 2, X + 15]) ["..LLL..", ".LhhhL.", ".LhhhL.", ".LhhhL.", ".LhhhL.", ".LLLLL.", ".LHHHL.", ".LLLLL."].forEach((row, y) => [...row].forEach((c, i) => { if (c !== ".") dot(x + i, 39 + y, c); }));
+      const listens = !["sit-speak", "sit-pause"].includes(pose), turn = pose === "sit-left" ? -1 : pose === "sit-right" ? 1 : 0;
+      if (listens) { line(X + 5, TOP + 21, X + 3, TOP + 28, "c"); dot(X + 3, TOP + 30, "S", 3); }
+      else { line(X + 5, TOP + 21, X - 1, TOP + 24, "c"); line(X - 1, TOP + 24, X - 3, TOP + 19, "c"); dot(X - 3, TOP + 16, "S", 3); }
+      if (!listens) closedEyes();
+      if (turn) for (let y = TOP + 14; y < TOP + 18; y++) {  // the face moves one pixel, the eyes look to that side
+        const face = g[y].slice(X + 6, X + 18);
+        for (let x = 0; x < 12; x++) g[y][X + 6 + x] = face[x - turn] ?? "S";
+        if (y === TOP + 15 || y === TOP + 16) for (const x of [X + 7, X + 14]) [...(turn < 0 ? "GWW" : "WWG")].forEach((c, i) => dot(x + turn + i, y, c));
+      }
+      if (pose === "sit-blink") for (const x of [X + 7, X + 14]) { dot(x, TOP + 14, "S", 3); for (let i = 0; i < 3; i++) dot(x + i, TOP + 15, "E"); }
+      if (pose === "sit-speak") mouth();
+    }
+    return g.map(row => row.join(""));
+  };
+  document.getElementById("giantess").innerHTML = `<div class="land">${drawLand(800, 48)}</div><div class="lady"><div class="grow">` +
+    ["idle", "reach", "caught", "eat", "chew"].map(x => pixelSvg(frame(x), x)).join("") +
+    `<div class="talk">${pixelSvg(frame("speak"))}${pixelSvg(frame("pause"))}</div>` +
+    `<div class="sit">${pixelSvg(frame("sit"), "listen")}${["left", "right", "blink"].map(x => pixelSvg(frame("sit-" + x), x)).join("")}<div class="speak">${pixelSvg(frame("sit-speak"))}${pixelSvg(frame("sit-pause"))}</div></div>${SPEECH}</div></div><div class="cheer"></div>${drawWalker()}`;
+}
+function aimCannon() {  // the way from the cannon's muzzle to her hand, for the flight of the shot
+  const shot = document.querySelector("#wf-finale .shot"), cannon = document.querySelector("#wf-finale .cannon"), lady = document.querySelector("#giantess .lady");
+  const to = lady.getBoundingClientRect(), from = cannon.getBoundingClientRect();
+  if (!from.width) return;  // the tab is hidden
+  shot.classList.toggle("far", to.width > 0);
+  const scene = document.getElementById("giantess"), walk = Math.round((scene.clientWidth * .94 - 88) / 62 / .38) + "s";  // steps as long as her stride
+  if (scene.style.getPropertyValue("--walk") !== walk) scene.style.setProperty("--walk", walk);
+  const unit = to.width / 44;
+  shot.style.setProperty("--dx", Math.round(to.left + HAND.x * unit - from.left - from.width * .62 - 7) + "px");
+  shot.style.setProperty("--dy", Math.round(to.top + HAND.y * unit - from.top - from.height * .3 - 7) + "px");
+}
+drawGiantess();
+document.querySelector("#giantess .grow").addEventListener("animationend", e => {
+  if (e.animationName === "g-grow") document.getElementById("wf-finale").classList.add("sat");
+});
+setInterval(stompHouses, 120);
+
+let finaleNote = 0;  // until then the text under the cannon says what to do with the opened folder
+async function finaleClick() {  // ready: show the voices folder in Explorer; not ready: go to the step that is next
+  if (!$("wf-finale").classList.contains("fire")) {
+    (document.querySelector(".flow .step.active") || $("wf-render").closest(".step")).click(); return;
+  }
+  try {
+    await post("/api/reveal", {pack: true});
+    finaleNote = Date.now() + 60000;
+    const limited = Object.keys(lastOutput?.engine_notes || {});
+    $("wf-finale-text").textContent = "Folder opened. Copy “voices” into the game: BepInEx\\plugins\\LethalFantasyTTS\\" +
+      (limited.length ? ` – before you share the pack, read the licence notes for ${limited.join(", ")} (System tab)` : "");
+  } catch (e) { alert(e.message); }
+}
+let lastOutput = null;
 function renderWorkflow(st) {
+  lastOutput = st.output;
   const c = st.counts, total = c.pending + c.leased + c.done + c.failed, remaining = c.pending + c.leased;
   const setupNeeded = !document.getElementById("setup-banner").hidden;
   setStep("wf-setup", setupNeeded ? "setup needed – see the banner" : "installed", setupNeeded ? "bad" : "done");
   const lines = document.getElementById("f-lines")?.value.trim();
   setStep("wf-export", lines ? "export: " + lines : "choose the export folder", lines ? "done" : "attn");
-  const voiceRows = [...document.querySelectorAll("#voices tr")];
-  const missing = voiceRows.filter(r => /missing|no clip|not found/i.test(r.textContent)).length;
-  setStep("wf-voices", !voiceRows.length ? "profile loading…" : missing ? `${missing} voice(s) missing` : `${voiceRows.length} voice(s) ready`,
-          !voiceRows.length ? "" : missing ? "attn" : "done");
+  const engine = $("f-engine").value, ev = engineVoices[engine];
+  document.getElementById("no-voices").hidden = !ev || !ev.total || Object.entries(engineVoices).some(([e, v]) => e !== "test" && v.ready);
+  setStep("wf-voices", !ev ? "profile loading…" : !ev.total ? "no characters in this profile yet"
+          : !ev.ready ? `no voice for ${engine} yet – add one clip per character`
+          : `${ev.ready} / ${plural(ev.total, "character")} ${ev.total === 1 ? "has" : "have"} a voice for ${engine}`,
+          !ev ? "" : !ev.total || ev.missing.length ? "attn" : "done");
   const d = st.director;
-  setStep("wf-direct", d ? (d.active ? `directing: ${d.lines_done} / ${d.lines_total} lines` : `directed ${d.lines_done} / ${d.lines_total}`)
-          : "optional – not running", d && d.active ? "attn" : d ? "done" : "");
+  setStep("wf-direct", d && (d.active || d.lines_total) ? (d.active ? `directing: ${d.lines_done} / ${d.lines_total} lines` : `directed ${d.lines_done} / ${d.lines_total}`)
+          : "recommended, not required – not running",
+          !d ? "" : d.active ? "attn" : d.lines_total && d.lines_done >= d.lines_total ? "done" : "");
   const on = st.workers.filter(w => w.online);
+  workersOnline = on.length; showPlan(); showCrew(on); aimCannon();
   setStep("wf-workers", on.length ? `${on.length} online` + (on.some(w => w.busy_lines) ? ", rendering" : "") : "no worker online",
           on.length ? "done" : remaining ? "bad" : "attn");
   const pct = total ? Math.round(100 * (c.done + c.failed) / total) : 0;
-  setStep("wf-render", !total ? "nothing queued" : remaining ? (st.paused ? `paused at ${pct}%` : `${pct}% – ${st.eta_seconds ? dur(st.eta_seconds) + " left" : "estimating…"}`)
-          : "finished", !total ? "" : remaining ? (st.paused ? "attn" : "attn") : "done");
-  const problems = c.failed || 0;  // this job's problems (a new job starts the workflow from zero)
-  setStep("wf-review", problems ? `${problems} problem(s) to listen to` : total ? "no problems" : "–", problems ? "bad" : total ? "done" : "");
+  const old = !!st.earlier_run;  // finished numbers of another folder or profile say nothing about this one
+  setStep("wf-render", old ? "from an earlier render" : !total ? "nothing queued" : remaining ? (st.paused ? `paused at ${pct}%` : `${pct}% – ${st.eta_seconds ? dur(st.eta_seconds) + " left" : "estimating…"}`)
+          : "finished", !total || old ? "" : remaining ? (st.paused ? "attn" : "attn") : "done");
+  const problems = (total ? c.failed : st.failed_total) || 0;  // this job's problems; without a job: all still open
+  setStep("wf-review", old ? "from an earlier render" : problems ? `${plural(problems, "problem")} to listen to` : !total ? "–" : remaining ? "no problems so far" : "no problems", old ? "" : problems ? "bad" : total && !remaining ? "done" : "");
   const files = (st.output?.folders || []).reduce((n, f) => n + (f.files || 0), 0);
-  setStep("wf-output", files ? `${files.toLocaleString()} file(s) in the pack` : "no files yet", files ? "done" : "");
+  setStep("wf-output", files ? `${plural(files, "file")} in the pack` : "no files yet", files ? "done" : "");
   const ready = files > 0 && !remaining;
   document.getElementById("wf-finale").classList.toggle("fire", ready);
+  if (!ready) document.getElementById("wf-finale").classList.remove("sat");  // the next render gets the whole show again
+  else if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.getElementById("wf-finale").classList.add("sat");
   document.getElementById("wf-finale").classList.toggle("flowing", !ready && remaining > 0);
-  document.getElementById("wf-finale-text").textContent = ready
-    ? `${files.toLocaleString()} voice file(s) – copy the pack's voices folder into the game`
+  document.getElementById("wf-finale").title = ready ? "Opens the folder with your voices" : "Goes to the step that is next";
+  if (Date.now() > finaleNote) document.getElementById("wf-finale-text").textContent = ready
+    ? `${plural(files, "voice file")} – click to open the folder`
     : remaining ? "waiting for the render…" : "no voices yet";
+  // the director step is optional: when it is not used, its pipe lets the flow through
+  const direct = document.getElementById("wf-direct").closest(".step");
+  const pass = !(d && d.active) && document.getElementById("wf-voices").closest(".step").classList.contains("done");
+  direct.classList.toggle("pass", pass);
+  if (pass && !direct.classList.contains("done") && !(d && d.lines_total))
+    document.getElementById("wf-direct").textContent = "bypass open – optional, works without it";
   const steps = [...document.querySelectorAll(".flow .step")];
   const now = steps.find(e => !e.classList.contains("done") && !e.querySelector("#wf-direct"));
   if (now) now.classList.add("active");
@@ -1274,13 +1922,38 @@ function layoutFlow() {  // a snake: rows alternate direction, a pipe goes down 
   const last = steps[steps.length - 1], finale = document.getElementById("wf-finale");
   finale.style.gridRow = Math.ceil(steps.length / cols) + 1;
   finale.style.gridColumn = last.style.gridColumn;
+  const lady = document.getElementById("giantess");
+  lady.style.gridRow = finale.style.gridRow; lady.style.gridColumn = "2 / -1";
+  if (cols === 1) lady.style.gridColumn = "1";  // hidden there
 }
-window.addEventListener("resize", layoutFlow);
+window.addEventListener("resize", () => { layoutFlow(); aimCannon(); });
 layoutFlow();
+
+// ---- first start: nothing works before the licence terms are accepted (the coordinator refuses it too) ----
+async function checkTerms() {
+  let t;
+  try { t = await (await fetch("/api/terms")).json(); } catch (e) { setTimeout(checkTerms, 2000); return; }
+  if (t.accepted) return;
+  $("terms-points").innerHTML = t.points.map(p => `<li style="margin-bottom:6px">${esc(p)}</li>`).join("");
+  $("terms-docs").innerHTML = t.documents.map(d => `<details style="margin:4px 0"><summary style="cursor:pointer">${esc(d.title)}</summary>` +
+    `<pre style="white-space:pre-wrap; max-height:40vh; overflow:auto; background:#0003; padding:10px; border-radius:6px">${esc(d.text)}</pre></details>`).join("");
+  $("terms").hidden = false; document.body.style.overflow = "hidden";
+  $("terms-box").focus();
+}
+async function acceptTerms() {
+  $("terms-err").textContent = "";
+  try { await post("/api/accept-terms", {accepted: $("terms-box").checked}); } catch (e) { $("terms-err").textContent = e.message; return; }
+  $("terms").hidden = true; document.body.style.overflow = "";
+  refresh(); refreshControls();
+}
+checkTerms();
 
 // gauge numbers and steam puffs for the brewery look (added once)
 document.querySelectorAll(".flow .step").forEach(step => {
   const num = step.querySelector(".num");
+  step.insertAdjacentHTML("beforeend", `<span class="st-n" aria-hidden="true">${num.textContent}</span><span class="st-dir" aria-hidden="true">` +
+    `<svg viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">` +
+    `<circle cx="3.5" cy="7" r="2"/><path d="M5.5 7H23M18 2.5 23 7l-5 4.500M11 4.500 13.500 7 11 9.500"/></svg></span>`);
   num.dataset.n = num.textContent.trim();
   num.setAttribute("aria-label", "step " + num.dataset.n);
   if (!step.querySelector(".steam")) step.insertAdjacentHTML("beforeend", '<span class="steam"><i></i><i></i><i></i></span>');

@@ -117,6 +117,10 @@ def test_edited_bundled_profile_is_backed_up_before_update(tmp_path):
     data, _, _ = _signed_zip(release)
     update.install(data, tmp_path)  # unchanged: no backup
     assert not list((tmp_path / "profiles").glob("lethalfantasy.backup-*"))
+    (lf / "voices").mkdir()
+    (lf / "voices" / "Akipo.wav").write_text("my voice")  # stays, and needs no backup
+    update.install(data, tmp_path)
+    assert (lf / "voices" / "Akipo.wav").exists() and not list((tmp_path / "profiles").glob("lethalfantasy.backup-*"))
     (lf / "emotions.json").write_text("my tuning")
     update.install(data, tmp_path)
     backups = list((tmp_path / "profiles").glob("lethalfantasy.backup-*"))
@@ -140,12 +144,12 @@ def test_new_profile_from_template(tmp_path):
     assert (copy / "characters.json").read_text() == (target / "characters.json").read_text()
 
 
-def test_bundled_default_profile_is_complete_and_director_free():
+def test_bundled_default_profile_has_settings_but_no_director():
     from voicecrucible.lethalfantasy import profile as profile_mod
     folder = Path(__file__).parents[1] / "profiles" / "lethalfantasy"
     p = profile_mod.load(folder)
     assert {c.folder for c in p.characters.values()} == {"AKIPO", "RED", "BLUE"}
-    assert all(c.voices["chatterbox"].exists() and not c.bible for c in p.characters.values())
+    assert all(set(c.voices) == {"chatterbox", "breeze"} and not c.bible for c in p.characters.values())
     assert len(p.emotions["chatterbox"]) >= 18 and "qwen_vc" not in str((folder / "characters.json").read_text())
 
 

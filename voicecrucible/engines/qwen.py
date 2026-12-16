@@ -20,6 +20,9 @@ from voicecrucible.core.jobs import Line
 from voicecrucible.engines.base import Audio, Engine, OutOfMemory, seed_for, spoken_text
 
 MODELS = {"design": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "clone": "Qwen/Qwen3-TTS-12Hz-1.7B-Base"}
+# Pinned versions (2026-12-16): transformers 4.57.3, which qwen-tts requires, can be made to run code by a changed
+# config.json in a model repository (CVE-2026-4372) – so a later change there must not reach this computer by itself.
+REVISIONS = {"design": "5ecdb67327fd37bb2e042aab12ff7391903235d3", "clone": "fd4b254389122332181a7c3db7f27e918eec64e3"}
 _GEN_KEYS = ("temperature", "subtalker_temperature")
 
 
@@ -43,6 +46,7 @@ class QwenEngine(Engine):
     def _model(self, mode: str):
         """Load a Qwen model once (bf16 where supported, else fp16/fp32)."""
         if mode not in self._models:
+            from huggingface_hub import snapshot_download
             from qwen_tts import Qwen3TTSModel
             t = self._torch
             if self._device == "cuda":
@@ -50,7 +54,9 @@ class QwenEngine(Engine):
             else:
                 dtype = t.float32
             device_map = "cuda:0" if self._device == "cuda" else self._device
-            self._models[mode] = Qwen3TTSModel.from_pretrained(MODELS[mode], device_map=device_map, dtype=dtype)
+            # a folder, not the name: qwen-tts does not pass a revision on to every file it loads
+            folder = snapshot_download(MODELS[mode], revision=REVISIONS[mode])
+            self._models[mode] = Qwen3TTSModel.from_pretrained(folder, device_map=device_map, dtype=dtype)
         return self._models[mode]
 
     def render(self, lines: list[Line], voices: dict[str, Path]) -> list[Audio]:

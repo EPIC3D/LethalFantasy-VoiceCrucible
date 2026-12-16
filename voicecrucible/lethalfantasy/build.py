@@ -35,6 +35,15 @@ def reference_voice(profile: Profile, character: str, engine: str) -> Path | Non
     return profile.voice(character, engine) or profile.voice(character, "chatterbox")
 
 
+def can_speak(profile: Profile, character: str, engine: str) -> bool:
+    """True when a character's lines can be rendered with this engine. ElevenLabs speaks with the voice in your account:
+    it needs the voice ID, a local clip only serves the voice-match check."""
+    if engine == "elevenlabs":
+        return bool(profile.characters[character].elevenlabs_voice_id)
+    ref = reference_voice(profile, character, engine)
+    return ref is not None and ref.exists()
+
+
 def build(profile: Profile, source: list[SourceLine], engine: str, directions: dict[str, dict],
           add_asset: Callable[[Path], str], only: str = "", characters: list[str] | None = None,
           language: str = "en") -> BuildResult:
@@ -53,16 +62,14 @@ def build(profile: Profile, source: list[SourceLine], engine: str, directions: d
         if not filters.is_voiced(src):
             result.skip("never voiced (player choice / narration)")
             continue
-        if engine == "elevenlabs" and not ch.elevenlabs_voice_id:  # a cloud voice, set up once per character
+        if not can_speak(profile, src.character, engine):
             result.missing_voices.add(src.character)
-            result.skip(f"no ElevenLabs voice for {src.character}")
+            result.skip(f"no {'ElevenLabs' if engine == 'elevenlabs' else 'reference'} voice for {src.character}")
             continue
         ref = reference_voice(profile, src.character, engine)
-        if ref is None or not ref.exists():
-            result.missing_voices.add(src.character)
-            result.skip(f"no reference voice for {src.character}")
-            continue
-        if ref not in asset_ids:
+        if ref is not None and not ref.exists():  # only with ElevenLabs: no clip to compare with
+            ref = None
+        if ref is not None and ref not in asset_ids:
             asset_ids[ref] = add_asset(ref)
         params = {**emotions.params(engine, profile, src.character, src.expression, directions.get(src.key)),
                   **engine_language}
@@ -74,7 +81,7 @@ def build(profile: Profile, source: list[SourceLine], engine: str, directions: d
             line_params = params
             if language == "en" and (say := profile.sounds.find(spoken, src.expression)) and speechless(spoken):
                 line_params = {**params, "last_take_text": say}  # a hum or a laugh: its last take says this
-            voice = asset_ids.get(ref, "")
+            voice = asset_ids[ref] if ref is not None else ""
             if engine == "breeze" and len(words(spoken)) <= emotions.BREEZE_SHORT_WORDS:
                 # short lines (up to 5 words): a short instruction and a short reference – with the long ones Breeze
                 # spoke parts of them after the word (heard: the reference text, made-up words)

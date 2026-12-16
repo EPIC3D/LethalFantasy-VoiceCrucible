@@ -16,8 +16,7 @@ one machine or several on your local network.
   ([docs/DIRECTOR.md](docs/DIRECTOR.md)). Experimental: the paid cloud engine **ElevenLabs**
   ([docs/ELEVENLABS.md](docs/ELEVENLABS.md)) – only with the permission of the text's owner.
 - Several PCs can render together; progress in a small web page (the watcher).
-- Not included (yet): the Memory Orb audiobook (`voices\<language>\STORY\`) – the plugin plays it, but Voice
-  Crucible does not render it.
+- Also renders the Memory Orb audiobook (`voices\<language>\STORY\`): Render tab → **Audiobook**.
 
 ## How it works
 
@@ -51,8 +50,8 @@ fill up to where the work is.*
 
 1. Unzip into a folder on an SSD (e.g. `D:\VoiceCrucible`), run **`setup.cmd`** – it shows what it will
    download and asks first.
-2. Nothing to prepare for the voices: the bundled **`lethalfantasy` profile** has the demo voices of the
-   LethalFantasy TTS plugin. Want your own? [docs/PROFILES.md](docs/PROFILES.md).
+2. **Add voices:** Voice Crucible comes without voices. Give each character one short clip (5–30 s of clean speech)
+   in the watcher's **Voices** tab: [docs/VOICES.md](docs/VOICES.md).
 3. Export the game's lines with the plugin (`[Developer] ExportLines = true`, play until the first dialogue
    line appears).
 4. Run `coordinator.cmd` and `watcher.cmd`. The watcher's **Workflow** tab walks you through it: **Start worker on
@@ -104,7 +103,7 @@ Seed-VC runs as a second `python.exe` from `runtime\components\seed-vc\.venv\` w
 ## Safety and transparency
 
 - Nothing is installed outside the Voice Crucible folder: no admin rights, no PATH changes, no background
-  service, no autostart. Uninstall = delete the folder. `INSTALLED.txt` lists every installed file set and where it is.
+  service, no autostart. Uninstall = delete the folder (plus any API keys you set with `setx`). `INSTALLED.txt` lists every installed file set and where it is.
 - Every download – what it does, source, license, size – is shown before it starts:
   [docs/DOWNLOADS.md](docs/DOWNLOADS.md).
 - Workers open no port; they connect out to your paired coordinator only (encrypted, pinned certificate,
@@ -112,7 +111,7 @@ Seed-VC runs as a second `python.exe` from `runtime\components\seed-vc\.venv\` w
 - Updates happen only when you start them; downloads are signature-checked. Threat model:
   [docs/SECURITY.md](docs/SECURITY.md).
 - No personal data is collected or sent. The only thing that can leave your network is game text sent to an
-  online AI director – only if you choose one, and the command asks first.
+  online AI director or to the ElevenLabs engine – only if you choose one, and Voice Crucible asks first.
 
 ## Reporting bugs
 

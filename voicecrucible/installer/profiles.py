@@ -17,6 +17,7 @@ from voicecrucible.core import log
 from voicecrucible.installer import layout
 
 _log = log.get("profile")
+MAX_FILES, MAX_UNPACKED_BYTES = 5000, 1024 ** 3  # far above any real profile; stops a zip bomb
 REQUIRED = ("profile.json", "characters.json", "emotions.json", "expressions.json", "pronunciation.json")
 
 
@@ -45,11 +46,35 @@ def _manifest(zf: zipfile.ZipFile) -> tuple[str, dict]:
     return top, meta
 
 
+def _check(zf: zipfile.ZipFile, top: str, target: Path) -> None:
+    """Refuse a pack before anything is written: too big, files outside the profile, or a profile that points to files
+    outside its own folder (a pack can come from anybody)."""
+    from voicecrucible.lethalfantasy.profile import UnsafeProfile, inside
+    members = zf.infolist()
+    if len(members) > MAX_FILES or sum(m.file_size for m in members) > MAX_UNPACKED_BYTES:
+        raise ProfileError("the pack is far too big for a profile")
+    for m in members:
+        if not m.is_dir() and target.resolve() not in (target / m.filename[len(top) + 1:]).resolve().parents:
+            raise ProfileError(f"unsafe path in pack: {m.filename}")
+    try:
+        characters = json.loads(zf.read(f"{top}/characters.json"))
+        paths = [p for name, c in characters.items() if not name.startswith("_") for p in c.get("voices", {}).values()]
+        if f"{top}/story.json" in zf.namelist():
+            paths += json.loads(zf.read(f"{top}/story.json")).get("voices", {}).values()
+        for p in paths:
+            inside(target, p)
+    except UnsafeProfile as e:
+        raise ProfileError(str(e)) from None
+    except (AttributeError, TypeError) as e:
+        raise ProfileError(f"characters.json or story.json is not valid: {e}") from None
+
+
 def install(pack: Path, root: Path = layout.ROOT) -> tuple[dict, Path | None]:
     """Install or update a profile pack; returns its profile.json and the backup folder (if one was made)."""
     with zipfile.ZipFile(pack) as zf:
         top, meta = _manifest(zf)
         target = profiles_dir(root) / meta["name"]
+        _check(zf, top, target)
         backup = None
         if target.exists():
             backup = target.with_name(f"{target.name}.backup-{datetime.now():%Y%m%d-%H%M%S}")

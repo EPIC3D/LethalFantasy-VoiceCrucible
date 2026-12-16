@@ -1,9 +1,11 @@
 [project]
 name = "voicecrucible"
-version = "0.2.0b1"
+version = "0.2.0b2"
 description = "Renders voice packs for the LethalFantasy TTS plugin on your own NVIDIA GPUs."
 readme = "README.md"
-license = "MIT"
+# MIT, except voicecrucible/vc_bridge/seedvc_bridge.py (GPL-3.0-or-later) – see docs/LICENSES.md
+license = "MIT AND GPL-3.0-or-later"
+license-files = ["LICENSE", "voicecrucible/vc_bridge/LICENSE-GPL-3.0.txt"]
 requires-python = ">=3.11,<3.13"
 # The base install (coordinator, watcher, test worker) stays small: no torch, no models.
 dependencies = [

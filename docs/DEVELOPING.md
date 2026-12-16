@@ -40,7 +40,8 @@ Bump `core/protocol.PROTOCOL_VERSION` and keep the coordinator serving the previ
 ## Releasing
 
 1. Version in `pyproject.toml` and `voicecrucible/__init__.py` (PEP 440: `0.1.0b1`), CHANGELOG.
-2. Build the release zip (program files + `uv.exe`, no `runtime\`, `work\`, `output\`, `logs\`).
+2. Build the release zip (program files + `uv.exe`, no `runtime\`, `work\`, `output\`, `logs\`). **No voices:** take the
+   files from git (`git archive`), not from your working folder. `sign_release.py` refuses a zip with audio files.
 3. Sign it: `python tools/sign_release.py sign <key file> <zip>` → `<zip>.sig` (key: passphrase-protected,
    kept outside the repository).
 4. GitHub release with tag `v0.1.0-beta.1`, upload the zip and the `.sig`.

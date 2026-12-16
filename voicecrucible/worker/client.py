@@ -7,8 +7,10 @@ address changes (DHCP), it is found again by its ID on the LAN. A certificate mi
 from __future__ import annotations
 
 import base64
+import hmac
 import os
 import threading
+import time
 from pathlib import Path
 
 from voicecrucible import __version__
@@ -74,7 +76,13 @@ def pair(cfg: Config, code: str, coordinator: str = "") -> identity.WorkerIdenti
         "proof": protocol.pairing_proof(code, fp, ident.worker_id)})
     if status != 200:
         raise PairingError(answer.get("error", f"coordinator answered {status}"))
-    ident.token, ident.coordinator_id = answer["token"], answer["coordinator_id"]
+    token = answer.get("token")
+    expected = protocol.coordinator_proof(code, conn.seen_fingerprint, ident.worker_id, str(token))
+    if not isinstance(token, str) or not hmac.compare_digest(expected.encode(), str(answer.get("proof", "")).encode()):
+        raise PairingError(f"NOT paired: {host} did not prove that it knows the code. Either it is not your coordinator "
+                           "(check its address), or the coordinator is older than this worker – update the coordinator, "
+                           "create a new code in its watcher and pair again")
+    ident.token, ident.coordinator_id = token, str(answer.get("coordinator_id", ""))
     ident.fingerprint, ident.host, ident.port = conn.seen_fingerprint, host, port
     identity.save(identity_path(cfg), ident)
     return ident
@@ -129,7 +137,7 @@ class WorkerClient:
                     self._check(status, answer)
                     backoff = IDLE_POLL_SECONDS
                     if answer.get("job") is None:
-                        self.stop.wait(IDLE_POLL_SECONDS)
+                        self._wait(IDLE_POLL_SECONDS)
                         continue
                     self._process(Job.from_dict(answer["job"]))
                 except OSError as e:  # includes connection errors; FingerprintMismatch is re-raised below
@@ -138,12 +146,18 @@ class WorkerClient:
                     _log.warning("coordinator not reachable (%s) – retrying in %d s", e, backoff)
                     with self._conn_lock:
                         self._conn = None
-                    self.stop.wait(backoff)
+                    self._wait(backoff)
                     backoff = min(backoff * 2, MAX_BACKOFF_SECONDS)
         finally:
             self.stop.set()
             self._hand_back()
             self.runner.close()
+
+    def _wait(self, seconds: float) -> None:
+        """Wait in short steps: on Windows Ctrl+C is only noticed when a wait ends."""
+        until = time.monotonic() + seconds
+        while (left := until - time.monotonic()) > 0 and not self.stop.wait(min(left, 0.5)):
+            pass
 
     def say_goodbye(self, reason: str) -> None:
         """Tell the coordinator why this worker closes (shown in the watcher). Best effort, quick."""

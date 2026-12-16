@@ -7,7 +7,7 @@ It is LethalFantasy-focused, but the engine core is kept separate from the game-
 
 | Principle | What it means in practice |
 |---|---|
-| Safe | Workers only connect *out* to the coordinator; pairing code + token; LAN only; no remote code updates; no background service or autostart; files written only inside the install folder. |
+| Safe | Workers only connect *out* to the coordinator; pairing code + token; LAN only; the coordinator never sends code; no background service or autostart; files written only inside the install folder. |
 | Transparent | Every download is listed (source, size, SHA-256, licence) and confirmed before it starts; plain-text logs; every line has a visible pass/fail reason. |
 | Documented | User guide, GPU guide, multi-worker guide, security model, licences, troubleshooting. |
 | Easy to configure | One commented TOML file with sane defaults; advanced options in their own section. |
@@ -30,6 +30,8 @@ LethalFantasy-VoiceCrucible/
       base.py        #   Engine interface: load(), render(batch) -> takes, unload()
       qwen.py        #   Qwen3-TTS (VoiceDesign + Base clone)
       chatterbox.py  #   Chatterbox
+      breeze.py      #   Breeze TTS 2 through its own local server (separate environment)
+      elevenlabs.py  #   ElevenLabs cloud API (asks before the game's text is sent)
       qwen_vc.py     #   acting pipeline: Qwen VoiceDesign -> Seed-VC to the fixed reference voice
       tone.py        #   "test" engine: beeps, no model (try workers without downloads)
       seedvc.py      #   thin wrapper that runs the separately installed Seed-VC (GPL-3.0) as a process
@@ -40,7 +42,6 @@ LethalFantasy-VoiceCrucible/
       similarity.py  #   resemblyzer speaker similarity
       quality.py     #   UTMOS floor
       pitch.py       #   F0 ceiling
-      onset.py       #   lead-in silence / bad onset
     textprep/        # text -> speakable text (engine independent)
       clean.py       #   strip rich-text tags, symbols, placeholders
       stutter.py     #   natural stuttered onsets
@@ -51,7 +52,7 @@ LethalFantasy-VoiceCrucible/
     coordinator/     # the machine that owns the queue and the watcher
       app.py         #   HTTP API (HTTPS, self-signed cert pinned at pairing)
       scheduler.py   #   hands jobs to workers by free VRAM / speed
-      pairing.py     #   6-digit pairing code -> per-worker token
+      pairing.py     #   one-time pairing code (10 characters) -> per-worker token
       discovery.py   #   LAN UDP beacon so workers find it after DHCP changes
     worker/          # runs on every GPU machine (also on the coordinator itself)
       client.py      #   connect, heartbeat, claim job, upload result
@@ -104,8 +105,8 @@ flowchart LR
   JSON: the user can read and edit it before rendering, and re-render any number of times without AI.
 - Modes: `none` (default), `file`, `api`. We plan to ship a ready `directions.json` (keys + acting
   notes, no game text – mention it when asking LadyAlice), so most users never need an AI.
-- `api` mode: base URL + model + optional key. The key comes from an environment variable or a
-  separate file on the coordinator, is never logged and never sent to workers. Before starting it
+- `api` mode: base URL + model + optional key. The key comes from an environment variable
+  only, is never written to a file, never logged and never sent to workers. Before starting it
   shows where the data goes and how many lines; cloud providers receive the game text (documented).
 - The director brief is a versioned text file in `profiles/lethalfantasy/`.
 
@@ -134,7 +135,9 @@ flowchart LR
   releases, shows old/new version, changelog and size, asks, downloads, verifies SHA-256 **and an
   Ed25519/minisign signature** (public key in the code, private key only with the maintainer), keeps the
   old version in `previous\` (`crucible update --rollback`), never touches `work\`, `output\`, config.
-  No background checks, no remote updater; the coordinator never updates workers. Needs a public repo.
+  No background checks. The coordinator never sends code: it can ask workers to update; a worker does so only
+  if `allow_update_requests = true` (default `false`), downloads the release itself from GitHub and verifies
+  the signature. Needs a public repo.
 - Version check: workers send their version; the watcher flags outdated workers; an incompatible
   protocol version is refused with a clear message.
 
@@ -148,7 +151,8 @@ flowchart LR
    in the download list): nothing is installed system-wide, no admin rights, not added to PATH. Short,
    readable launchers (`setup.cmd`, `coordinator.cmd`, `worker.cmd`) call the bundled uv only.
 3. Optional components (Seed-VC GPL-3.0, second engine) are separate choices.
-4. Everything goes into one folder the user picks; uninstall = delete the folder.
+4. Everything goes into one folder the user picks; uninstall = delete the folder
+   (plus API keys set with `setx` and, if wanted, the coordinator's firewall rule).
    - **Install target is chosen by the user** (default suggestion not on the system drive if another
      drive exists) and can be changed later (move the folder; no absolute paths stored inside).
    - **Disk space shown up front**, per component and in total (download size and size on disk), plus
@@ -163,7 +167,7 @@ flowchart LR
      models (several GB) load much slower at every start and recommend an SSD/NVMe; the output folder
      may stay on an HDD (small files, written once). Advice only – the user decides.
    - uv's Python, package cache and model downloads are pointed into the install folder
-     (`UV_PYTHON_INSTALL_DIR`, `UV_CACHE_DIR`, `HF_HOME`), so nothing lands on C: unnoticed and the
+     (`UV_PYTHON_INSTALL_DIR`, `UV_CACHE_DIR`, `HF_HOME`, `TORCH_HOME`, and `XDG_CACHE_HOME` for Whisper), so nothing lands on C: unnoticed and the
      size estimate is honest.
 
 GPU support (must be in `docs/GPU.md`):
@@ -207,7 +211,6 @@ disk, OS – filled in from real measurements, plus "Reporting bugs") · `docs/I
 
 ## Ideas for later
 
-- **Memory Orb audiobook (story mode):** a page script in the profile (segments with their speaker), render
-  per segment with each speaker's voice, join into `voices/<language>/STORY/<page key>.ogg`, optional sound
-  effects taken from the user's own game.
+- **Memory Orb audiobook:** optional sound effects taken from the user's own game (the pages themselves are
+  rendered and joined since 0.1.0b6).
 - Linux / WSL2 test, `local_worker` switch (coordinator starts a worker on the same PC).

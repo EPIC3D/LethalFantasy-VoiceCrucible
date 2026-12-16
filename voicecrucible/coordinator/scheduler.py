@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import threading
 import time
 from dataclasses import asdict, dataclass, field
@@ -33,6 +34,24 @@ class WorkerState:
     exit_reason: str = ""  # why the worker program ended (sent when it closes); "" while it runs
     exit_at: float = 0.0
     work_started: float = 0.0  # first job handed out since start / Reset: the speed is measured from here
+
+
+_GPU_NUMBERS = ("memory_total_mb", "memory_used_mb", "utilization_pct", "temperature_c", "headroom_c")
+
+
+def clean_gpus(gpus: list) -> list[dict]:
+    """Only the known GPU fields, each with its right type – this ends up in the watcher page, and a paired worker
+    must not be able to put anything else there."""
+    out = []
+    for g in [g for g in gpus if isinstance(g, dict)][:8]:
+        clean: dict = {k: g[k] for k in _GPU_NUMBERS
+                       if type(g.get(k)) in (int, float) and abs(g[k]) < 1e9 and math.isfinite(g[k])}
+        if isinstance(g.get("name"), str):
+            clean["name"] = g["name"][:80]
+        if type(g.get("thermal_slowdown")) is bool:
+            clean["thermal_slowdown"] = g["thermal_slowdown"]
+        out.append(clean)
+    return out
 
 
 MODES = ("run", "stop", "shutdown")
@@ -92,7 +111,7 @@ class WorkerRegistry:
                           **({"models_gb": float(p["models_gb"])} if type(p.get("models_gb")) in (int, float) else {})}
             if w.version and version and version != w.version:
                 w.update_requested = False  # it came back with a new version: done
-            w.name, w.address, w.last_seen, w.gpus, w.busy_lines = name[:64], address, now, gpus[:8], busy_lines
+            w.name, w.address, w.last_seen, w.gpus, w.busy_lines = name[:64], address, now, clean_gpus(gpus), busy_lines
             if busy_lines and not w.work_started:  # it claimed a job before its first heartbeat reached us
                 w.work_started = now
             w.version, w.accepts_updates, w.update_status = version[:32], accepts_updates, update_status[:200]

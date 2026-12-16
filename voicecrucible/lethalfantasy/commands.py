@@ -14,7 +14,7 @@ from voicecrucible.coordinator import results
 from voicecrucible.coordinator.assets import AssetStore
 from voicecrucible.coordinator.discovery import is_local_address
 from voicecrucible.coordinator.run import profile_dir
-from voicecrucible.core import consent, languages, log
+from voicecrucible.core import consent, languages, log, packinfo
 from voicecrucible.core.config import Config
 from voicecrucible.core.queue import JobQueue
 from voicecrucible.directors import base as directions
@@ -97,7 +97,7 @@ def render(cfg: Config, args: argparse.Namespace) -> int:
                      profile.folder / "voices" / "reference")
     elif result.missing_voices:
         _log.warning("no reference voice for %s – their lines are skipped. Put a clip per character into %s "
-                     "(file names are set in characters.json; see docs/PROFILES.md).",
+                     "(file names are set in characters.json; see docs/VOICES.md) – or use Add… in the watcher's Voices tab.",
                      ", ".join(sorted(result.missing_voices)), profile.folder / "voices" / engine.replace("qwen_vc", "acting"))
     if not result.lines:
         from voicecrucible.lethalfantasy import story as story_mod
@@ -105,6 +105,9 @@ def render(cfg: Config, args: argparse.Namespace) -> int:
         if args.only and scfg is not None and (args.only.startswith(scfg.prefix) or scfg.prefix.startswith(args.only)):
             _log.error("nothing to queue: '%s' is an audiobook page – use 'Audiobook: queue pages' in the watcher "
                        "(crucible story --lines <export> --only %s)", args.only, args.only)
+        elif result.missing_voices:
+            _log.error("nothing to queue: no character has a voice for engine '%s' yet (Voice Crucible comes without "
+                       "voices) – add one clip per character, see docs/VOICES.md", engine)
         else:
             _log.error("nothing to queue")
         return 1
@@ -133,9 +136,10 @@ def render(cfg: Config, args: argparse.Namespace) -> int:
         _log.info("nothing queued (a cloud engine needs your yes – or --yes)")
         return 1
     queue = JobQueue(folder / "queue.sqlite", max_attempts=cfg.checks.max_attempts)
-    added = queue.add(engine, queued, again=args.all)
+    added = queue.add(engine, queued, again=args.all, file_missing=not args.all)
     queue.close()
-    _log.info("%d line(s) queued for engine '%s' (%d were already queued)", added, engine, len(queued) - added)
+    _log.info("%d line(s) queued for engine '%s' (%d not: waiting, failed or skipped before)", added, engine,
+              len(queued) - added)
     return 0
 
 
@@ -326,13 +330,20 @@ def report(cfg: Config, _args: argparse.Namespace) -> int:
     out = cfg.path(cfg.paths.output_dir) / "report.tsv"
     out.parent.mkdir(parents=True, exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
-        f.write("folder\tfile\tstate\tattempts\treason\n")
+        f.write("folder\tfile\tstate\tattempts\treason\tengine\n")
         for p in problems:
             stem = p["key"] + (f"__{p['variant']}" if p["variant"] else "")
             state = "failed – best take used" if p["status"] == "failed" and p["best_take_used"] else p["status"]
-            f.write(f"{p['character']}\t{stem}\t{state}\t{p['attempts']}\t{p['reason']}\n")
+            f.write(f"{p['character']}\t{stem}\t{state}\t{p['attempts']}\t{p['reason']}\t{p['engine']}\n")
     print(" · ".join(f"{k}: {v}" for k, v in counts.items()))
     print(f"{len(problems)} line(s) with problems listed in {out}")
+    pack = cfg.path(cfg.paths.output_dir) / "voices" / cfg.render.language
+    made = packinfo.counts(pack)
+    if made:
+        print(f"Voice files by engine (every file: {pack / packinfo.FILE}): "
+              + " · ".join(f"{e}: {n}" for e, n in made.items()))
+        for engine in packinfo.limited(made):
+            print(f"  Before you share this pack – {engine}: {packinfo.NOTES.get(engine, 'check its licence')}")
     return 0
 
 

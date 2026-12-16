@@ -13,7 +13,7 @@ import shutil
 import time
 from pathlib import Path
 
-from voicecrucible.core import audio, log
+from voicecrucible.core import audio, log, packinfo
 from voicecrucible.core.config import Config
 from voicecrucible.core.queue import JobQueue
 
@@ -50,6 +50,8 @@ def _import(cfg: Config, args: argparse.Namespace, queue: JobQueue, output_root:
     if source.name.upper() in folders:  # one character's folder (e.g. voices\en\AKIPO): only that character's lines
         built.lines = [ln for ln in built.lines if ln.character.upper() == source.name.upper()]
     found, copied, kept = [], 0, 0
+    listed: list[tuple[Path, str, Path | None]] = []  # for pack.json: the engine, if that pack has such a list
+    source_engines: dict[Path, dict[str, str]] = {}
     made = queue.made_here()
     for ln in built.lines:
         src = _find(source, cfg.render.language, ln.character, ln.file_stem)
@@ -61,11 +63,17 @@ def _import(cfg: Config, args: argparse.Namespace, queue: JobQueue, output_root:
             continue
         if not (target.exists() and target.read_bytes() == src.read_bytes()):  # check the folder's own file
             target.parent.mkdir(parents=True, exist_ok=True)
-            if target.exists():  # your file is kept, not lost
-                target.replace(target.with_name(f"{target.stem}.bak{target.suffix}"))
+            backup = target.with_name(f"{target.stem}.bak{target.suffix}") if target.exists() else None
+            if backup is not None:  # your file is kept, not lost
+                target.replace(backup)
             shutil.copyfile(src, target)
+            pack = src.parent.parent
+            if pack not in source_engines:
+                source_engines[pack] = packinfo.read(pack)
+            listed.append((target, source_engines[pack].get(f"{src.parent.name}/{src.name}", packinfo.UNKNOWN), backup))
             copied += 1
         found.append((ln, target.relative_to(output_root).as_posix()))
+    packinfo.saved_many(listed)
     if not found and not kept and built.lines:
         where = ", ".join(sorted({ln.character for ln in built.lines}))
         raise LookupError(f"0 of {len(built.lines)} line(s) have a file in {source} – these lines are in the "

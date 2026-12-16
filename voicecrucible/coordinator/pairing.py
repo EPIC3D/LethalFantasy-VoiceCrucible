@@ -54,6 +54,11 @@ class Pairing:
 
     def pair(self, worker_id: str, name: str, proof: str) -> str | None:
         """Exchange a valid proof for a new token (returned once, never stored in plain text); None if invalid."""
+        done = self.pair_mutual(worker_id, name, proof)
+        return None if done is None else done[0]
+
+    def pair_mutual(self, worker_id: str, name: str, proof: str) -> tuple[str, str] | None:
+        """Like pair(), with the coordinator's own proof that it knows the code: (token, proof for the worker)."""
         with self._lock:
             if not self._code or time.time() >= self._code_until:
                 return None
@@ -63,11 +68,12 @@ class Pairing:
                 if self._wrong >= MAX_WRONG_ATTEMPTS:
                     self._code = ""
                 return None
-            self._code = ""  # one-time
             token = secrets.token_urlsafe(32)
+            mine = protocol.coordinator_proof(self._code, self._fingerprint, worker_id, token)
+            self._code = ""  # one-time
             self._workers[worker_id] = {"name": name[:64], "token_sha256": _hash(token), "paired_at": int(time.time())}
             self._save_locked()
-            return token
+            return token, mine
 
     def check(self, token: str) -> str | None:
         """Worker ID belonging to a token, or None for unknown/revoked tokens."""

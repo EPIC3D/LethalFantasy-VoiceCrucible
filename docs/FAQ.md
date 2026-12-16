@@ -5,7 +5,7 @@ Questions about **playing** voices in the game: see the
 
 ### Can I use any voice – also a male voice?
 
-Yes. A character speaks with the voice of its **reference clip** (10–25 s of clean speech). Make your own
+Yes. A character speaks with the voice of its **reference clip** (5–30 s of clean speech, 10–25 s works best). Make your own
 profile (`crucible.cmd profile new my-voices --from lethalfantasy`), replace that character's clip in its
 `voices\chatterbox\` folder and select the profile – see [PROFILES.md](PROFILES.md). Only use voices you have
 the right to use.
@@ -28,9 +28,9 @@ added to your profile and rendered once you give it a reference clip.
 
 ### Which voices does it use out of the box?
 
-The bundled `lethalfantasy` profile: the same voices and settings as the LethalFantasy TTS demo packs
-(Chatterbox, no acting director). It is updated with every Voice Crucible release. Your own profiles are never
-changed by updates.
+None: Voice Crucible comes without voices, you add one short clip per character ([VOICES.md](VOICES.md)). The settings
+are ready: the bundled `lethalfantasy` profile has those of the LethalFantasy TTS demo packs (emotions, pronunciation, no
+acting director). It is updated with every Voice Crucible release. Your own profiles are never changed by updates.
 
 ### Do I need an NVIDIA GPU? What about AMD / Intel / Mac?
 
@@ -39,7 +39,7 @@ a PC without a supported GPU can still be the coordinator. See [GPU.md](GPU.md).
 
 ### How long does a full render take?
 
-About 6,400 lines. On one 8 GB RTX 40-series card with Chatterbox: roughly 3–4 s per line, so about 6–7 hours
+About 6,300 lines (measured times: [GPU.md](GPU.md)). On one 8 GB RTX 40-series card with Chatterbox: roughly 3–4 s per line, so about 6–7 hours
 (acting packs: about 14 s per line). More PCs as workers divide the time.
 
 ### Can I stop and continue later?
@@ -54,13 +54,17 @@ voice pack. `INSTALLED.txt` shows what is installed where.
 
 ### Is my game text sent anywhere?
 
-No – everything runs on your PCs. The only exception: if you choose an online AI director
-(`crucible direct` with a cloud API), the lines of the scenes you direct go to that service; the command
-shows where and asks first.
+Not by default – everything runs on your PCs. There are two exceptions, and Voice Crucible asks first in both:
+
+- an **online AI director** (`crucible direct` with a cloud API): the lines of the scenes you direct go to that
+  service ([DIRECTOR.md](DIRECTOR.md));
+- the cloud engine **ElevenLabs**: every line rendered with it goes to ElevenLabs ([ELEVENLABS.md](ELEVENLABS.md)).
 
 ### Does it make the Memory Orb audiobook?
 
-Not yet – the plugin plays it, but Voice Crucible does not render it.
+Yes. In the watcher's Render tab: **Audiobook: queue pages** renders the pages with Chatterbox (a narrator, and the
+Twins' coloured lines in their own voices); when they are done, **Audiobook: join pages** builds the finished files in
+`voices\<language>\STORY\`. Your profile needs a `story.json` (the bundled one has it). There are no sound effects.
 
 ### Linux?
 
