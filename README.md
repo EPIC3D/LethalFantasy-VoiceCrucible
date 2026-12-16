@@ -6,6 +6,8 @@ Text in, magical voices out. Voice Crucible renders voice packs for the
 [LethalFantasy TTS](https://github.com/EPIC3D/LethalFantasy-TTS) plugin on your own NVIDIA GPU(s) –
 one machine or several on your local network.
 
+<p align="center"><img src="docs/images/voice-crucible.gif" alt="Pixel art: the cannon shoots out the finished voices, a giantess in a witch's hat catches them, grows, speaks, and sits down to chat with the little heroes" width="100%"></p>
+
 > **Beta – tested on Windows 11 with NVIDIA GPUs only.** It works for us; please report what does not.
 
 - Speaks every dialogue line of the game in the characters' voices – from **your own game's** line export.
@@ -36,12 +38,10 @@ flowchart TD
     Q --> V[Watcher page<br/>progress, workers, problems]
 ```
 
-![The watcher: two PCs rendering together](docs/images/watcher.png)
+<p align="center"><img src="docs/images/watcher_workflow.png" alt="The watcher's Workflow tab: eight steps from setup to voices in the game" width="520"></p>
 
-*Two PCs rendering together. Every line is checked automatically – wrong words, another voice, bad audio or
-a wrong name are caught and rendered again.*
-
-<p align="center"><img src="docs/images/watcher_workflow.png" alt="The watcher's Workflow tab" width="420"></p>
+*The watcher shows where you are, step by step. Every line is checked automatically – wrong words, another voice,
+bad audio or a wrong name are caught and rendered again.*
 
 *The **Workflow** tab: the whole way from the game's text to voices in the game – click a step to go there; the pipes
 fill up to where the work is.*

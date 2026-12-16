@@ -9,8 +9,8 @@ New here? Start on the **Workflow** tab: it shows the whole way as a pipeline â€
 
 <p align="center"><img src="images/watcher_workflow.png" alt="The Workflow tab: eight steps joined by pipes, the logo's cannon at the end" width="460"></p>
 
-*The Workflow tab: done steps have a full gauge and full pipes, the step that needs you glows (here: no worker online),
-and the cannon at the end fires when the pack is ready. Click the cannon then: it opens the folder with your voices.*
+*The Workflow tab: done steps have a full gauge and full pipes, the step that needs you glows, and the cannon at
+the end fires when the pack is ready (here: everything is done). Click the cannon then: it opens the folder with your voices.*
 
 **The page:** a header that is always visible (progress, time left, workers online, problems, ElevenLabs credits,
 Pause/Resume) and tabs in workflow order:
