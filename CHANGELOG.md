@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.2.0b2 – unreleased
+## 0.2.0b2 – 2026-12-16
+
+**Read this first:** no voices are included any more – you add your own, and clips you already have stay when you update.
+At the first start you read and accept the licence terms; nothing is rendered before.
+
+Tested on Windows 11 with NVIDIA RTX 40 and 50 series cards: setup on an installed copy, the watcher (all tabs, several window
+sizes), Chatterbox renders (10 lines at a time) on this computer, and on a second PC that still had an older version.
+**Not tested with this version:** full renders with Breeze, Qwen, Qwen + Seed-VC and ElevenLabs (the pinned Qwen model was
+only loaded), pairing a new PC over the network, and a worker with this version on a second PC.
 
 - **Voices per engine:** the Workflow step "Voices" and the Voices list follow the engine chosen in the Render tab
   ("N / M characters have a voice for …"), and starting a render warns when a character has none.
@@ -23,16 +31,16 @@
   Made by the browser, no sound files.
 - Workflow tab: a click on the cannon opens the folder with the finished voices, or goes to the step that is next.
 - Workflow tab: little pixel heroes show the workers (at work or asleep), and a giantess walks up and down
-  (hard times for the houses) while lines are rendered, then catches the finished pack, eats it, grows, gets a voice, and sits down to chat with the heroes and look around.
+  (hard times for the houses) while lines are rendered, then catches the finished pack, eats it, grows, gets a voice,
+  and sits down to chat with the heroes.
 - Render tab: a frame around **Start rendering** glows when everything is ready, and stays lit while lines are rendered.
 - **Overview, Review, Voices, System:** one sentence says what is going on and which button comes next; wide tables no longer
   hide their buttons; short explanations in Review; pairing in three steps; a button opens the voices folder.
 - A clearer page while setup runs.
 - Workflow tab: a big number and an arrow under every gauge show the order; "Review" is no longer shown as done while lines
   are still rendering.
-- **Clearer Render tab:** numbered steps with explanations, **Try 10** for a first test, required and optional fields, green ticks
-  for what is ready, rare options folded away, and one
-  sentence that says what "Start rendering" will do.
+- **Clearer Render tab:** numbered steps with explanations, **Try 10** for a first test, required and optional fields, green
+  ticks for what is ready, rare options folded away, and one sentence that says what "Start rendering" will do.
 - Fixed: Ctrl+C in the coordinator or worker window took up to a minute.
 - Fixed: **Pause** and **Stop** of a running re-check could not be clicked.
 - The Workflow step "Acting directions" is no longer shown as done when nothing was directed: it shows an open bypass.
