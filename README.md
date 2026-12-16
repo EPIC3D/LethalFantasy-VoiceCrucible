@@ -38,7 +38,7 @@ flowchart TD
     Q --> V[Watcher page<br/>progress, workers, problems]
 ```
 
-<p align="center"><img src="docs/images/watcher_workflow.png" alt="The watcher's Workflow tab: eight steps from setup to voices in the game" width="520"></p>
+<p align="center"><img src="docs/images/workflow_tab.png" alt="The watcher's Workflow tab: eight steps from setup to voices in the game" width="520"></p>
 
 *The watcher shows where you are, step by step. Every line is checked automatically – wrong words, another voice,
 bad audio or a wrong name are caught and rendered again.*
