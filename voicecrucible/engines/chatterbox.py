@@ -15,6 +15,9 @@ import numpy as np
 from voicecrucible.core.jobs import Line
 from voicecrucible.engines.base import Audio, Engine, OutOfMemory, seed_for, spoken_text
 
+MODEL = "ResembleAI/chatterbox"
+MODEL_REVISION = "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18"  # pinned: a later change there does not reach this computer
+MODEL_FILES = ["ve.safetensors", "t3_cfg.safetensors", "s3gen.safetensors", "tokenizer.json", "conds.pt"]
 
 SHORT_LINE_WORDS = 2  # lines this short ("Mm-hmm", "Definitely") ...
 SHORT_MAX_EXAGGERATION = 0.5  # ... turn into noise with strong emotion settings (heard with Red's 0.7)
@@ -62,8 +65,10 @@ class ChatterboxEngine(Engine):
         """Load the model (downloaded on first use into the Hugging Face cache)."""
         import torch
         from chatterbox.tts import ChatterboxTTS
+        from huggingface_hub import snapshot_download
         self._torch = torch
-        self._model = ChatterboxTTS.from_pretrained(device=device)
+        self._model = ChatterboxTTS.from_local(  # from_pretrained cannot load a pinned version
+            snapshot_download(MODEL, revision=MODEL_REVISION, allow_patterns=MODEL_FILES), device)
 
     def render(self, lines: list[Line], voices: dict[str, Path]) -> list[Audio]:
         """Render each line with its own seed, reference voice and sliders."""

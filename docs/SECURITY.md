@@ -65,12 +65,12 @@ The updater's code is MIT and public on purpose: its safety comes from the signa
 
 Every dependency is pinned and checked with `pip-audit` before a release. Updated in 0.1.0b6: Pillow 13
 (all critical warnings), diffusers 0.38, and Seed-VC no longer installs packages it does not use (gradio,
-fastapi, starlette, uvicorn, modelscope, funasr, hydra, tensorboard). Updated in the next version: filelock 4.3. What remains cannot be updated yet
+fastapi, starlette, uvicorn, modelscope, funasr, hydra, tensorboard). Updated in 0.2.0b2: filelock 4.3. What remains cannot be updated yet
 because another component requires the old version:
 
 | Package | Why it stays | Why it does not affect Voice Crucible |
 |---|---|---|
-| transformers 4.57.3 (also in Breeze) | Qwen3-TTS (`qwen-tts`), which Breeze uses too, requires exactly this version | The issues need a manipulated model repository, the `Trainer`, model conversion scripts or saving a model. Voice Crucible does not train, convert or save models. Qwen and Breeze models are loaded at a pinned version, so a later change in their repositories does not reach your computer. **Remaining risk:** Seed-VC loads its models from their official repositories without a pinned version. |
+| transformers 4.57.3 (also in Breeze) | Qwen3-TTS (`qwen-tts`), which Breeze uses too, requires exactly this version | The issues need a manipulated model repository, the `Trainer`, model conversion scripts or saving a model. Voice Crucible does not train, convert or save models. Chatterbox, Qwen and Breeze models are loaded at a pinned version, so a later change in their repositories does not reach your computer. **Remaining risk:** Seed-VC loads its models from their official repositories without a pinned version. |
 | torch 2.9.1 (Breeze only) | Breeze TTS 2 requires exactly this version | The warning is about crafted checkpoint files (`.pth`). The Breeze model is pinned and has only `safetensors` files. |
 | accelerate 1.12.0 | no fixed version exists yet | Path traversal when loading an untrusted checkpoint; same as above. |
 | setuptools 81 | PyTorch 2.11 requires < 82 | Only used while installing packages; Voice Crucible installs only the pinned packages from `uv.lock`. |

@@ -199,9 +199,10 @@ def test_report_names_the_engine(tmp_path, capsys):
 def test_model_versions_are_pinned():
     import re
 
-    from voicecrucible.engines import breeze, qwen
+    from voicecrucible.engines import breeze, chatterbox, qwen
     assert set(qwen.REVISIONS) == set(qwen.MODELS)
-    assert all(re.fullmatch(r"[0-9a-f]{40}", r) for r in [*qwen.REVISIONS.values(), breeze.MODEL_REVISION])
+    assert all(re.fullmatch(r"[0-9a-f]{40}", r) for r in [*qwen.REVISIONS.values(), breeze.MODEL_REVISION,
+                                                         chatterbox.MODEL_REVISION])
 
 
 def test_worker_waits_in_short_steps_so_ctrl_c_is_noticed():

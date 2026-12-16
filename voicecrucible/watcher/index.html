@@ -96,7 +96,7 @@
   #wf-workers { padding-right:calc(var(--crew, 0) * 32px); }
   .giantess { position:relative; height:124px; align-self:end; opacity:.45; transition:opacity .8s; pointer-events:none; }
   .giantess .land { position:absolute; inset:0; overflow:hidden; display:flex; align-items:flex-end; -webkit-mask-image:linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-    mask-image:linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); } .giantess .land > .px { flex:none; width:1600px; height:96px; }
+    mask-image:linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); } .giantess .land > .px { flex:none; width:3840px; height:96px; }
   /* where she steps everything falls down, and grows back by magic when she is gone */
   .land .thing { position:absolute; bottom:12px; } .land .thing .px { transform-origin:50% 100%; }
   .land .thing.crushed .px { transform:scaleY(.16) scaleX(1.12); filter:brightness(.65); transition:transform .18s cubic-bezier(.6,0,1,1), filter .18s; }
@@ -108,19 +108,20 @@
   .land .thing.magic::before { left:10%; width:2px; height:2px; background:#5eead4; box-shadow:8px -6px #f5e8ff, 16px 2px #5eead4, 4px -14px #c084fc, 20px -10px #5eead4; animation:sparkle 1.3s steps(10) 1; }
   @keyframes regrow { 0% { clip-path:inset(100% 0 0 0); filter:brightness(2.4) drop-shadow(0 0 5px #5eead4); } 80% { clip-path:inset(0); filter:brightness(1.8) drop-shadow(0 0 5px #5eead4); } 100% { clip-path:inset(0); filter:none; } }
   @keyframes sparkle { 0% { opacity:1; transform:none; } 100% { opacity:0; transform:translateY(-26px); } }
-  .giantess .lady { position:absolute; left:42%; bottom:8px; width:88px; height:98px; }
+  .giantess .lady { position:absolute; left:42%; bottom:8px; width:88px; height:98px; transform:translateX(var(--from, 0px)); }
+  @keyframes shrink { 0% { transform:scale(var(--big, 1)); } 30% { transform:none; } 50% { transform:scale(var(--big, 1)); } 70% { transform:none; } }
   /* while lines are rendered she walks up and down and taps her foot: --walk is set by the script from the width */
   .walker .dot { animation:wait-dot 1.2s step-end infinite; } .walker .dot:nth-last-child(2) { animation-delay:.2s; } .walker .dot:last-child { animation-delay:.4s; }
   @keyframes wait-dot { 0% { transform:translateY(-1px); } 25% { transform:none; } }
   .giantess .walker { position:absolute; left:3%; bottom:8px; width:88px; height:98px; display:none; }
   .finale.flowing ~ .giantess { opacity:1; } .finale.flowing ~ .giantess .lady, .finale.flowing ~ .giantess .cheer { visibility:hidden; }
-  .finale.flowing ~ .giantess .walker { display:block; animation:walk-x var(--walk, 28s) linear infinite; }
+  .finale.flowing ~ .giantess .walker { display:block; animation:walk-x var(--walk, 28s) linear var(--start, 0s) infinite, shrink .7s step-end 1; transform-origin:50% 100%; }
   .walker .turn, .walker .steps, .walker .tap, .walker .px { position:absolute; inset:0; } .walker .tap { opacity:0; }
-  .walker .turn { animation:walk-turn var(--walk, 28s) step-end infinite; } .walker .steps { animation:walk-steps var(--walk, 28s) step-end infinite; }
-  .walker .tap { animation:walk-tap var(--walk, 28s) step-end infinite; } .walker .wait { position:absolute; left:34px; top:-17px; width:34px; opacity:0; animation:walk-wait var(--walk, 28s) step-end infinite; }
+  .walker .turn { animation:walk-turn var(--walk, 28s) step-end var(--start, 0s) infinite; } .walker .steps { animation:walk-steps var(--walk, 28s) step-end var(--start, 0s) infinite; }
+  .walker .tap { animation:walk-tap var(--walk, 28s) step-end var(--start, 0s) infinite; } .walker .wait { position:absolute; left:34px; top:-17px; width:34px; opacity:0; animation:walk-wait var(--walk, 28s) step-end var(--start, 0s) infinite; }
   .walker .steps .px:nth-child(1) { animation:step-1 .8s step-end infinite; } .walker .steps .px:nth-child(2) { animation:step-2 .8s step-end infinite; }
   .walker .steps .px:nth-child(3) { animation:step-3 .8s step-end infinite; } .walker .tap .px:nth-child(1) { animation:frame-a .45s step-end infinite; } .walker .tap .px:nth-child(2) { animation:frame-b .45s step-end infinite; }
-  @keyframes walk-x { 0% { left:3%; } 38%, 50% { left:calc(97% - 88px); } 88%, 100% { left:3%; } }
+  @keyframes walk-x { 0% { left:3%; } 38%, 50% { left:calc(100% - 215px); } 88%, 100% { left:3%; } }
   @keyframes walk-turn { 0% { transform:none; } 50% { transform:scaleX(-1); } }
   @keyframes walk-steps { 0% { opacity:1; } 38% { opacity:0; } 50% { opacity:1; } 88% { opacity:0; } } @keyframes walk-tap { 0% { opacity:0; } 38% { opacity:1; } 50% { opacity:0; } 88% { opacity:1; } }
   @keyframes walk-wait { 0% { opacity:0; } 41% { opacity:1; } 49% { opacity:0; } 91% { opacity:1; } 99% { opacity:0; } }
@@ -140,6 +141,12 @@
   .finale.fire ~ .giantess .grow { animation:g-grow 6s step-end 1 forwards; }
   @keyframes g-grow { 0% { transform:none; } 50% { transform:scale(1.25); filter:brightness(1.5); } 51.5% { transform:none; filter:none; } 53% { transform:scale(1.25); filter:brightness(1.5); }
     54.5% { transform:none; filter:none; } 56% { transform:scale(1.5); filter:brightness(1.6); } 57.5% { transform:scale(1.25); filter:none; } 59%, 100% { transform:scale(1.5); filter:none; } }
+  /* she catches the shot where she is just walking (--from: how far from her place), then strolls back to it, still big */
+  .finale.stroll ~ .giantess .lady { visibility:hidden; } .giantess .cheer { z-index:1; }
+  .finale.stroll ~ .giantess .walker { display:block; left:var(--home, 42%); transform-origin:50% 100%; animation:stroll-x var(--stroll, 2s) linear 1 forwards; }
+  .finale.stroll ~ .giantess .walker .turn { animation:none; transform:scaleX(var(--dir, 1)); } .finale.stroll ~ .giantess .walker .steps { animation:none; opacity:1; }
+  .finale.stroll ~ .giantess .walker .tap, .finale.stroll ~ .giantess .walker .wait { animation:none; opacity:0; }
+  @keyframes stroll-x { from { transform:translateX(var(--from, 0px)) scale(1.5); } to { transform:scale(1.5); } }
   /* after that (class "sat", set by the script when the growing has ended) she sits down and chats with the heroes: say-0 is her turn, 1 to 3 are theirs */
   .giantess .sit { position:absolute; inset:0; display:none; } .giantess .sit .speak { position:absolute; inset:0; opacity:0; }
   .finale.sat ~ .giantess .sit { display:block; animation:sit-down .35s steps(3) 1; } .finale.sat ~ .giantess .sit .listen { opacity:1; }
@@ -224,9 +231,9 @@
   section.tab { display:none; } section.tab.active { display:block; }
   .cols { display:grid; gap:14px; grid-template-columns:1fr; align-items:start; }
   .cols > .panel { margin-bottom:0; }
-  @media (min-width:1750px) { .cols.two { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }  /* wide tables: side by side only where they fit */
+  @media (min-width:1750px) { .cols.two { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } [data-tab=review] .cols.two { grid-template-columns:1fr; } }  /* wide tables: side by side only where they fit */
   .next { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin:8px 0; padding:10px 14px; border-left:3px solid var(--accent); border-radius:6px; background:#0003; }
-  .next span { flex:1 1 320px; } .next.ok { border-color:var(--ok); } .next.attn { border-color:var(--warn); }
+  .next span { flex:1 1 min(320px, 100%); } .next.ok { border-color:var(--ok); } .next.attn { border-color:var(--warn); }
   .said { color:var(--muted); font-size:13px; max-width:560px; }
   ol.howto { margin:6px 0 12px; padding-left:20px; } ol.howto li { margin:3px 0; }
   .panel > .sub.lead { margin:-4px 0 10px; font-size:13px; }
@@ -1773,9 +1780,9 @@ function drawLand(width, height) {  // a small village at her feet: hills behind
 function stompHouses() {  // what stands under her boots falls down; 3 s after she left it grows back
   const scene = document.getElementById("giantess"), walking = document.getElementById("wf-finale").classList.contains("flowing");
   if (document.hidden || !scene.clientWidth) return;
-  const her = scene.querySelector(walking ? ".walker" : ".lady").getBoundingClientRect().left - scene.getBoundingClientRect().left;
-  const wider = walking ? 0 : scene.querySelector(".grow").getBoundingClientRect().width / 88 * 16 - 16 + (document.getElementById("wf-finale").classList.contains("sat") ? 8 : 0);  // boots of a grown giantess
-  const from = her + (walking ? 32 : 28) - wider, to = her + 60 + wider, now = Date.now();
+  const finale = document.getElementById("wf-finale").classList, strolls = finale.contains("stroll");
+  const her = scene.querySelector(walking || strolls ? ".walker" : ".grow").getBoundingClientRect(), middle = her.left + her.width / 2 - scene.getBoundingClientRect().left;
+  const boots = 15 * her.width / 88 + (finale.contains("sat") ? 8 : 0), from = middle - boots, to = middle + boots, now = Date.now();
   for (const t of scene.querySelectorAll(".thing")) {
     const x = Number(t.dataset.x), under = x < to && x + Number(t.dataset.w) > from;
     if (under) { t.dataset.left = now; t.classList.add("crushed"); t.classList.remove("magic"); }
@@ -1821,7 +1828,7 @@ function drawGiantess() {
     }
     return g.map(row => row.join(""));
   };
-  document.getElementById("giantess").innerHTML = `<div class="land">${drawLand(800, 48)}</div><div class="lady"><div class="grow">` +
+  document.getElementById("giantess").innerHTML = `<div class="land">${drawLand(1920, 48)}</div><div class="lady"><div class="grow">` +
     ["idle", "reach", "caught", "eat", "chew"].map(x => pixelSvg(frame(x), x)).join("") +
     `<div class="talk">${pixelSvg(frame("speak"))}${pixelSvg(frame("pause"))}</div>` +
     `<div class="sit">${pixelSvg(frame("sit"), "listen")}${["left", "right", "blink"].map(x => pixelSvg(frame("sit-" + x), x)).join("")}<div class="speak">${pixelSvg(frame("sit-speak"))}${pixelSvg(frame("sit-pause"))}</div></div>${SPEECH}</div></div><div class="cheer"></div>${drawWalker()}`;
@@ -1831,15 +1838,36 @@ function aimCannon() {  // the way from the cannon's muzzle to her hand, for the
   const to = lady.getBoundingClientRect(), from = cannon.getBoundingClientRect();
   if (!from.width) return;  // the tab is hidden
   shot.classList.toggle("far", to.width > 0);
-  const scene = document.getElementById("giantess"), walk = Math.round((scene.clientWidth * .94 - 88) / 62 / .38) + "s";  // steps as long as her stride
-  if (scene.style.getPropertyValue("--walk") !== walk) scene.style.setProperty("--walk", walk);
+  const scene = document.getElementById("giantess"), way = scene.clientWidth * .97 - 215;
+  const walk = Math.round(way / 62 / .38), home = lady.offsetLeft;  // steps as long as her stride; she sets off from her place
+  for (const [name, value] of [["--walk", walk + "s"], ["--start", `-${(walk * .38 * (home - scene.clientWidth * .03) / way).toFixed(2)}s`], ["--home", home + "px"]])
+    if (way > 0 && scene.style.getPropertyValue(name) !== value) scene.style.setProperty(name, value);
   const unit = to.width / 44;
   shot.style.setProperty("--dx", Math.round(to.left + HAND.x * unit - from.left - from.width * .62 - 7) + "px");
   shot.style.setProperty("--dy", Math.round(to.top + HAND.y * unit - from.top - from.height * .3 - 7) + "px");
 }
 drawGiantess();
-document.querySelector("#giantess .grow").addEventListener("animationend", e => {
-  if (e.animationName === "g-grow") document.getElementById("wf-finale").classList.add("sat");
+function finaleState(ready, flowing) {  // "flowing": she walks up and down; "fire": the show; then "stroll" back to her place and "sat"
+  const finale = document.getElementById("wf-finale"), scene = document.getElementById("giantess"), was = finale.classList;
+  if (ready && !was.contains("fire")) {
+    const walker = scene.querySelector(".walker"), lady = scene.querySelector(".lady");
+    const from = was.contains("flowing") && scene.clientWidth ? Math.round(walker.getBoundingClientRect().left - scene.getBoundingClientRect().left - lady.offsetLeft) : 0;
+    scene.style.setProperty("--from", from + "px"); scene.style.setProperty("--dir", from > 0 ? -1 : 1);
+    scene.style.setProperty("--stroll", (Math.abs(from) / 93).toFixed(2) + "s");
+    aimCannon();
+  }
+  if (!ready) {  // the next render gets the whole show again
+    if (was.contains("fire")) scene.style.setProperty("--big", was.contains("sat") ? 1.5 : 1);
+    was.remove("sat", "stroll"); scene.style.setProperty("--from", "0px");
+  }
+  was.toggle("fire", ready); was.toggle("flowing", flowing);
+  if (ready && matchMedia("(prefers-reduced-motion: reduce)").matches) sitDown();
+}
+function sitDown() { const c = document.getElementById("wf-finale").classList; c.remove("stroll"); c.add("sat"); document.getElementById("giantess").style.setProperty("--from", "0px"); }
+function grown() { if (Math.abs(parseFloat(document.getElementById("giantess").style.getPropertyValue("--from")) || 0) < 10) sitDown(); else document.getElementById("wf-finale").classList.add("stroll"); }
+document.getElementById("giantess").addEventListener("animationend", e => {
+  if (e.animationName === "g-grow") grown(); else if (e.animationName === "stroll-x") sitDown();
+  else if (e.animationName === "shrink") document.getElementById("giantess").style.setProperty("--big", 1);
 });
 setInterval(stompHouses, 120);
 
@@ -1887,10 +1915,7 @@ function renderWorkflow(st) {
   const files = (st.output?.folders || []).reduce((n, f) => n + (f.files || 0), 0);
   setStep("wf-output", files ? `${plural(files, "file")} in the pack` : "no files yet", files ? "done" : "");
   const ready = files > 0 && !remaining;
-  document.getElementById("wf-finale").classList.toggle("fire", ready);
-  if (!ready) document.getElementById("wf-finale").classList.remove("sat");  // the next render gets the whole show again
-  else if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.getElementById("wf-finale").classList.add("sat");
-  document.getElementById("wf-finale").classList.toggle("flowing", !ready && remaining > 0);
+  finaleState(ready, !ready && remaining > 0);
   document.getElementById("wf-finale").title = ready ? "Opens the folder with your voices" : "Goes to the step that is next";
   if (Date.now() > finaleNote) document.getElementById("wf-finale-text").textContent = ready
     ? `${plural(files, "voice file")} – click to open the folder`

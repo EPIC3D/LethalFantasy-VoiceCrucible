@@ -46,7 +46,7 @@
   - Updates and `--rollback` leave files you put into the Voice Crucible folder alone.
   - `crucible diagnose` also hides IPv6 and MAC addresses and the names of your other computers.
   - filelock 4.3.0.
-  - The Qwen models are loaded at a pinned version, like Breeze, so a changed model repository cannot reach your PC.
+  - The Chatterbox and Qwen models are loaded at a pinned version, like Breeze, so a changed model repository cannot reach your PC.
 - Licences: the GPL-3.0 text for the Seed-VC bridge is included, and the licence list is complete.
 - Docs: Ollama on another PC (firewall limited to your PCs), removing API keys, what the update check proves,
   ElevenLabs data and licence, and corrections in many guides.
