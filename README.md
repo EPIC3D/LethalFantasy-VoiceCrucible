@@ -1,4 +1,13 @@
-<p align="center"><img src="docs/images/logo/voice_crucible_banner.svg" alt="Voice Crucible – Text in, magical voices out" width="720"></p>
+<p align="center">
+  <img src="docs/images/logo/voice_crucible_banner.svg" alt="LethalFantasy VoiceCrucible" width="600">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/github/downloads/EPIC3D/LethalFantasy-VoiceCrucible/total?color=green&label=Total%20Downloads" alt="Total Downloads">
+  <img src="https://img.shields.io/github/downloads/EPIC3D/LethalFantasy-VoiceCrucible/latest/total?color=blue&label=Latest%20Release" alt="Latest Release Downloads">
+</p>
+
+<br>
 
 # LethalFantasy Voice Crucible
 
